@@ -477,6 +477,8 @@ tr.me td{background:#fff3c4}
   <div class="tog"><span>Bouton de tir gauche<small>Un second bouton FEU sous la mini-carte</small></span><button class="sw2" id="tFireL" aria-label="Bouton de tir gauche"></button></div>
   <div id="setAssist"></div>
   <div class="tog"><span>Afficher les FPS</span><button class="sw2" id="tFps" aria-label="Afficher les FPS"></button></div>
+  <div class="setr"><label>Sauvegarde</label><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="savExp">Exporter</button><button class="chip" id="savImp">Importer</button></span></div>
+  <div id="savBox" hidden style="margin:0 0 10px"><div class="help" id="savHelp" style="margin:0 0 6px"></div><textarea id="savTxt" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;font:12px/1.3 ui-monospace,monospace;border-radius:10px;border:2px solid rgba(0,0,0,.15);padding:8px;resize:vertical"></textarea><button class="big" id="savGo" hidden style="margin-top:6px">Charger cette sauvegarde</button></div>
   <div class="help"><b>Mobile :</b> pouce gauche pour bouger (pousse vers le haut jusqu'à l'icône pour sprinter), glisse à droite pour viser. Pendant un sprint, le bouton s'accroupir déclenche une glissade. Touche une arme en bas pour la prendre.<br><b>Clavier :</b> <kbd>ZQSD</kbd>/<kbd>WASD</kbd>, souris, clic gauche tirer, clic droit viser, <kbd>Maj</kbd> sprint, <kbd>C</kbd> s'accroupir / glisser, <kbd>Espace</kbd> sauter, <kbd>R</kbd> recharger, <kbd>G</kbd> létale, <kbd>E</kbd> tactique, <kbd>1</kbd>/<kbd>2</kbd> armes, <kbd>4</kbd> radar, <kbd>Tab</kbd> scores, <kbd>Échap</kbd> pause.</div>
   <button class="big alt back" data-nav="pHome">Retour</button>
  </section>
@@ -3265,7 +3267,22 @@ document.addEventListener('pointermove',e=>{const d=HED.drag;if(!d||d.id!==e.poi
 document.addEventListener('pointerup',e=>{if(HED.drag&&HED.drag.id===e.pointerId){HED.drag=null;e.stopPropagation()}},{capture:true});
 // vibrations (Android) : courtes et limitées
 let vibT=0;function vib(ms){if(!P.set.vib||!navigator.vibrate||!isTouch)return;const n=performance.now();if(n-vibT<70)return;vibT=n;try{navigator.vibrate(ms)}catch(e){}}
-RENDER.pSet=()=>{
+// ---- sauvegarde exportable : un code texte à garder (copier-coller), pour ne jamais perdre sa progression
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)},b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function saveCode(){const j=new TextEncoder().encode(JSON.stringify(P));
+ if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return 'PAFZ:'+b64e(z)}catch(e){}}
+ return 'PAF1:'+b64e(j)}
+async function readCode(t){t=String(t||'').replace(/\s+/g,'');let u;
+ if(t.startsWith('PAFZ:')){if(!window.DecompressionStream)throw 0;u=new Uint8Array(await new Response(new Blob([b64d(t.slice(5))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+ else if(t.startsWith('PAF1:'))u=b64d(t.slice(5));else throw 0;
+ const o=JSON.parse(new TextDecoder().decode(u));if(!o||typeof o!=='object'||o.coins==null)throw 0;return o}
+function bindSave(){const box=$('#savBox'),tx=$('#savTxt'),hp=$('#savHelp'),go=$('#savGo');
+ $('#savExp').onclick=async()=>{SFX.click();const c=await saveCode();box.hidden=false;go.hidden=true;tx.value=c;tx.readOnly=true;tx.select();
+  let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
+  hp.textContent=ok?'Code copié ! Colle-le dans tes notes pour le garder en lieu sûr.':'Copie ce code et garde-le en lieu sûr (notes, message à toi-même).';toast(ok?'Sauvegarde copiée':'Code de sauvegarde prêt')};
+ $('#savImp').onclick=()=>{SFX.click();box.hidden=false;go.hidden=false;tx.readOnly=false;tx.value='';hp.textContent='Colle ton code de sauvegarde ici. Attention : il remplace ta progression actuelle.';tx.focus()};
+ go.onclick=async()=>{SFX.click();try{const o=await readCode(tx.value);loadP(o);save();box.hidden=true;renderTop();RENDER.pSet();toast('Sauvegarde chargée · niveau '+P.lvl)}catch(e){toast('Code invalide')}}}
+RENDER.pSet=()=>{bindSave();
  const S=P.set,bind=(id,key,fmt)=>{const i=$('#'+id),o=$('#o'+id.slice(1));i.value=S[key];o.textContent=fmt(S[key]);i.oninput=()=>{S[key]=parseFloat(i.value);o.textContent=fmt(S[key]);if(key==='vol'&&MG)MG.gain.value=S.vol;if(key==='q'){pr=prCap();renderer.setPixelRatio(pr)}applyHud();save()}};
  bind('sSens','sens',v=>v.toFixed(2));bind('sSnS','snSens',v=>v.toFixed(2));bind('sFov','fovH',v=>v+'°');bind('sVol','vol',v=>Math.round(v*100)+'%');bind('sQ','q',v=>['Perf.','Équil.','Haute'][v]);bind('sHud','hud',v=>Math.round(v*100)+'%');
  renderAssist($('#setAssist'));

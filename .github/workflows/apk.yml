@@ -9,12 +9,36 @@ permissions:
   contents: write
 
 jobs:
-  apk:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Installer Chromium (Playwright)
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Test de fumée (chaque mode de jeu)
+        run: node tests/smoke.js
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-test
+          path: tests/*.png
+
+  apk:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
