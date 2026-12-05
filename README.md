@@ -1,0 +1,35 @@
+# Paf Arena
+
+<img src="icon.png" width="96" align="right" alt="">
+
+FPS mobile en solo contre l'IA, en un seul fichier HTML (Three.js r128) : match à mort par équipe, chacun pour soi, course aux armes, et un mode **Zombies** (caméra-piéton, nuit noire, vagues infinies, objectifs et extraction).
+
+## Jouer sur Android
+
+1. Ouvre l'onglet **Releases** du dépôt depuis ton téléphone.
+2. Télécharge le dernier `PafArena-v1.0.X.apk`.
+3. Ouvre-le et autorise l'installation d'applications inconnues si Android le demande.
+
+Chaque `push` sur `main` recompile l'APK automatiquement (onglet **Actions**). Les nouvelles versions s'installent par-dessus l'ancienne sans perdre la progression : elles sont toutes signées avec la même clé, `android/app/paf.keystore`.
+
+## Structure
+
+| Dossier | Contenu |
+|---|---|
+| `www/` | Le jeu : `index.html`, `three.min.js`, `models/` (armes, soldat, lames, textures) |
+| `android/` | Application Android : une WebView plein écran, en paysage, qui sert `www/` depuis l'APK |
+| `.github/workflows/apk.yml` | Compilation de l'APK et publication dans les Releases |
+| `.github/workflows/pages.yml` | (Optionnel) publication du jeu web sur GitHub Pages, à lancer à la main |
+
+## Compiler soi-même
+
+Prérequis : JDK 17, SDK Android (plateforme 35), Gradle 8.9 ou plus récent.
+
+```sh
+gradle -p android assembleRelease
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+## Note sur la clé de signature
+
+`paf.keystore` (mot de passe `pafarena`) est volontairement publique. Elle sert uniquement à garder une signature constante d'une version à l'autre. Pour distribuer le jeu publiquement (Play Store), remplace-la par une clé privée stockée dans les secrets GitHub.

@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+def run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+
+android {
+    namespace 'com.pafarena.game'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.pafarena.game'
+        minSdk 24
+        targetSdk 35
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    // Clé de signature fixe : chaque nouvelle version s'installe par-dessus l'ancienne
+    // (même signature) sans perdre la progression. Clé publique, sans valeur secrète.
+    signingConfigs {
+        paf {
+            storeFile file('paf.keystore')
+            storePassword 'pafarena'
+            keyAlias 'paf'
+            keyPassword 'pafarena'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.paf
+        }
+        debug {
+            signingConfig signingConfigs.paf
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    // Le jeu (dossier www/ à la racine du dépôt) est embarqué tel quel dans l'APK
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../www']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
