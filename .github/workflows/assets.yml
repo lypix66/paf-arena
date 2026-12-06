@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Outils
-        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full blender
+        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full blender python3-numpy
       - name: Téléchargement
         run: |
           mkdir -p dl && cd dl
