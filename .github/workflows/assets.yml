@@ -1,0 +1,42 @@
+name: Assets (extraction modèles)
+on:
+  push:
+    branches: [assets-work]
+permissions:
+  contents: write
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full blender
+      - name: Téléchargement
+        run: |
+          mkdir -p dl && cd dl
+          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0 Safari/537.36"
+          B=https://opengameart.org/sites/default/files
+          curl -sfL -A "$UA" "$B/Male%20City%20Zombie.7z" -o mcz.7z || true
+          curl -sfL -A "$UA" "$B/zombie.zip" -o zcc.zip || true
+          ls -la
+          mkdir -p mcz zcc
+          (cd mcz && 7z x -y ../mcz.7z > /dev/null) || true
+          (cd zcc && 7z x -y ../zcc.zip > /dev/null) || true
+          find . -type f -printf "%s %p\n" | sort -k2 > ../listing.txt
+          cat ../listing.txt
+      - name: Conversion Blender -> glb
+        run: |
+          mkdir -p out
+          find dl -type f \( -iname '*.fbx' -o -iname '*.blend' -o -iname '*.dae' -o -iname '*.obj' \) | while read f; do
+            n=$(echo "$f" | sed 's#^dl/##; s#[/ ]#_#g; s#\.[^.]*$##')
+            blender -b --factory-startup --python tools/to_glb.py -- "$f" "out/$n.glb" > "out/$n.log" 2>&1 || echo "fail $f"
+            tail -40 "out/$n.log"
+          done
+          ls -la out
+      - name: Publier sur assets-out
+        run: |
+          mkdir -p /tmp/pub && cp -r out listing.txt /tmp/pub/
+          find dl -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.tga' -o -iname '*.txt' -o -iname '*.md' \) -size -12M -exec cp --parents {} /tmp/pub/ \;
+          cd /tmp/pub && git init -q && git checkout -q -b assets-out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "assets extraits"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" assets-out
