@@ -1792,6 +1792,17 @@ function gloveHand(sleeveM,gloveM,padM,left){
  const tt=new THREE.Mesh(hgeo('tt',()=>new THREE.SphereGeometry(.0095,8,6)),gloveM);tt.position.set(-s*.02,.05,-.045);h.add(tt);
  return h}
 
+// ---- textures photo (Poly Haven, CC0) : couleur, relief, rugosité ; chargées en fond
+function phMat(k,rep,o={}){const ld=sfx=>{const t=new THREE.TextureLoader().load('models/tex/'+k+'_'+sfx+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(sfx==='c')t.encoding=THREE.sRGBEncoding;return t};
+ return new THREE.MeshStandardMaterial(Object.assign({map:ld('c'),normalMap:ld('n'),roughnessMap:ld('m'),roughness:1,metalness:0,envMapIntensity:.6},o))}
+// objets réalistes (Poly Haven) posés en instances ; s : échelle, y : décalage
+const PHM={car:{k:'ph_covered_car',n:2,s:.82},can:{k:'ph_metal_trash_can',n:3,s:1},tyre:{k:'ph_old_tyre',n:1,s:1},bag:{k:'ph_trashbag',n:1,s:1.1},ubox:{k:'ph_utility_box_01',n:1,s:1},barrel:{k:'ph_barrel_03',n:1,s:1},jerry:{k:'ph_metal_jerrycan_green',n:1,s:1}};
+function phPlace(list,id){const by={};for(const it of list)(by[it.m]=by[it.m]||[]).push(it);
+ for(const m in by){const D=PHM[m],tex={};for(let i=0;i<D.n;i++)tex['p'+i]=D.k+'_'+i;
+  xmLoad(D.k,{tex}).then(X=>{if(!X||!MAP||MAP.id!==id)return;const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new V3(),Pp=new V3();
+   for(const part in X.geo){const im=new THREE.InstancedMesh(X.geo[part],X.mats[part],by[m].length);by[m].forEach((it,i)=>{E.set(it.rx||0,it.a,it.rz||0,'YXZ');Q.setFromEuler(E);const k=D.s*(it.s||1);M4.compose(Pp.set(it.x,it.y||0,it.z),Q,S.set(k,k,k));im.setMatrixAt(i,M4)});
+    im.castShadow=im.receiveShadow=true;MAP.group.add(im)}
+   if(m==='car')MAP.group.children.filter(o=>o.userData.proc==='car').forEach(o=>{MAP.group.remove(o);o.geometry.dispose()})})}}
 // ---- kit d'accessoires du bourg : chaque pièce est fusionnée par matériau (peu d'appels de rendu)
 function propKit(){
  const L={},M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new V3(),Pp=new V3(),col=h=>RP?lin(h):new THREE.Color(h);
@@ -1804,10 +1815,10 @@ function propKit(){
    uv[i*2]=u/uvs;uv[i*2+1]=v/uvs;const k=p.getY(i)<.04?.55:1;ca[i*3]=C.r*k;ca[i*3+1]=C.g*k;ca[i*3+2]=C.b*k}
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(ca,3));(L[kind]=L[kind]||[]).push(g)};
  // pièce posée dans le repère d'un objet (position x0,z0, cap a)
- const loc=(x0,z0,a)=>(kind,geo,lx,ly,lz,rx,ry,rz,sx,sy,sz,h,uvs)=>{const c=Math.cos(a),s=Math.sin(a);put(kind,geo,x0+lx*c+lz*s,ly,z0-lx*s+lz*c,rx,a+(ry||0),rz,sx,sy,sz,h,uvs)};
- const B=BOXG,K={L,put};
+ const loc=(x0,z0,a,pre='')=>(kind,geo,lx,ly,lz,rx,ry,rz,sx,sy,sz,h,uvs)=>{const c=Math.cos(a),s=Math.sin(a);put(pre+kind,geo,x0+lx*c+lz*s,ly,z0-lx*s+lz*c,rx,a+(ry||0),rz,sx,sy,sz,h,uvs)};
+ const B=BOXG,K={L,put,ph:[]};
  const CARS=[0x6b2a24,0x2c3f55,0x8a8070,0x3d4a32,0x9a9488,0x5a4a3a];
- K.car=(x,z,a,r)=>{const o=loc(x,z,a),pc=CARS[Math.floor(r()*CARS.length)],tl=(r()-.5)*.06,burnt=r()<.3,bc=burnt?0x2a2420:pc;
+K.car=(x,z,a,r)=>{K.ph.push({m:'car',x,z,a:a+Math.PI/2*0});const o=loc(x,z,a,'car_'),pc=CARS[Math.floor(r()*CARS.length)],tl=(r()-.5)*.06,burnt=r()<.3,bc=burnt?0x2a2420:pc;
   o('rust',B,0,.56,0,tl,0,tl*.5,1.8,.62,3.9,bc);o('rust',B,0,.95,-1.35,-.09+tl,0,0,1.74,.16,1.15,bc);o('rust',B,0,.92,1.5,.05+tl,0,0,1.74,.12,.85,bc);
   o('glass',B,0,1.13,.05,tl,0,0,1.5,.42,1.8,burnt?0x0a0a0a:0x1a2228);o('rust',B,0,1.37,.15,tl,0,0,1.56,.07,1.5,bc);
   for(const [px,pz] of [[-.74,-.82],[.74,-.82],[-.74,.95],[.74,.95]])o('rust',B,px,1.13,pz,tl,0,0,.08,.46,.1,bc);
@@ -1843,7 +1854,11 @@ function propKit(){
   for(let i=0;i<6;i++)o('metal',CY6,-1.25+i*.5,1.75,0,0,0,0,.045,1.2,.045,0x1e1e20);
   o('metal',B,0,2.2,0,0,0,0,3,.05,.04,0x1e1e20);o('metal',B,0,1.45,0,0,0,0,3,.05,.04,0x1e1e20)};
  // murs : fenêtres condamnées et arêtes cassées
- K.wallDeco=(x,z,hh,grid,r,c,r0,T)=>{for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const ch=grid[r+dr]&&grid[r+dr][c+dc],run=(grid[r+dc]||'')[c+dr]==='#'||(grid[r-dc]||'')[c-dr]==='#';if(!ch||!'.12'.includes(ch)||!run||r0()>.4)continue;
+ K.wallDeco=(x,z,hh,grid,r,c,r0,T)=>{for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nb=grid[r+dr]&&grid[r+dr][c+dc];
+   if(nb==='.'&&r0()<.32){const lat=(r0()<.5?-1:1)*(.7+r0()*.5),px=x+dc*(T/2+.55)+dr*lat,pz=z+dr*(T/2+.55)+dc*lat,a=Math.atan2(dc,dr),t=r0();
+    if(t<.22)K.ph.push({m:'can',x:px,z:pz,a:a+Math.PI/2,s:.9});else if(t<.4)K.ph.push({m:'bag',x:px,z:pz,a:r0()*6});else if(t<.55)K.ph.push({m:'tyre',x:px,z:pz,y:.08,a:r0()*6,rx:Math.PI/2});
+    else if(t<.7)K.ph.push({m:'ubox',x:x+dc*(T/2+.22)+dr*lat,z:z+dr*(T/2+.22)+dc*lat,a});else if(t<.85)K.ph.push({m:'barrel',x:px,z:pz,a:r0()*6});else K.ph.push({m:'jerry',x:px,z:pz,a:r0()*6})}}
+  for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const ch=grid[r+dr]&&grid[r+dr][c+dc],run=(grid[r+dc]||'')[c+dr]==='#'||(grid[r-dc]||'')[c-dr]==='#';if(!ch||!'.12'.includes(ch)||!run||r0()>.4)continue;
    const a=Math.atan2(dc,dr),o=loc(x+dc*(T/2+.01),z+dr*(T/2+.01),a);o('none',B,0,1.9,0,0,0,0,1.2,1.25,.04,0x070708);
    for(let k=0;k<3;k++)o('boards',B,0,1.45+k*.42+(r0()-.5)*.1,.04,0,0,(r0()-.5)*.5,1.45,.17,.035,0x5a4c3c)}
   if(r0()<.45)for(let k=0;k<1+Math.floor(r0()*2);k++)put('brick',B,x+(r0()-.5)*.3,hh+.1,z+(r0()-.5)*.3,0,0,(r0()-.5)*.3,.5+r0()*.8,.25+r0()*.35,.4+r0()*.9,0xb06a52)};
@@ -1856,10 +1871,12 @@ function propKit(){
   put('metal',B,cxx,25,czz,0,-ca,0,.25,2.4,.25,0x2a2a2a);put('metal',B,cxx,25.4,czz,0,-ca,0,1.3,.22,.25,0x2a2a2a);
   const wa=ca+2.4,wx=Math.cos(wa)*(W/2+26),wz=Math.sin(wa)*(H/2+26);for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]])put('metal',B,wx+dx,6,wz+dz,0,0,0,.3,12,.3,0x2a2826);
   put('rust',CY,wx,14,wz,0,0,0,7,4.5,7,0x7a6a5a);put('none',CN,wx,17.2,wz,0,0,0,7.6,2,7.6,0x3a3430)};
- K.build=grp=>{for(const k in L){const m=k==='none'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}):k==='glass'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:.5}):
+ const PHK={brick:'brick',boards:'boards',concrete:'concrete',bark:'bark',dirt:'ground'};
+ K.build=grp=>{for(const k0 in L){const k=k0.replace('car_',''),m=RP&&PHK[k]?phMat(PHK[k],[1,1]):k==='none'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}):k==='glass'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:.5}):
    k==='glow'?new THREE.MeshBasicMaterial({vertexColors:true,color:RP?new THREE.Color(3,3,3):0xffffff}):RP?rmat(k,{p:{vertexColors:true}}):toon(0xffffff,{vertexColors:true});
   if(!RP&&k!=='glow'&&k!=='glass'&&!m.isMeshBasicMaterial&&m.isMeshStandardMaterial&&k==='none')m.flatShading=false;
-  const me=new THREE.Mesh(mergeGeos(L[k]),m);me.castShadow=k!=='glow';me.receiveShadow=true;grp.add(me)}
+  const me=new THREE.Mesh(mergeGeos(L[k0]),m);me.castShadow=k!=='glow';me.receiveShadow=true;if(k0!==k)me.userData.proc='car';grp.add(me)}
+  if(RP&&K.ph.length)phPlace(K.ph,K.mapId)
   CY.dispose();CY6.dispose();CN.dispose();SP.dispose()};
  return K}
 
@@ -1898,8 +1915,9 @@ function buildMap(id){
    const st=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,.18,RP?20:12),RP?new THREE.MeshStandardMaterial({color:lin(0xd8b020),roughness:.5,metalness:.3}):toon(0xffd23f));st.position.y=.75;m.add(st);m.position.set(x,0,z);grp.add(m);b.barrel={hp:35,mesh:m,back:0};barrels.push(b)}
  }}
  const mats=RP?RM:{wall:toon(0xffffff,{map:TX.wall,vertexColors:true}),crate:toon(0xffffff,{map:TX.crate,vertexColors:true}),half:toon(0xffffff,{map:TX.bags,vertexColors:true}),pillar:toon(0xffffff,{map:TX.corr,vertexColors:true}),cont:toon(0xffffff,{map:TX.corr,vertexColors:true})};
+ if(ZB0&&RP)mats.wall=phMat('brick',[1,1]);
  for(const k in geos)if(geos[k].length){const me=new THREE.Mesh(mergeGeos(geos[k]),mats[k]);me.castShadow=me.receiveShadow=true;grp.add(me)}
- if(K)K.ring(cols*CS,rows*CS,zr),K.build(grp);
+ if(K)K.mapId=id,K.ring(cols*CS,rows*CS,zr),K.build(grp);
  if(!RP)grp.add(edgeLines(boxes.filter(b=>b.type!=='barrel'&&(!ZB0||b.type==='wall'&&b.max.y<4.65&&b.min.x>-cols*CS/2+1&&b.max.x<cols*CS/2-1&&b.min.z>-rows*CS/2+1&&b.max.z<rows*CS/2-1)),0x15101f,.3));
  const strips=boxes.filter(b=>b.type==='wall'||b.type==='cont').map(b=>({min:new V3(b.min.x-.03,b.max.y-.18,b.min.z-.03),max:new V3(b.max.x+.03,b.max.y-.06,b.max.z+.03)}));
  if(strips.length&&(!RP||def.deco==='docks'))grp.add(new THREE.Mesh(mergeGeos(strips.map(b=>boxGeo(b,0xffffff,true))),new THREE.MeshBasicMaterial({color:RP?lin(pal.strip).multiplyScalar(2.2):pal.strip})));
@@ -1911,8 +1929,8 @@ function buildMap(id){
  for(const b of boxes)ag.fillRect((b.min.x+W/2)*aoS-aoc.width*2-aoS*.15,(b.min.z+H/2)*aoS-aoS*.15,(b.max.x-b.min.x+.3)*aoS,(b.max.z-b.min.z+.3)*aoS);
  const aoT=new THREE.CanvasTexture(aoc);
  const fg=new THREE.PlaneGeometry(W,H);fg.setAttribute('uv2',fg.attributes.uv);
- const fk=RP?RM.R.floor:null,fl=new THREE.Mesh(fg,RP?rmat(fk,{rep:[W/4,H/4],p:{color:fk==='slab'||fk==='asphalt'?toWhite(pal.floor,.55):lin(0xffffff),aoMap:aoT,aoMapIntensity:1}}):toon(pal.floor,{map:ft,aoMap:aoT,aoMapIntensity:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;grp.add(fl);
- const out=new THREE.Mesh(new THREE.PlaneGeometry(600,600),RP&&ZB0?rmat('dirt',{rep:[150,150],p:{color:lin(0x5a5248)}}):RP?(def.deco==='docks'?rmat('water',{rep:[90,90],ns:.6,p:{color:lin(0x9fb0c0)}}):rmat(fk,{rep:[150,150],p:{color:fk==='slab'||fk==='asphalt'?toWhite(pal.outer,.5):lin(0xe8e8e8)}})):def.deco==='docks'?new THREE.MeshBasicMaterial({color:pal.outer}):toon(pal.outer));out.rotation.x=-Math.PI/2;out.position.y=-.05;out.receiveShadow=true;grp.add(out);
+ const fk=RP?RM.R.floor:null,fl=new THREE.Mesh(fg,RP&&ZB0?phMat('floor',[W/3.5,H/3.5],{aoMap:aoT,aoMapIntensity:1}):RP?rmat(fk,{rep:[W/4,H/4],p:{color:fk==='slab'||fk==='asphalt'?toWhite(pal.floor,.55):lin(0xffffff),aoMap:aoT,aoMapIntensity:1}}):toon(pal.floor,{map:ft,aoMap:aoT,aoMapIntensity:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;grp.add(fl);
+ const out=new THREE.Mesh(new THREE.PlaneGeometry(600,600),RP&&ZB0?phMat('ground',[150,150]):RP?(def.deco==='docks'?rmat('water',{rep:[90,90],ns:.6,p:{color:lin(0x9fb0c0)}}):rmat(fk,{rep:[150,150],p:{color:fk==='slab'||fk==='asphalt'?toWhite(pal.outer,.5):lin(0xe8e8e8)}})):def.deco==='docks'?new THREE.MeshBasicMaterial({color:pal.outer}):toon(pal.outer));out.rotation.x=-Math.PI/2;out.position.y=-.05;out.receiveShadow=true;grp.add(out);
  const deco=new THREE.Group();let seed=7;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
  const ring=(n,fn)=>{for(let i=0;i<n;i++){const a=i/n*TAU+sr()*.2,R=Math.max(W,H)*.5+rnd(12,40);fn(Math.cos(a)*R*W/Math.max(W,H)*1.1,Math.sin(a)*R*H/Math.max(W,H)*1.1,i)}};
  const fc=new THREE.Color(pal.fog);

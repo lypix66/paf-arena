@@ -37,3 +37,6 @@ gradle -p android assembleRelease
 ## Crédits sons (CC0, domaine public)
 - OpenGameArt.org : artisticdude (Zombies Sound Pack), ianzazz (Zombie noises and moans), antumdeluge (Undead moans), darsycho (Zombie moans, Hungry ghoul), starninjas (16 monster growls), saturn91 (Zomby SFX pack), arcadeparty (Voice effects zombie/skeleton/monster)
 - Kenney.nl : Impact Sounds, RPG Audio
+
+## Crédits textures et objets 3D (CC0, domaine public)
+- Poly Haven (polyhaven.com) : textures dark_brick_wall, cobblestone_floor_08, forest_leaves_02, dark_planks, dirty_concrete, bark_brown_02 ; objets covered_car, metal_trash_can, old_tyre, trashbag, utility_box_01, barrel_03, metal_jerrycan_green
