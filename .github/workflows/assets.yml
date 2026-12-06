@@ -33,6 +33,7 @@ jobs:
             tail -40 "out/$n.log"
           done
           ls -la out
+          for r in 0.4 0.15; do blender -b --factory-startup --python tools/decimate.py -- dl/mcz/InfectedCityMan.fbx out/mcz_lod_$r.glb $r > out/lod_$r.log 2>&1 || echo fail; grep -E 'TRIS|OK|Error' out/lod_$r.log; done
       - name: Publier sur assets-out
         run: |
           mkdir -p /tmp/pub && cp -r out listing.txt /tmp/pub/
