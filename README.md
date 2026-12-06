@@ -33,3 +33,7 @@ gradle -p android assembleRelease
 ## Note sur la clé de signature
 
 `paf.keystore` (mot de passe `pafarena`) est volontairement publique. Elle sert uniquement à garder une signature constante d'une version à l'autre. Pour distribuer le jeu publiquement (Play Store), remplace-la par une clé privée stockée dans les secrets GitHub.
+
+## Crédits sons (CC0, domaine public)
+- OpenGameArt.org : artisticdude (Zombies Sound Pack), ianzazz (Zombie noises and moans), antumdeluge (Undead moans), darsycho (Zombie moans, Hungry ghoul), starninjas (16 monster growls), saturn91 (Zomby SFX pack), arcadeparty (Voice effects zombie/skeleton/monster)
+- Kenney.nl : Impact Sounds, RPG Audio
