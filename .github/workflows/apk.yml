@@ -29,6 +29,9 @@ jobs:
       - name: Test des sensations de tir (recul, Arcade / Hardcore / Zombies)
         run: node tests/feel.js
 
+      - name: Test du HUD tactile (chevauchements, multi-doigts, éditeur)
+        run: node tests/hud.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

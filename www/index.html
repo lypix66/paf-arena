@@ -316,11 +316,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* touch controls */
 #touch{position:absolute;inset:0}
 body:not(.touch) #touch{display:none}
-.tb{position:absolute;pointer-events:auto;opacity:var(--ba,1);transition:opacity .12s;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(10,12,18,.36);color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;flex-direction:column;font:700 10px Rajdhani,sans-serif}
+.tb{position:absolute;pointer-events:auto;opacity:calc(var(--ba,1)*var(--bo,1));transition:opacity .12s;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(10,12,18,.36);color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;flex-direction:column;font:700 10px Rajdhani,sans-serif}
 .tb svg{width:52%;height:52%;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tb.on{background:rgba(255,165,58,.6);border-color:#fff;opacity:1}
 .tb.act{border-color:var(--org)}
-.tb.dim{opacity:calc(var(--ba,1)*.38)}
+.tb.dim{opacity:calc(var(--ba,1)*var(--bo,1)*.38)}
 .tb[data-act=fire]{width:100px;height:100px;background:rgba(255,74,61,.3);border:3px solid rgba(255,255,255,.95)}
 .tb[data-act=fire] svg{width:44%;height:44%;stroke-width:2.2}
 .tb[data-act=fire].on{background:rgba(255,74,61,.62)}
@@ -349,6 +349,17 @@ body.edit #joy{opacity:.7}
 .hed .chip.go{background:var(--mint);margin-left:auto}
 .hed input[type=range]{flex:1;min-width:90px}
 .hed .tip{font-size:11px;opacity:.7}
+.hed .tip.warn{color:#b05a00;opacity:1}
+.zone{display:none;position:absolute;top:0;bottom:0;pointer-events:none}
+.zone span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 12px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);white-space:nowrap}
+#zJoy{left:0;width:calc(var(--jw,.42)*100%);background:rgba(61,220,132,.07);border-right:2px dashed rgba(61,220,132,.45)}
+#zLook{right:0;left:calc(var(--jw,.42)*100%);background:rgba(47,123,255,.05)}
+body.edit .zone{display:block}
+#touch>.tb[hidden]{display:none!important}
+/* éditeur : le panneau s'efface pendant un déplacement et peut se réduire */
+body.edit.hdrag .hed .bar{opacity:.12;pointer-events:none}
+.hed.min .row:not(:first-child):not(:last-child),.hed.min .row:last-child .tip{display:none}
+.hed .bar{max-height:calc(100% - 16px);overflow:auto}
 #joy{position:absolute;width:120px;height:120px;margin:-60px;transform:scale(var(--u,1));border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,12,18,.18);left:calc(var(--jx,150px) + var(--sl));top:calc(100% - var(--jy,100px) - var(--sb))}
 #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.55)}
 #joy b{position:absolute;left:50%;top:-44px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center}
@@ -664,6 +675,7 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
  </section>
 </div>
 
+<div id="safeP" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <div id="hud" hidden>
  <div id="scoreBox" class="sh"><div class="srow a"><b id="sA">0</b><span class="pb"><i id="pA"></i></span></div><span id="tm">7:00</span><div class="srow b"><b id="sB">0</b><span class="pb"><i id="pB"></i></span></div></div>
  <canvas id="mini" width="224" height="224"></canvas>
@@ -688,6 +700,7 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div id="slots"><button class="slot on" data-act="slot0"><span id="w0n"></span><b id="w0a"></b></button><button class="slot" data-act="slot1"><span id="w1n"></span><b id="w1a"></b></button></div>
  </div>
  <div id="touch">
+  <div class="zone" id="zJoy"><span>Zone joystick</span></div><div class="zone" id="zLook"><span>Zone de visée libre</span></div>
   <div id="joy"><b><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></b><i></i></div>
   <button class="tb" data-act="fire" aria-label="Tirer"><svg viewBox="0 0 24 24"><path d="M12 3c2 2 3 4.5 3 7.5V20H9v-9.5C9 7.5 10 5 12 3z"/><path d="M9 16h6"/></svg><span class="auto" hidden>AUTO</span></button>
   <button class="tb fireL" data-act="fire" aria-label="Tirer"><svg viewBox="0 0 24 24"><path d="M12 3c2 2 3 4.5 3 7.5V20H9v-9.5C9 7.5 10 5 12 3z"/><path d="M9 16h6"/></svg></button>
@@ -703,10 +716,11 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
 </div>
 <div id="board" hidden></div>
 <div class="hed" id="hed"><div class="bar">
- <div class="row"><b>Disposition</b><span id="hedPre"></span></div>
- <div class="row"><span id="hedSelN" style="min-width:86px">Taille</span><input type="range" id="hedSize" min="0.6" max="1.6" step="0.05"></div>
- <div class="row"><span style="min-width:86px">Opacité</span><input type="range" id="hedOp" min="0.3" max="1" step="0.05"></div>
- <div class="row"><span class="tip">Glisse un bouton pour le déplacer · touche-le pour régler sa taille</span><button class="chip" id="hedReset">Réinitialiser</button><button class="chip go" id="hedOk">Terminé</button></div>
+ <div class="row"><b>Disposition</b><span id="hedPre"></span><button class="chip" id="hedMin" style="margin-left:auto">Réduire</button></div>
+ <div class="row"><span id="hedSelN" style="min-width:110px">Taille</span><input type="range" id="hedSize" min="0.7" max="1.5" step="0.05"></div>
+ <div class="row"><span id="hedOpN" style="min-width:110px">Opacité</span><input type="range" id="hedOp" min="0.25" max="1" step="0.05"></div>
+ <div class="row"><span style="min-width:110px">Zone joystick</span><input type="range" id="hedJoy" min="0.3" max="0.5" step="0.01"><output id="oHedJoy" style="min-width:34px"></output></div>
+ <div class="row"><span class="tip">Glisse un bouton pour le déplacer · touche-le pour sa taille et son opacité</span><span class="tip warn" id="hedWarn" hidden>Espacement corrigé automatiquement</span><button class="chip" id="hedReset">Réinitialiser</button><button class="chip go" id="hedOk">Terminé</button></div>
 </div></div>
 
 <div id="death" class="ov" hidden><div class="box">
@@ -975,7 +989,7 @@ const KEY='pafarena.v1';
 const DEF_LOAD=()=>{const o={};for(const k in CL)o[k]=Object.assign({n:''},CL[k].d);return o};
 const DEF={hc:false,name:'Joueur',coins:300,xp:0,lvl:1,rp:0,owned:['usine','o:recrue','h:casque','t:recrue'],equip:{},att:{},wxp:null,cls:'assaut',map:'ville',mode:'tdm',diff:'normal',
  load:DEF_LOAD(),look:{o:'recrue',h:'casque',v:0,s:0,t:'recrue',b:0},pass:{xp:0,claimed:[]},daily:{day:'',list:[]},login:{day:-1,streak:0},shopSeen:'',
- set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:true,lay:'arc',lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true},st:{k:0,d:0,w:0,m:0,hs:0,best:0}};
+ set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:false,lay:'two',layBase:'two',joyW:.42,lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true},st:{k:0,d:0,w:0,m:0,hs:0,best:0}};
 let P=JSON.parse(JSON.stringify(DEF));
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
 function loadP(d){
@@ -3069,17 +3083,24 @@ document.addEventListener('pointerdown',e=>{
   const t=e.target.closest('[data-act]');if(t&&G.state==='play'&&!t.classList.contains('tb'))act(t.dataset.act);
   return}
  audioInit();if(G.state!=='play')return;
- const b=e.target.closest('[data-act]');
+ // boutons du HUD : zone circulaire exclusive (le doigt reste lié à ce bouton jusqu'au lever) ;
+ // autres commandes (armes, pause) : élément touché
+ const t0=e.target.closest('[data-act]'),hh=t0&&!t0.classList.contains('tb')?null:hudHit(e.clientX,e.clientY),b=hh?hh.el:t0&&!t0.classList.contains('tb')?t0:null;
  if(b){e.preventDefault();const a=b.dataset.act;b.classList.add('on');
   if(a==='fire'){lookIds.set(e.pointerId,{x:e.clientX,y:e.clientY,b});if(P.set.qs&&wdef(cw(PL)).scope)IN.qsIds.add(e.pointerId);else IN.fireIds.add(e.pointerId)}
   else{lookIds.set(e.pointerId,{x:e.clientX,y:e.clientY,b,noLook:a!=='ads'});act(a)}return}
- if(e.target!==canvas)return;
- if(e.clientX<innerWidth*.42&&joyId===null){joyId=e.pointerId;joyO={x:e.clientX,y:e.clientY};joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px'}
+ if(e.target!==canvas&&!(t0&&t0.classList.contains('tb')))return;
+ if(e.clientX<innerWidth*(P.set.joyW||.42)&&joyId===null){joyId=e.pointerId;joyO={x:e.clientX,y:e.clientY};joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px'}
  else lookIds.set(e.pointerId,{x:e.clientX,y:e.clientY});
 },{passive:false});
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='touch')return;
- if(e.pointerId===joyId){const R=50*HUDU();let dx=e.clientX-joyO.x,dy=e.clientY-joyO.y;const L=Math.hypot(dx,dy);IN.joy.s=dy<-R*1.2&&Math.abs(dx)<R*.9;const k=L>R?R/L:1;dx*=k;dy*=k;IN.joy.x=dx/R;IN.joy.y=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`;joyEl.classList.toggle('sprint',IN.joy.s);return}
+ if(e.pointerId===joyId){const R=50*HUDU();let dx=e.clientX-joyO.x,dy=e.clientY-joyO.y,L=Math.hypot(dx,dy);
+  // le centre suit le doigt au-delà de la zone de sprint : demi-tour immédiat, pas besoin de revenir au centre
+  const F=R*1.6;if(L>F){const q=(L-F)/L;joyO.x+=dx*q;joyO.y+=dy*q;dx-=dx*q;dy-=dy*q;L=F;joyEl.style.left=joyO.x+'px';joyEl.style.top=joyO.y+'px'}
+  // sprint avec hystérésis (pas d'activation/coupure involontaire en changeant de direction)
+  IN.joy.s=IN.joy.s?dy<-R*1.0&&Math.abs(dx)<R*1.1:dy<-R*1.25&&Math.abs(dx)<R*.9;
+  const k=L>R?R/L:1;dx*=k;dy*=k;let jx=dx/R,jy=dy/R;const jm=Math.hypot(jx,jy),DZ=.1;if(jm<DZ)jx=jy=0;else{const q=(jm-DZ)/(1-DZ)/jm;jx*=q;jy*=q}IN.joy.x=jx;IN.joy.y=jy;knob.style.transform=`translate(${dx}px,${dy}px)`;joyEl.classList.toggle('sprint',IN.joy.s);return}
  const l=lookIds.get(e.pointerId);if(l&&!l.noLook){const k=.0062*P.set.sens;IN.lx+=(e.clientX-l.x)*k;IN.ly+=(e.clientY-l.y)*k;l.x=e.clientX;l.y=e.clientY}
 },{passive:false});
 function ptrEnd(e){
@@ -3089,6 +3110,8 @@ function ptrEnd(e){
  if(IN.qsIds.has(e.pointerId)){IN.qsIds.delete(e.pointerId);if(!IN.qsIds.size)IN.qsFire=G.t+.4}
 }
 document.addEventListener('pointerup',ptrEnd);document.addEventListener('pointercancel',ptrEnd);
+function touchReset(){joyReset();for(const l of lookIds.values())if(l.b)l.b.classList.remove('on');lookIds.clear();IN.fireIds.clear();if(IN.qsIds.size){IN.qsIds.clear()}}
+addEventListener('blur',touchReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)touchReset()});
 function crouchOrSlide(p){
  if(p.slideT>0){p.slideT=0;p.crouch=false;return}
  const hv=Math.hypot(p.vel.x,p.vel.z);
@@ -3096,7 +3119,9 @@ function crouchOrSlide(p){
   const s=Math.min(12.5,Math.max(hv,BASE)+3.6);p.vel.x*=s/hv;p.vel.z*=s/hv;p.slideT=.8;p.crouch=true;p.slideCD=G.t+(hasPk(p,'sprint')?.6:1);SFX.slide();return}
  p.crouch=!p.crouch;
 }
+let HUDLOG=null;
 function act(a){
+ if(HUDLOG)HUDLOG.push(a);
  if(!PL||!PL.alive)return;
  if(a==='ads')PL.ads=!PL.ads;
  if(a==='jump')IN.jumpQ=true;
@@ -4211,20 +4236,63 @@ RENDER.pCar=()=>{
 /* ----- Réglages ----- */
 // dispositions : centre du bouton en unités « écran de 390 px de haut », mesuré depuis le coin (rb = bas-droite, lt = haut-gauche)
 const LAYS={
- arc:{name:'Arc',fire:['rb',140,122,98],ads:['rb',236,62,60],reload:['rb',118,216,48],jump:['rb',48,50,64],crouch:['rb',48,128,56],gren:['rb',52,212,48],tac:['rb',80,272,44],melee:['rb',188,190,44],fireL:['lt',46,205,56],use:['rb',330,190,58],swap:['rb',80,272,44]},
- classic:{name:'Classique',fire:['rb',170,150,100],ads:['rb',230,52,58],reload:['rb',200,257,46],jump:['rb',47,51,62],crouch:['rb',47,123,54],gren:['rb',47,189,46],tac:['rb',102,252,44],melee:['rb',290,96,44],fireL:['lt',43,205,54],use:['rb',380,160,58],swap:['rb',102,252,44]},
- claw:{name:'Griffe',fire:['rb',150,124,104],ads:['rb',262,104,62],reload:['rb',222,226,48],jump:['rb',56,262,62],crouch:['rb',132,258,54],gren:['rb',46,48,52],tac:['rb',46,124,48],melee:['rb',46,196,46],fireL:['lt',48,205,64],use:['rb',350,200,58],swap:['rb',46,124,48]},
+ // [ancre, x, y, taille, opacité] en unités HUD ; rb = depuis le coin bas-droit, lt = depuis le coin haut-gauche
+ // Deux pouces : tir sous le pouce droit au repos, actions de mouvement sur le bord droit, recharge/mêlée en bas,
+ // le centre-droit (zone naturelle de visée) reste libre ; aucun bouton dans la zone du joystick.
+ two:{name:'Deux pouces',lf:false,fire:['rb',150,146,100],ads:['rb',272,150,62],jump:['rb',50,70,66],crouch:['rb',48,166,56],reload:['rb',150,44,50],melee:['rb',252,44,46],gren:['rb',48,244,48],tac:['rb',48,312,44],swap:['rb',48,312,44],use:['rb',380,150,58],fireL:['lt',80,200,62]},
+ // Avancé : index droit sur saut/accroupi en haut, index gauche sur un second tir
+ adv:{name:'Avancé · 4 doigts',lf:true,fire:['rb',150,140,96],ads:['rb',270,150,62],reload:['rb',150,40,48],melee:['rb',250,42,44],jump:['rb',64,300,64],crouch:['rb',166,306,56],gren:['rb',48,150,48],tac:['rb',48,220,44],swap:['rb',48,220,44],use:['rb',380,150,58],fireL:['lt',80,200,72]},
+ classic:{name:'Classique',lf:false,fire:['rb',160,146,100],ads:['rb',178,266,60],reload:['rb',276,56,50],melee:['rb',286,150,46],jump:['rb',50,70,64],crouch:['rb',48,166,54],gren:['rb',48,248,46],tac:['rb',48,318,44],swap:['rb',48,318,44],use:['rb',390,150,58],fireL:['lt',80,200,62]},
 };
+const LAY_OLD={arc:'two',claw:'adv'};
+// migration des anciennes dispositions (V27) : le tir gauche, posé dans la zone du joystick, n'est plus actif par défaut
+function hudMig(){const S=P.set;if(S.hud2)return;S.hud2=1;if(LAY_OLD[S.lay])S.lay=LAY_OLD[S.lay];if(!LAYS[S.layBase])S.layBase=LAYS[S.lay]?S.lay:'two';S.fireL=S.layBase==='adv';if(S.hud>1.2)S.hud=1.2}
 const HUDU=()=>{const u=clamp(Math.min(innerHeight/390,innerWidth/700),.8,1.1);return u*P.set.hud};
-function layOf(name){const base=LAYS[name==='custom'?'arc':name]||LAYS.arc,c=name==='custom'?P.set.lays||{}:{};const o={};for(const k in base)if(k!=='name')o[k]=(c[k]||base[k]).slice();return o}
+function layOf(name){name=LAY_OLD[name]||name;const base=LAYS[name==='custom'?(LAYS[P.set.layBase]?P.set.layBase:'two'):name]||LAYS.two,c=name==='custom'?P.set.lays||{}:{};const o={};for(const k in base)if(Array.isArray(base[k]))o[k]=(Array.isArray(c[k])?c[k]:base[k]).slice();return o}
+/* ---- placement sûr : bornes de l'écran, zones d'info, aucun chevauchement entre zones tactiles ----
+ Les positions enregistrées sont « souhaitées » ; hudSolve les pousse hors des bords, des infos (scores, mini-carte,
+ pause, munitions) et des autres boutons. Les zones de touche sont des disques (pas de coins carrés actifs). */
+const HPRI={fire:0,ads:1,jump:2,crouch:3,reload:4,melee:5,gren:6,tac:7,swap:7,use:8,fireL:9};
+const HUDL={b:[],moved:0,gap:14,ins:{l:0,r:0,t:0,b:0}};
+function safeIns(){const p=$('#safeP');if(!p)return {l:0,r:0,t:0,b:0};const c=getComputedStyle(p);return {l:parseFloat(c.paddingLeft)||0,r:parseFloat(c.paddingRight)||0,t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}
+function hudObst(W,H,I,u2){const O=[],rc=(sel,fb)=>{const el=$(sel),r=el&&el.getClientRects().length?el.getBoundingClientRect():null;O.push(r&&r.width>4?{x0:r.left-2,y0:r.top-2,x1:r.right+2,y1:r.bottom+2}:fb)};
+ rc('#tr',{x0:W-I.r-130,y0:0,x1:W,y1:I.t+42});rc('#mini',{x0:I.l+8,y0:I.t+50,x1:I.l+96,y1:I.t+138});rc('#scoreBox',{x0:I.l+8,y0:I.t+4,x1:I.l+136,y1:I.t+48});
+ rc('#bc',{x0:W/2-100*u2,y0:H-I.b-64*u2,x1:W/2+100*u2,y1:H});return O}
+function hudSolve(L,u){
+ const W=innerWidth,H=innerHeight,I=safeIns(),u2=clamp(Math.min(u,W/800),.72,1.3),gap=HUDL.gap=Math.max(12,14*u),pad=8,B=[],edit=document.body.classList.contains('edit');
+ for(const b of $$('#touch .tb')){const k=b.classList.contains('fireL')?'fireL':b.dataset.act,v=L[k];if(!v)continue;const S=v[3]*u,r=S/2;
+  const x=v[0]==='rb'?W-I.r-v[1]*u:I.l+v[1]*u,y=v[0]==='rb'?H-I.b-v[2]*u:I.t+v[2]*u;
+  B.push({el:b,k,x,y,x0:x,y0:y,r,S,op:v[4]==null?1:v[4],p:HPRI[k]==null?6:HPRI[k],on:k!=='fireL'||P.set.fireL||edit})}
+ const O=hudObst(W,H,I,u2),A=B.filter(b=>b.on);
+ const cl=b=>{b.x=clamp(b.x,I.l+pad+b.r,W-I.r-pad-b.r);b.y=clamp(b.y,I.t+pad+b.r,H-I.b-pad-b.r)};
+ // si l'écran est trop petit pour la taille demandée, les boutons rétrécissent (jamais de chevauchement)
+ for(let tr=0,sc=1;tr<6;tr++,sc*=.9){if(tr){for(const b of A){b.r=b.S*sc/2;b.x=b.x0;b.y=b.y0}}
+ A.forEach(cl);let bad=1;
+ for(let it=0;it<60&&bad;it++){bad=0;
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j];if((a.k==='tac'&&c.k==='swap')||(a.k==='swap'&&c.k==='tac'))continue;
+   let dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);const need=a.r+c.r+gap;if(d>=need)continue;bad++;if(d<1e-3){dx=1;dy=0;d=1}
+   const push=need-d,wa=a.p===c.p?.5:a.p>c.p?1:0,wc=1-wa;a.x-=dx/d*push*wa;a.y-=dy/d*push*wa;c.x+=dx/d*push*wc;c.y+=dy/d*push*wc}
+  for(const b of A)for(const o of O){const nx=clamp(b.x,o.x0,o.x1),ny=clamp(b.y,o.y0,o.y1);let dx=b.x-nx,dy=b.y-ny,d=Math.hypot(dx,dy);const need=b.r+gap*.6;if(d>=need)continue;bad++;
+   if(d<1e-3){const cx=(o.x0+o.x1)/2,cy=(o.y0+o.y1)/2;dx=b.x-cx;dy=b.y-cy;if(Math.abs(dy)*(o.x1-o.x0)>Math.abs(dx)*(o.y1-o.y0)){dx=0;dy=dy<0?-1:1}else{dy=0;dx=dx<0?-1:1}d=1;
+    const ex=dx?(dx>0?o.x1-b.x:b.x-o.x0):(dy>0?o.y1-b.y:b.y-o.y0);b.x+=dx*(ex+need);b.y+=dy*(ex+need)}
+   else{b.x+=dx/d*(need-d);b.y+=dy/d*(need-d)}}
+  A.forEach(cl)}
+ if(!bad)break}
+ for(const b of A)b.S=b.r*2;
+ let mv=0;for(const b of A)if(Math.hypot(b.x-b.x0,b.y-b.y0)>1.5)mv++;HUDL.moved=mv;HUDL.b=B;HUDL.ins=I;HUDL.u=u;return B}
+// zone de touche : disque du bouton + petite marge (jamais plus de la moitié de l'espace entre deux boutons)
+function hudHit(x,y){let best=null,bd=1e9;const m=Math.min(6,HUDL.gap/2-1);for(const b of HUDL.b){if(!b.on||b.el.hidden||b.el.offsetParent===null)continue;const d=Math.hypot(x-b.x,y-b.y);if(d<=b.r+m&&d/b.r<bd){bd=d/b.r;best=b}}return best}
 function applyHud(){
- const u=HUDU(),L=layOf(P.set.lay),T=$('#touch');
+ const u=HUDU(),L=layOf(P.set.lay),T=$('#touch');T.style.setProperty('--jw',P.set.joyW||.42);
  document.documentElement.style.setProperty('--u',u.toFixed(3));document.documentElement.style.setProperty('--u2',clamp(Math.min(u,innerWidth/800),.72,1.3).toFixed(3));T.style.setProperty('--ba',P.set.hudA);
  for(const b of $$('#touch .tb')){const k=b.classList.contains('fireL')?'fireL':b.dataset.act,v=L[k];if(!v)continue;const [an,x,y,sz]=v,S=sz*u;
   b.style.width=b.style.height=S.toFixed(1)+'px';
   if(an==='rb'){b.style.left=b.style.top='';b.style.right=`calc(${(x*u-S/2).toFixed(1)}px + var(--sr))`;b.style.bottom=`calc(${(y*u-S/2).toFixed(1)}px + var(--sb))`}
   else{b.style.right=b.style.bottom='';b.style.left=`calc(${(x*u-S/2).toFixed(1)}px + var(--sl))`;b.style.top=`calc(${(y*u-S/2).toFixed(1)}px + var(--st))`}}
  $('.tb.fireL').hidden=!P.set.fireL&&!document.body.classList.contains('edit');
+ // position finale en pixels (résolue, sans chevauchement) + opacité par bouton
+ for(const q of hudSolve(L,u)){const st=q.el.style;st.width=st.height=q.S.toFixed(1)+'px';st.right=st.bottom='';st.left=(q.x-q.r).toFixed(1)+'px';st.top=(q.y-q.r).toFixed(1)+'px';st.setProperty('--bo',q.op)}
+ const w=$('#hedWarn');if(w)w.hidden=!(document.body.classList.contains('edit')&&HUDL.moved);
  joyEl.style.setProperty('--jx',(150*u).toFixed(0)+'px');joyEl.style.setProperty('--jy',(100*u).toFixed(0)+'px');
 }
 addEventListener('resize',()=>applyHud());
@@ -4233,25 +4301,31 @@ const HED={sel:null,drag:null,from:null};
 function hudEdit(on){
  const B=document.body;
  if(on){HED.from=G.state;HED.wasTouch=B.classList.contains('touch');if(P.set.lay!=='custom'){P.set.lays=layOf(P.set.lay);P.set.lay='custom'}
-  B.classList.add('edit');$('#hud').hidden=false;$('#menu').hidden=true;HED.sel=null;hedUI();applyHud()}
+  HED.base=P.set.layBase||'two';B.classList.add('edit');$('#hud').hidden=false;$('#menu').hidden=true;HED.sel=null;hedUI();applyHud()}
  else{B.classList.remove('edit');$$('.tb.sel').forEach(b=>b.classList.remove('sel'));save();setState(HED.from||'menu');applyHud();if(HED.from==='menu'){RENDER.pSet&&RENDER.pSet()}}
 }
 function hedUI(){
  $('#hedPre').innerHTML=[...Object.entries(LAYS).map(([k,v])=>[k,v.name]),['custom','Perso']].map(([k,n])=>`<button class="chip${P.set.lay===k?' on':''}" data-l="${k}">${n}</button>`).join(' ');
- $$('#hedPre .chip').forEach(c=>c.onclick=()=>{const k=c.dataset.l;if(k!=='custom'){P.set.lays=layOf(k)}P.set.lay='custom';HED.base=k;applyHud();hedUI();$$('#hedPre .chip').forEach(x=>x.classList.toggle('on',x.dataset.l===k))});
- const sel=HED.sel,L=P.set.lays||{};$('#hedSelN').textContent=sel?'Taille · '+(TBN[sel]||sel):'Taille (choisis)';
- const sz=$('#hedSize');sz.disabled=!sel;if(sel){const base=(LAYS.arc[sel]||[0,0,0,60])[3];sz.value=(L[sel][3]/base).toFixed(2)}
- sz.oninput=()=>{if(!HED.sel)return;const base=LAYS.arc[HED.sel][3];P.set.lays[HED.sel][3]=Math.round(base*parseFloat(sz.value));applyHud()};
- const op=$('#hedOp');op.value=P.set.hudA;op.oninput=()=>{P.set.hudA=parseFloat(op.value);applyHud()};
+ $$('#hedPre .chip').forEach(c=>c.onclick=()=>{const k=c.dataset.l;if(k!=='custom'){P.set.lays=layOf(k);P.set.layBase=k;P.set.fireL=!!LAYS[k].lf}P.set.lay='custom';HED.base=k;HED.sel=null;$$('.tb.sel').forEach(x=>x.classList.remove('sel'));applyHud();hedUI();$$('#hedPre .chip').forEach(x=>x.classList.toggle('on',x.dataset.l===k))});
+ const sel=HED.sel,L=P.set.lays||{},bs=k=>(LAYS[HED.base||'two'][k]||LAYS.two[k]||[0,0,0,60])[3];$('#hedSelN').textContent=sel?'Taille · '+(TBN[sel]||sel):'Taille (touche un bouton)';
+ const sz=$('#hedSize');sz.disabled=!sel;if(sel&&L[sel])sz.value=(L[sel][3]/bs(sel)).toFixed(2);
+ sz.oninput=()=>{if(!HED.sel||!P.set.lays[HED.sel])return;P.set.lays[HED.sel][3]=Math.round(bs(HED.sel)*parseFloat(sz.value));applyHud()};
+ // opacité : du bouton choisi, sinon de tout le HUD
+ const op=$('#hedOp');$('#hedOpN').textContent=sel?'Opacité · '+(TBN[sel]||sel):'Opacité (tout)';op.value=sel&&L[sel]?(L[sel][4]==null?1:L[sel][4]):P.set.hudA;
+ op.oninput=()=>{const v=parseFloat(op.value);if(HED.sel&&P.set.lays[HED.sel])P.set.lays[HED.sel][4]=v;else P.set.hudA=v;applyHud()};
+ const jw=$('#hedJoy');jw.value=P.set.joyW||.42;$('#oHedJoy').textContent=Math.round(jw.value*100)+' %';jw.oninput=()=>{P.set.joyW=parseFloat(jw.value);$('#oHedJoy').textContent=Math.round(jw.value*100)+' %';applyHud()};
 }
-const TBN={fire:'Tir',ads:'Viser',reload:'Recharger',jump:'Saut',crouch:'Accroupi',gren:'Létale',tac:'Tactique',melee:'Mêlée',fireL:'Tir gauche'};
+$('#hedMin').onclick=()=>{SFX.click();const h=$('#hed');h.classList.toggle('min');$('#hedMin').textContent=h.classList.contains('min')?'Options':'Réduire'};
+const TBN={fire:'Tir',ads:'Viser',reload:'Recharger',jump:'Saut',crouch:'Accroupi',gren:'Létale',tac:'Tactique',melee:'Mêlée',fireL:'Tir gauche',use:'Utiliser',swap:'Changer'};
 $('#hedOk').onclick=()=>{SFX.click();hudEdit(false)};
-$('#hedReset').onclick=()=>{SFX.click();P.set.lays=layOf(HED.base||'arc');HED.sel=null;$$('.tb.sel').forEach(b=>b.classList.remove('sel'));applyHud();hedUI()};
+$('#hedReset').onclick=()=>{SFX.click();const k=HED.base||'two';P.set.lays=layOf(k);P.set.layBase=k;P.set.fireL=!!LAYS[k].lf;P.set.hudA=.85;P.set.joyW=.42;HED.sel=null;$$('.tb.sel').forEach(b=>b.classList.remove('sel'));applyHud();hedUI()};
 document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('edit'))return;const b=e.target.closest('#touch .tb');if(!b)return;e.preventDefault();e.stopPropagation();
- const k=b.classList.contains('fireL')?'fireL':b.dataset.act;HED.sel=k;$$('.tb.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');HED.drag={k,id:e.pointerId,x:e.clientX,y:e.clientY};hedUI()},{capture:true,passive:false});
+ const k=b.classList.contains('fireL')?'fireL':b.dataset.act;HED.sel=k;$$('.tb.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');HED.drag={k,id:e.pointerId,x:e.clientX,y:e.clientY};document.body.classList.add('hdrag');hedUI()},{capture:true,passive:false});
 document.addEventListener('pointermove',e=>{const d=HED.drag;if(!d||d.id!==e.pointerId)return;e.stopPropagation();const u=HUDU(),v=P.set.lays[d.k],dx=(e.clientX-d.x)/u,dy=(e.clientY-d.y)/u;d.x=e.clientX;d.y=e.clientY;
  if(v[0]==='rb'){v[1]=clamp(v[1]-dx,v[3]/2,innerWidth/u-v[3]/2);v[2]=clamp(v[2]-dy,v[3]/2,innerHeight/u-v[3]/2)}else{v[1]=clamp(v[1]+dx,v[3]/2,innerWidth/u-v[3]/2);v[2]=clamp(v[2]+dy,v[3]/2,innerHeight/u-v[3]/2)}applyHud()},{capture:true});
-document.addEventListener('pointerup',e=>{if(HED.drag&&HED.drag.id===e.pointerId){HED.drag=null;e.stopPropagation()}},{capture:true});
+document.addEventListener('pointerup',e=>{if(HED.drag&&HED.drag.id===e.pointerId){const k=HED.drag.k,q=HUDL.b.find(x=>x.k===k),v=P.set.lays[k],u=HUDL.u||HUDU(),I=HUDL.ins;
+ if(q&&v){if(v[0]==='rb'){v[1]=Math.round((innerWidth-I.r-q.x)/u);v[2]=Math.round((innerHeight-I.b-q.y)/u)}else{v[1]=Math.round((q.x-I.l)/u);v[2]=Math.round((q.y-I.t)/u)}}
+ HED.drag=null;document.body.classList.remove('hdrag');e.stopPropagation()}},{capture:true});
 // vibrations (Android) : courtes et limitées
 let vibT=0;function vib(ms){if(!P.set.vib||!navigator.vibrate||!isTouch)return;const n=performance.now();if(n-vibT<70)return;vibT=n;try{navigator.vibrate(ms)}catch(e){}}
 // ---- sauvegarde exportable : un code texte à garder (copier-coller), pour ne jamais perdre sa progression
@@ -4276,7 +4350,7 @@ RENDER.pSet=()=>{bindSave();
  const tg=(id,key,after)=>{const b=$('#'+id);b.classList.toggle('on',!!S[key]);b.onclick=()=>{S[key]=!S[key];b.classList.toggle('on',S[key]);SFX.click();save();after&&after()}};
  tg('tFps','fps',()=>H.fps.hidden=!S.fps);tg('tFireL','fireL',applyHud);tg('tVib','vib',()=>vib(30));tg('tTags','tags');
  $('#setLay').innerHTML=[...Object.entries(LAYS).map(([k,v])=>[k,v.name]),...(S.lays&&Object.keys(S.lays).length?[['custom','Perso']]:[])].map(([k,n])=>`<button class="chip${S.lay===k?' on':''}" data-l="${k}">${n}</button>`).join('');
- $$('#setLay .chip').forEach(c=>c.onclick=()=>{SFX.click();S.lay=c.dataset.l;save();applyHud();RENDER.pSet()});
+ $$('#setLay .chip').forEach(c=>c.onclick=()=>{SFX.click();S.lay=c.dataset.l;if(LAYS[S.lay]){S.layBase=S.lay;S.fireL=!!LAYS[S.lay].lf}save();applyHud();RENDER.pSet()});
  $('#hudEdB').onclick=()=>{SFX.click();hudEdit(true)};
  $('#setGfx').innerHTML=[['real','Réaliste'],['perf','Performance']].map(([k,n])=>`<button class="chip${S.gfx===k?' on':''}" data-g="${k}">${n}</button>`).join('');
  $('#gfxHelp').textContent=S.gfx==='real'?'Matériaux et lumière réalistes, ombres, HDR. Pour les téléphones récents.':'Style cartoon léger, le plus fluide. Idéal pour les téléphones modestes.';
@@ -4311,10 +4385,10 @@ function frame(now){
  if(PP){const U=POST.mat.uniforms;U.zb.value=zOn()?1:0;U.zt.value=G.t;U.raw.value=RP?0:1;const bl=RP&&P.set.q>0&&BLOOM.str>0;U.bs.value=bl?BLOOM.str:0;if(bl)POST.mat.uniforms.tB.value=bloomPass(POST.rt,POST.w,POST.h);renderer.setRenderTarget(null);renderer.render(POST.sc,POST.cam)}
 }
 function boot(d){
- loadP(d);
+ loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
  pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();requestAnimationFrame(frame);
- window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,tryFire,cw,curSpread};
+ window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
