@@ -1,48 +1,47 @@
-name: Assets (extraction modèles)
+name: Assets (simplification Poly Haven)
 on:
   push:
     branches: [assets-work]
 permissions:
   contents: write
 jobs:
-  convert:
+  decimate:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - name: Outils
-        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full ffmpeg
-      - name: Sons
+        run: sudo apt-get update -q && sudo apt-get install -y -q blender python3-numpy
+      - name: Téléchargement et simplification
         run: |
-          mkdir -p dl && cd dl
-          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0 Safari/537.36"
-          B=https://opengameart.org/sites/default/files
-          while read n f; do mkdir -p $n; curl -sfL -A "$UA" "$B/$f" -o "$n/src_$(basename "$f" | sed 's/%20/_/g')" || echo "FAIL $n"; done <<'L'
-          ffl Prepared%20SFX%20Library.7z
-          rl1 assaultriflereload1_0.wav
-          rl1 gunreload1.wav
-          rl1 shotguncock_0.wav
-          rl2 shotgunsounds.zip
-          rl3 gun_reload_-_starninjas.zip
-          rl4 clipload1.wav
-          rl4 clipload2.wav
-          rl4 singlebullet1.wav
-          rl5 reload.wav
-          clk equipment_clicks3.wav
-          gs1 sounds.zip
+          mkdir -p dl out
+          while read k t; do
+            python3 tools/phdl.py dl $k > /dev/null || echo "DL FAIL $k"
+            f=$(find dl/$k -name '*.gltf' | head -1); [ -z "$f" ] && { echo "NOFILE $k"; continue; }
+            blender -b --factory-startup --python tools/ph_dec.py -- "$f" "out/$k/$k.gltf" $t > out/$k.log 2>&1 || echo "fail $k"
+            grep -E "^(TRIS|OK)|Error" out/$k.log | cut -c1-200
+          done <<'L'
+          covered_car 1800
+          metal_trash_can 1500
+          old_tyre 500
+          trashbag 500
+          utility_box_01 400
+          barrel_03 600
+          metal_jerrycan_green 400
+          wooden_crate_02 400
+          wooden_crate_01 500
+          plastic_crate_02 1200
+          cement_bag 300
+          steel_frame_shelves_01 1200
+          barrel_01 600
+          utility_box_02 500
+          propane_tank 500
+          water_manhole_cover 200
+          worn_metal_rack 1200
+          woodentable_01 700
           L
-          ls -la */
-          for d in */; do (cd $d && for z in src_*; do case "$z" in *.zip|*.7z) 7z x -y "$z" >/dev/null || echo "x fail $z";; esac; done); done
-          find . -type f \( -iname '*.wav' -o -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.flac' -o -iname '*.aif*' \) | sort > ../snd.txt; wc -l ../snd.txt
-      - name: Conversion mp3
-        run: |
-          mkdir -p out
-          i=0; while read f; do i=$((i+1)); n=$(echo "$f" | sed 's#^\./##; s#[^A-Za-z0-9._-]#_#g'); d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "dl/$f" 2>/dev/null)
-            echo "$n|$d" >> out/index.txt
-            ffmpeg -nostdin -v error -y -i "dl/$f" -t 6 -ac 1 -ar 44100 -b:a 96k "out/${n%.*}.mp3" || echo "conv fail $f"
-          done < snd.txt; wc -l out/index.txt; du -sh out
       - name: Publier
         run: |
-          mkdir -p /tmp/pub && cp -r out snd.txt /tmp/pub/; find dl -iname '*.txt' -size -1M -exec cp --parents {} /tmp/pub/ \; || true
-          cd /tmp/pub && git init -q && git checkout -q -b assets-snd && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "sons"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" assets-snd
+          mkdir -p /tmp/pub && cp -r out /tmp/pub/
+          cd /tmp/pub && git init -q && git checkout -q -b assets-ph && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Poly Haven simplifiés"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" assets-ph
