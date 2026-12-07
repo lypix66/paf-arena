@@ -10,34 +10,44 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Outils
-        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full blender python3-numpy
-      - name: Téléchargement
+        run: sudo apt-get update -q && sudo apt-get install -y -q p7zip-full blender python3-numpy unrar-free || sudo apt-get install -y -q p7zip-full blender python3-numpy
+      - name: Téléchargement armes
         run: |
           mkdir -p dl && cd dl
           UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0 Safari/537.36"
           B=https://opengameart.org/sites/default/files
-          curl -sfL -A "$UA" "$B/Male%20City%20Zombie.7z" -o mcz.7z || true
-          curl -sfL -A "$UA" "$B/zombie.zip" -o zcc.zip || true
-          ls -la
-          mkdir -p mcz zcc
-          (cd mcz && 7z x -y ../mcz.7z > /dev/null) || true
-          (cd zcc && 7z x -y ../zcc.zip > /dev/null) || true
-          find . -type f -printf "%s %p\n" | sort -k2 > ../listing.txt
-          cat ../listing.txt
-      - name: Conversion Blender -> glb
+          while read n f; do mkdir -p $n; curl -sfL -A "$UA" "$B/$f" -o "$n/src_$(basename "$f" | sed 's/%20/_/g')" || echo "FAIL $n"; done <<'L'
+          dbs Shotgun_1.zip
+          benelli Benelli%20M1.blend
+          smgb submachine_gun.7z
+          scorp czechoslovak_smg.7z
+          sten sten_0.7z
+          m60 m60.zip
+          det detectivespecial46.blend
+          de desert_eagle_0.zip
+          m4 m4a1.zip
+          m4b m4a1_0.zip
+          m16 m16_0.blend
+          lee Lee%20Enfield.zip
+          hunt Hunting%20Rifle.zip
+          webley revolver_webley_mkii_blue.zip
+          beretta pistol.zip
+          L
+          for d in */; do (cd $d && for z in src_*; do case "$z" in *.zip|*.7z|*.rar) 7z x -y "$z" >/dev/null || echo "x fail $z";; esac; done); done
+          find . -type f -printf "%s %p\n" | sort -k2 > ../listing.txt; cat ../listing.txt
+      - name: Conversion
         run: |
           mkdir -p out
-          find dl -type f \( -iname '*.fbx' -o -iname '*.blend' -o -iname '*.dae' -o -iname '*.obj' \) | while read f; do
-            n=$(echo "$f" | sed 's#^dl/##; s#[/ ]#_#g; s#\.[^.]*$##')
-            blender -b --factory-startup --python tools/to_glb.py -- "$f" "out/$n.glb" > "out/$n.log" 2>&1 || echo "fail $f"
-            tail -40 "out/$n.log"
+          for d in dl/*/; do n=$(basename $d)
+            f=$(find $d -iname '*.blend' | grep -v -i '\.blend1' | head -1); [ -z "$f" ] && f=$(find $d -iname '*.fbx' | head -1); [ -z "$f" ] && f=$(find $d -iname '*.obj' | head -1); [ -z "$f" ] && f=$(find $d -iname '*.dae' | head -1); [ -z "$f" ] && f=$(find $d -iname '*.gltf' -o -iname '*.glb' | head -1)
+            [ -z "$f" ] && { echo "NOFILE $n"; continue; }
+            XROOT=$d blender -b --factory-startup --python tools/to_gltf.py -- "$f" "out/$n/$n.gltf" > out/$n.log 2>&1 || echo "fail $n"
+            echo "== $n ($f)"; grep -E "^(OBJ|IMG|MAT|OK)|Error" out/$n.log | cut -c1-300
           done
-          ls -la out
-          for r in 0.4 0.15; do blender -b --factory-startup --python tools/decimate.py -- dl/mcz/InfectedCityMan.fbx out/mcz_lod_$r.glb $r > out/lod_$r.log 2>&1 || echo fail; grep -E 'TRIS|OK|Error' out/lod_$r.log; done
-      - name: Publier sur assets-out
+      - name: Publier
         run: |
           mkdir -p /tmp/pub && cp -r out listing.txt /tmp/pub/
-          find dl -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.tga' -o -iname '*.txt' -o -iname '*.md' \) -size -12M -exec cp --parents {} /tmp/pub/ \;
+          find dl -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.tga' -o -iname '*.txt' -o -iname '*.md' \) -size -8M -exec cp --parents {} /tmp/pub/ \;
           cd /tmp/pub && git init -q && git checkout -q -b assets-out && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "assets extraits"
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "armes extraites"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" assets-out
