@@ -20,24 +20,15 @@ jobs:
             blender -b --factory-startup --python tools/ph_dec.py -- "$f" "out/$k/$k.gltf" $t > out/$k.log 2>&1 || echo "fail $k"
             grep -E "^(TRIS|OK)|Error" out/$k.log | cut -c1-200
           done <<'L'
-          covered_car 1800
-          metal_trash_can 1500
-          old_tyre 500
-          trashbag 500
-          utility_box_01 400
-          barrel_03 600
-          metal_jerrycan_green 400
-          wooden_crate_02 400
-          wooden_crate_01 500
-          plastic_crate_02 1200
-          cement_bag 300
-          steel_frame_shelves_01 1200
-          barrel_01 600
-          utility_box_02 500
-          propane_tank 500
-          water_manhole_cover 200
-          worn_metal_rack 1200
-          woodentable_01 700
+          street_lamp_01 1200
+          street_lamp_02 900
+          fire_hydrant 900
+          concrete_road_barrier 500
+          concrete_road_barrier_02 500
+          planter_box_01 700
+          modular_street_seating 1500
+          old_military_crate 600
+          wooden_military_crate 700
           L
       - name: Publier
         run: |
