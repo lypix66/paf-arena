@@ -1,0 +1,70 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+IMG MISSING //berreta92.png
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/beretta/diffuse.png
+IMG MISSING 
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/beretta/specular.png
+OBJ Circle 0 polys mods [] mats [] dims [0.0, 0.0, 0.0] hidden False
+OBJ Circle.001 25 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.12, 0.056, 0.142] hidden False
+OBJ Cube 152 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [1.537, 1.551, 0.262] hidden False
+OBJ Cube.001 29 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [1.531, 0.257, 0.193] hidden False
+OBJ Cube.002 11 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.127, 0.146, 0.124] hidden False
+OBJ Cube.003 138 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [2.839, 0.442, 0.343] hidden False
+OBJ Cube.004 44 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.967, 0.593, 0.169] hidden False
+OBJ Cube.005 17 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.175, 0.507, 0.1] hidden False
+OBJ Cube.007 20 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.825, 1.65, 0.263] hidden False
+OBJ Cube.008 254 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.91, 1.533, 0.37] hidden False
+OBJ Cube.009 20 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.141, 0.18, 0.06] hidden False
+OBJ Cylinder 33 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.173, 0.171, 2.509] hidden False
+OBJ Cylinder.001 22 polys mods [] mats [] dims [0.031, 0.031, 0.454] hidden False
+OBJ Cylinder.002 49 polys mods [] mats ['teksutra'] dims [0.12, 0.117, 0.358] hidden False
+OBJ Cylinder.003 22 polys mods [] mats ['teksutra'] dims [0.136, 0.116, 0.04] hidden False
+OBJ Cylinder.004 12 polys mods [] mats ['teksutra'] dims [0.139, 0.06, 0.058] hidden False
+OBJ Plane 30 polys mods ['EDGE_SPLIT'] mats ['teksutra'] dims [0.52, 0.153, 0.061] hidden False
+00:21:48 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:48 | INFO: Starting glTF 2.0 export
+00:21:48 | INFO: Extracting primitive: Cylinder.004
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cylinder.003
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.006
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Circle.001
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Circle
+00:21:48 | INFO: Primitives created: 0
+00:21:48 | WARNING: Mesh 'Circle' has no primitives and will be omitted.
+00:21:48 | INFO: Extracting primitive: Plane
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cylinder.002
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.001
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.002
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.003
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.004
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.005
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.007
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube.009
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cube
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cylinder.001
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Extracting primitive: Cylinder
+00:21:48 | INFO: Primitives created: 1
+00:21:48 | INFO: Finished glTF 2.0 export in 0.016375064849853516 s
+
+OK out/beretta/beretta.gltf
+Blender 4.0.2
+Read blend: "/home/runner/work/paf-arena/paf-arena/dl/beretta/pistol.blend"
+Warning: region type 4 missing in space type "Info" (id: 7) - removing region
+
+Blender quit

@@ -1,0 +1,128 @@
+716564 ./benelli/src_Benelli_M1.blend
+682766 ./beretta/diffuse.png
+703460 ./beretta/pistol.blend
+1033370 ./beretta/specular.png
+1831325 ./beretta/src_pistol.zip
+388 ./dbs/Shotgun/doubleBarrel.mtl
+297662 ./dbs/Shotgun/doubleBarrel.obj
+812084 ./dbs/Shotgun/doubleBarrelAO.png
+543365 ./dbs/Shotgun/doubleBarrelD.png
+1364771 ./dbs/Shotgun/doubleBarrelG.png
+3536760 ./dbs/Shotgun/doubleBarrelHight.blend
+4453192 ./dbs/Shotgun/doubleBarrelLow.blend
+471199 ./dbs/Shotgun/doubleBarrelR.png
+75 ./dbs/Shotgun/readme.txt
+9200938 ./dbs/src_Shotgun_1.zip
+819118 ./de/Export/Desert Eagle Export.blend
+1019596 ./de/Export/Desert Eagle.fbx
+2568673 ./de/Export/Textures/Accessories Bevel Bake.png
+1730382 ./de/Export/Textures/BarrelBevelBake.png
+1769832 ./de/Export/Textures/Bullet Bevel Bake.png
+2168810 ./de/Export/Textures/Desert Eagle 6_Accessories_BaseColor.png
+9665 ./de/Export/Textures/Desert Eagle 6_Accessories_Height.png
+230123 ./de/Export/Textures/Desert Eagle 6_Accessories_Metallic.png
+1464942 ./de/Export/Textures/Desert Eagle 6_Accessories_Roughness.png
+5765469 ./de/Export/Textures/Desert Eagle 6_Barrel_BaseColor.png
+8575 ./de/Export/Textures/Desert Eagle 6_Barrel_Height.png
+1751181 ./de/Export/Textures/Desert Eagle 6_Barrel_Metallic.png
+2194961 ./de/Export/Textures/Desert Eagle 6_Barrel_Roughness.png
+151378 ./de/Export/Textures/Desert Eagle 6_Bullets_BaseColor.png
+53847 ./de/Export/Textures/Desert Eagle 6_Bullets_Height.png
+296438 ./de/Export/Textures/Desert Eagle 6_Bullets_Metallic.png
+2713409 ./de/Export/Textures/Desert Eagle 6_Bullets_Roughness.png
+6210761 ./de/Export/Textures/Desert Eagle 6_Frame_BaseColor.png
+10162 ./de/Export/Textures/Desert Eagle 6_Frame_Height.png
+2172974 ./de/Export/Textures/Desert Eagle 6_Frame_Metallic.png
+2259181 ./de/Export/Textures/Desert Eagle 6_Frame_Roughness.png
+3232787 ./de/Export/Textures/Desert Eagle 6_Grip_BaseColor.png
+232399 ./de/Export/Textures/Desert Eagle 6_Grip_Height.png
+4166 ./de/Export/Textures/Desert Eagle 6_Grip_Metallic.png
+980040 ./de/Export/Textures/Desert Eagle 6_Grip_Roughness.png
+7264807 ./de/Export/Textures/Desert Eagle 6_Magazine_BaseColor.png
+8575 ./de/Export/Textures/Desert Eagle 6_Magazine_Height.png
+1360098 ./de/Export/Textures/Desert Eagle 6_Magazine_Metallic.png
+2605202 ./de/Export/Textures/Desert Eagle 6_Magazine_Roughness.png
+5352667 ./de/Export/Textures/Desert Eagle 6_Slide_BaseColor.png
+8575 ./de/Export/Textures/Desert Eagle 6_Slide_Height.png
+1586090 ./de/Export/Textures/Desert Eagle 6_Slide_Metallic.png
+2090081 ./de/Export/Textures/Desert Eagle 6_Slide_Roughness.png
+1815016 ./de/Export/Textures/Frame.png
+1110172 ./de/Export/Textures/Grip Bevel Bake.png
+1196430 ./de/Export/Textures/Magazine Bevel Bake.png
+2041377 ./de/Export/Textures/Slide Bevel Bake.png
+65791663 ./de/src_desert_eagle_0.zip
+6943775 ./det/src_detectivespecial46.blend
+81884 ./hunt/Hunting Rifle.fbx
+3145019 ./hunt/Hunting Rifle.png
+2994846 ./hunt/Hunting Rifle_NRM.png
+1614291 ./hunt/Hunting Rifle_SPEC.png
+7820208 ./hunt/src_Hunting_Rifle.zip
+3868280 ./lee/FP Hunting Rifle NRM.png
+3863161 ./lee/FP Hunting Rifle SPEC.png
+225468 ./lee/FP Hunting Rifle.fbx
+4954102 ./lee/FP Hunting Rifle.png
+903556 ./lee/Hunting Rifle.blend
+903556 ./lee/Hunting Rifle.blend1
+28266 ./lee/Lee Enfield Icon.png
+282275 ./lee/Lee Enfield Preview 1.png
+612992 ./lee/Lee Enfield Preview 2.png
+14276217 ./lee/src_Lee_Enfield.zip
+762176 ./m16/src_m16_0.blend
+771028 ./m4/M4A1/M4A1.blend
+32684 ./m4/M4A1/M4A1.fbx
+595284 ./m4/M4A1/M4A1Diffuse.png
+716723 ./m4/src_m4a1.zip
+278384 ./m4b/M4A1/M4A1.fbx
+518307 ./m4b/M4A1/M4A1_Base_Color.png
+11516 ./m4b/M4A1/M4A1_Height.png
+308597 ./m4b/M4A1/M4A1_Metallic.png
+973345 ./m4b/M4A1/M4A1_Normal.png
+1600615 ./m4b/M4A1/M4A1_Roughness.png
+3631284 ./m4b/src_m4a1_0.zip
+1310828 ./m60/M60TEXT.png
+222236 ./m60/m60.fbx
+946808 ./m60/m60ROU.png
+926822 ./m60/m60_metal.png
+1230974 ./m60/m60_spec.png
+4572905 ./m60/src_m60.zip
+50331692 ./scorp/D.tga
+16777260 ./scorp/G.tga
+50331692 ./scorp/N.tga
+50331692 ./scorp/S.tga
+238566 ./scorp/smg.3DS
+244656 ./scorp/smg.FBX
+438387 ./scorp/smg.obj
+531110 ./scorp/smg_tris.obj
+51638999 ./scorp/src_czechoslovak_smg.7z
+50331692 ./smgb/AO.tga
+50331692 ./smgb/Cavity.tga
+50331692 ./smgb/D.tga
+50331692 ./smgb/G.tga
+50331692 ./smgb/L.tga
+50331692 ./smgb/N.tga
+50331692 ./smgb/O.tga
+50331692 ./smgb/S.tga
+50331692 ./smgb/T.tga
+343440 ./smgb/export/smg.FBX
+567651 ./smgb/export/smg.obj
+686937 ./smgb/export/smg_tris.obj
+11686947 ./smgb/hdri.hdr
+87027089 ./smgb/src_submachine_gun.7z
+917504 ./smgb/vray.max
+11022309 ./sten/src_sten_0.7z
+4017879 ./sten/sten_albedo.png
+255612 ./sten/sten_low.fbx
+16777260 ./sten/sten_metalness.tga
+611028 ./sten/sten_normals.jpg
+1685621 ./sten/sten_occlusion.png
+1083 ./webley/Readme.txt
+120 ./webley/__MACOSX/textures/._.DS_Store
+23850 ./webley/__MACOSX/textures/revolver-webley_mkii_blue/._revolver-webley_mkii_blue_dif.png
+23850 ./webley/__MACOSX/textures/revolver-webley_mkii_blue/._revolver-webley_mkii_blue_nor.png
+23852 ./webley/__MACOSX/textures/revolver-webley_mkii_blue/._revolver-webley_mkii_blue_spec.png
+1039564 ./webley/revolver_webley_mkii_blue.blend
+2492210 ./webley/src_revolver_webley_mkii_blue.zip
+6148 ./webley/textures/.DS_Store
+537639 ./webley/textures/revolver-webley_mkii_blue/revolver-webley_mkii_blue_dif.png
+917924 ./webley/textures/revolver-webley_mkii_blue/revolver-webley_mkii_blue_nor.png
+839098 ./webley/textures/revolver-webley_mkii_blue/revolver-webley_mkii_blue_spec.png

@@ -1,0 +1,24 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+FBX version: 7400
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/m60/m60ROU.png
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/m60/m60_metal.png
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/m60/m60_spec.png
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/m60/M60TEXT.png
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/m60/M60TEXT.png
+OBJ Cylinder.004 3177 polys mods [] mats ['M60TEXTURE'] dims [0.531, 1.501, 0.485] hidden False
+MAT M60TEXTURE [('BSDF_PRINCIPLED', ''), ('TEX_IMAGE', 'M60TEXT'), ('TEX_IMAGE', 'm60_spec'), ('TEX_IMAGE', 'm60.001'), ('TEX_IMAGE', 'm60_metal'), ('TEX_IMAGE', 'M60TEXT.001')]
+00:22:00 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:22:00 | INFO: Starting glTF 2.0 export
+00:22:00 | INFO: Extracting primitive: Cylinder.004
+00:22:01 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+00:22:01 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+00:22:01 | INFO: Primitives created: 1
+00:22:01 | INFO: Finished glTF 2.0 export in 0.28388285636901855 s
+
+OK out/m60/m60.gltf
+Blender 4.0.2
+
+Blender quit

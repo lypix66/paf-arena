@@ -1,0 +1,18 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/lee/FP Hunting Rifle.png
+OBJ FP Hunting Rifle 2861 polys mods ['MULTIRES', 'EDGE_SPLIT'] mats ['FP Hunting Rifle'] dims [9.29, 0.45, 1.647] hidden False
+00:21:56 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:57 | INFO: Starting glTF 2.0 export
+00:21:57 | INFO: Extracting primitive: FP Hunting Rifle
+00:21:57 | INFO: Primitives created: 1
+00:21:57 | INFO: Finished glTF 2.0 export in 0.01601123809814453 s
+
+OK out/lee/lee.gltf
+Blender 4.0.2
+Read blend: "/home/runner/work/paf-arena/paf-arena/dl/lee/Hunting Rifle.blend"
+Warning: region type 4 missing in space type "Info" (id: 7) - removing region
+
+Blender quit

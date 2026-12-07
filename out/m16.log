@@ -1,0 +1,20 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+IMG packed M16side.jpg
+IMG MISSING 
+OBJ Cube 1345 polys mods [] mats ['Material'] dims [9.621, 0.621, 3.315] hidden False
+MAT Material [('TEX_IMAGE', 'M16side.jpg'), ('TEX_IMAGE', 'M16side.jpg')]
+00:21:57 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:58 | INFO: Starting glTF 2.0 export
+00:21:58 | INFO: Extracting primitive: Cube
+00:21:58 | INFO: Primitives created: 1
+00:21:58 | INFO: Finished glTF 2.0 export in 0.007780551910400391 s
+
+OK out/m16/m16.gltf
+Blender 4.0.2
+Read blend: "/home/runner/work/paf-arena/paf-arena/dl/m16/src_m16_0.blend"
+Warning: region type 4 missing in space type "Info" (id: 7) - removing region
+
+Blender quit

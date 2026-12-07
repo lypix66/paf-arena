@@ -1,0 +1,52 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+FBX version: 7500
+OBJ Barrel 1933 polys mods [] mats [] dims [0.062, 0.099, 0.436] hidden False
+OBJ Base 1357 polys mods [] mats [] dims [0.047, 0.189, 0.241] hidden False
+OBJ Charging_Handle 46 polys mods [] mats [] dims [0.039, 0.008, 0.187] hidden False
+OBJ Ejector_2 18 polys mods [] mats [] dims [0.012, 0.072, 0.014] hidden False
+OBJ Ejector_Lid 61 polys mods [] mats [] dims [0.021, 0.01, 0.086] hidden False
+OBJ Firemode_Selector 53 polys mods [] mats [] dims [0.007, 0.031, 0.013] hidden False
+OBJ Magazine 736 polys mods [] mats [] dims [0.021, 0.184, 0.087] hidden False
+OBJ Sight 812 polys mods [] mats [] dims [0.026, 0.022, 0.038] hidden False
+OBJ Sight_2 108 polys mods [] mats [] dims [0.01, 0.028, 0.006] hidden False
+OBJ Stock 320 polys mods [] mats [] dims [0.032, 0.14, 0.206] hidden False
+OBJ Switch1 21 polys mods [] mats [] dims [0.006, 0.013, 0.013] hidden False
+OBJ Switch2 44 polys mods [] mats [] dims [0.028, 0.011, 0.014] hidden False
+OBJ Trigger 34 polys mods [] mats [] dims [0.003, 0.034, 0.024] hidden False
+00:21:59 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:59 | INFO: Starting glTF 2.0 export
+00:21:59 | INFO: Extracting primitive: Mesh.001
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.011
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.002
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.010
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.009
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.007
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.004
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.005
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.006
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.003
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.012
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Extracting primitive: Mesh.008
+00:21:59 | INFO: Primitives created: 1
+00:21:59 | INFO: Finished glTF 2.0 export in 0.03131914138793945 s
+
+OK out/m4b/m4b.gltf
+Blender 4.0.2
+
+Blender quit

@@ -1,0 +1,45 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+FBX version: 7400
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/scorp/D.tga
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/scorp/S.tga
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/scorp/G.tga
+IMG ok /home/runner/work/paf-arena/paf-arena/dl/scorp/N.tga
+OBJ bolt 78 polys mods [] mats ['default_material'] dims [0.09, 0.018, 0.047] hidden False
+OBJ bullet 128 polys mods [] mats ['default_material'] dims [0.008, 0.008, 0.024] hidden False
+OBJ bullet001 128 polys mods [] mats ['default_material'] dims [0.008, 0.008, 0.024] hidden False
+OBJ bullet002 128 polys mods [] mats ['default_material'] dims [0.008, 0.008, 0.024] hidden False
+OBJ gun 2779 polys mods [] mats ['default_material'] dims [0.042, 0.17, 0.275] hidden False
+OBJ magazine 255 polys mods [] mats ['default_material'] dims [0.069, 0.14, 0.018] hidden False
+OBJ Stock 1740 polys mods [] mats ['default_material'] dims [0.264, 0.071, 0.039] hidden False
+OBJ switch 83 polys mods [] mats ['default_material'] dims [0.026, 0.01, 0.004] hidden False
+OBJ trigger 78 polys mods [] mats ['default_material'] dims [0.015, 0.031, 0.007] hidden False
+MAT default_material [('BSDF_PRINCIPLED', ''), ('TEX_IMAGE', 'Map #1'), ('TEX_IMAGE', 'Map #5'), ('TEX_IMAGE', 'Map #2'), ('TEX_IMAGE', 'Map #4')]
+00:22:02 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:22:02 | INFO: Starting glTF 2.0 export
+00:22:02 | INFO: Extracting primitive: Mesh.005
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.002
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.003
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.004
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.001
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.008
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.006
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh.007
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Extracting primitive: Mesh
+00:22:06 | INFO: Primitives created: 1
+00:22:06 | INFO: Finished glTF 2.0 export in 4.6091179847717285 s
+
+OK out/scorp/scorp.gltf
+Blender 4.0.2
+
+Blender quit

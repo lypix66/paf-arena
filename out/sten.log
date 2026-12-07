@@ -1,0 +1,18 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+FBX version: 7400
+IMG MISSING dl/sten/bake/sten_normals.png
+OBJ Cube.008 3655 polys mods [] mats ['Material.002'] dims [4.497, 12.433, 3.258] hidden False
+MAT Material.002 [('BSDF_PRINCIPLED', ''), ('TEX_IMAGE', 'sten_normals.png')]
+00:22:12 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:22:13 | INFO: Starting glTF 2.0 export
+00:22:13 | INFO: Extracting primitive: Mesh
+00:22:13 | INFO: Primitives created: 1
+00:22:13 | INFO: Finished glTF 2.0 export in 0.01793837547302246 s
+
+OK out/sten/sten.gltf
+Blender 4.0.2
+
+Blender quit

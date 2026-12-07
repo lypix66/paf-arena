@@ -1,0 +1,57 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+IMG packed proxy.duckduckgo.com.jpg
+IMG MISSING 
+IMG packed TexturesCom_MetalBare0207_2_seamless_S.jpg
+IMG packed TexturesCom_WoodFine0061_12_seamless_S.jpg
+IMG MISSING 
+OBJ Circle 50 polys mods [] mats [' Metal'] dims [0.045, 0.045, 0.219] hidden False
+OBJ Circle.001 50 polys mods [] mats [' Metal'] dims [0.045, 0.045, 0.219] hidden False
+OBJ Circle.002 50 polys mods [] mats [' Metal'] dims [0.045, 0.045, 0.219] hidden False
+OBJ Cylinder 850 polys mods ['BEVEL', 'SUBSURF', 'EDGE_SPLIT'] mats [' Metal'] dims [0.507, 0.413, 2.498] hidden False
+OBJ Cylinder.001 333 polys mods ['BEVEL', 'SUBSURF', 'EDGE_SPLIT', 'MIRROR'] mats [' Metal'] dims [0.549, 0.211, 1.406] hidden False
+OBJ Cylinder.002 104 polys mods ['BEVEL', 'SUBSURF', 'EDGE_SPLIT', 'MIRROR'] mats [' Metal'] dims [0.202, 0.412, 0.15] hidden False
+OBJ Cylinder.003 34 polys mods ['BEVEL', 'SUBSURF', 'EDGE_SPLIT', 'MIRROR'] mats ['Wood'] dims [0.344, 0.238, 1.663] hidden False
+OBJ Cylinder.004 114 polys mods ['SUBSURF', 'EDGE_SPLIT', 'MIRROR'] mats ['Wood', ' Metal'] dims [1.303, 0.395, 1.8] hidden False
+OBJ Cylinder.005 107 polys mods ['BEVEL', 'EDGE_SPLIT', 'MIRROR'] mats [' Metal'] dims [0.374, 0.104, 0.589] hidden False
+OBJ Cylinder.006 41 polys mods ['BEVEL', 'EDGE_SPLIT', 'MIRROR'] mats [' Metal'] dims [0.051, 0.058, 0.089] hidden False
+OBJ Cylinder.007 40 polys mods ['BEVEL', 'EDGE_SPLIT', 'MIRROR'] mats [' Metal'] dims [0.295, 0.076, 0.296] hidden False
+OBJ Plane 62 polys mods ['SUBSURF', 'MIRROR'] mats [' Metal'] dims [0.237, 0.061, 0.069] hidden False
+MAT  Metal [('BSDF_PRINCIPLED', ''), ('TEX_IMAGE', 'TexturesCom_MetalBare0207_2_seamless_S.jpg')]
+MAT Material [('BSDF_PRINCIPLED', '')]
+MAT Wood [('TEX_IMAGE', 'TexturesCom_WoodFine0061_12_seamless_S.jpg'), ('BSDF_PRINCIPLED', '')]
+00:21:49 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:49 | INFO: Starting glTF 2.0 export
+00:21:49 | INFO: Extracting primitive: Cylinder
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.001
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.002
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.003
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.005
+00:21:49 | INFO: Primitives created: 2
+00:21:49 | INFO: Extracting primitive: Circle
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Circle.001
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Circle.002
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.006
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Plane
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.007
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Extracting primitive: Cylinder.008
+00:21:49 | INFO: Primitives created: 1
+00:21:49 | INFO: Finished glTF 2.0 export in 0.24016308784484863 s
+
+OK out/dbs/dbs.gltf
+Blender 4.0.2
+Read blend: "/home/runner/work/paf-arena/paf-arena/dl/dbs/Shotgun/doubleBarrelHight.blend"
+
+Blender quit

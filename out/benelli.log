@@ -1,0 +1,41 @@
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:25: SyntaxWarning: invalid escape sequence '\.'
+  regex_dot = re.compile("\.")
+/usr/share/blender/scripts/addons/io_scene_gltf2/io/exp/gltf2_io_image_data.py:27: SyntaxWarning: invalid escape sequence '\]'
+  new_name = "".join([char for char in adjusted_name if char not in "!#$&'()*+,/:;<>?@[\]^`{|}~"])
+IMG MISSING 
+OBJ Cylinder 34 polys mods [] mats [] dims [0.136, 0.136, 2.247] hidden False
+OBJ Cylinder.001 18 polys mods [] mats [] dims [0.191, 0.191, 0.088] hidden False
+OBJ Cylinder.002 6 polys mods [] mats [] dims [0.033, 0.011, 0.073] hidden False
+OBJ Plane 66 polys mods ['MIRROR'] mats [] dims [1.018, 0.256, 0.189] hidden False
+OBJ Plane.001 366 polys mods ['EDGE_SPLIT'] mats [] dims [0.977, 0.29, 0.179] hidden False
+OBJ Plane.002 74 polys mods ['MIRROR', 'EDGE_SPLIT'] mats [] dims [1.479, 0.696, 0.206] hidden False
+OBJ Plane.003 35 polys mods ['MIRROR', 'EDGE_SPLIT'] mats [] dims [0.398, 0.094, 0.09] hidden False
+OBJ Plane.004 28 polys mods ['EDGE_SPLIT'] mats [] dims [0.632, 0.099, 0.038] hidden False
+OBJ Plane.005 8 polys mods ['EDGE_SPLIT'] mats [] dims [0.341, 0.048, 0.138] hidden False
+00:21:47 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+00:21:47 | INFO: Starting glTF 2.0 export
+00:21:47 | INFO: Extracting primitive: Plane
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Cylinder
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Plane.001
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Cylinder.001
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Plane.002
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Plane.003
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Plane.004
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Plane.005
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Extracting primitive: Cylinder.002
+00:21:47 | INFO: Primitives created: 1
+00:21:47 | INFO: Finished glTF 2.0 export in 0.010469913482666016 s
+
+OK out/benelli/benelli.gltf
+Blender 4.0.2
+Read blend: "/home/runner/work/paf-arena/paf-arena/dl/benelli/src_Benelli_M1.blend"
+
+Blender quit
