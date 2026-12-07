@@ -32,6 +32,9 @@ jobs:
       - name: Test du HUD tactile (chevauchements, multi-doigts, éditeur)
         run: node tests/hud.js
 
+      - name: Test caméra bodycam (CAMF)
+        run: node tests/cam.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
