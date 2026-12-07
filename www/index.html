@@ -1966,6 +1966,33 @@ const ATT={
   light:{n:'Crosse allégée',d:'Mobilité +5 %, recul +8 %',lvl:6,m:{spd:1.05,rec:1.08,adsT:-.01}}}},
 };
 const ATT_SLOTS=['optic','muzzle','barrel','under','mag','stock'];
+/* ---- profils de visée (ADS) ----
+ eye  : distance œil → centre optique en visée (m, repère caméra) ; 0 = distance d'origine de l'arme (mires)
+ lift : rehausse minimale du montage sous l'optique (m, avant échelle de l'optique)
+ clr  : dégagement : aucune pièce de l'arme (hors optique) à moins de clr de l'œil dans le cône central
+ max  : recul maximal de l'arme imposé par le dégagement
+ rc   : marge minimale entre l'axe optique et le haut de l'arme derrière l'optique (rehausse automatique) ;
+        près de l'œil (à moins de clr), la pièce doit sortir du cône central
+ lmax : rehausse automatique maximale
+ ADSP[id] surcharge un profil pour une arme : {eye,lift,clr,max, opt:{rds:{...},holo:{...}}}
+ La trajectoire n'est jamais modifiée : seul le modèle à l'écran est placé pour que son centre optique
+ tombe sur l'axe de la caméra (point d'impact). */
+const ADS_CONE=.1,OPTP={iron:{eye:0,lift:0,clr:.17,max:.6,rc:null},rds:{eye:.34,lift:.012,clr:.22,max:.46,rc:.007,lmax:.035},holo:{eye:.36,lift:.008,clr:.22,max:.46,rc:.006,lmax:.035},x3:{eye:0,lift:.004,clr:.2,max:.5,rc:.004,lmax:.03}};
+const ADSP={};
+function adsProf(id,o){const k=o&&o!=='base'&&OPTP[o]?o:'iron',w=ADSP[id]||{},wo=(w.opt&&w.opt[k])||{},r=Object.assign({k},OPTP[k]);
+ for(const q of ['eye','lift','clr','max','rc','lmax']){if(w[q]!=null)r[q]=w[q];if(wo[q]!=null)r[q]=wo[q]}if(WD[id]&&WD[id].kind==='pistol'){r.eye=0;r.lift=0;r.rc=null}return r}
+// pose de visée : place le centre optique sur l'axe à la distance du profil, puis recule l'arme si une pièce
+// (boîtier, levier, mire arrière...) se trouve trop près de l'œil dans le cône central
+function adsSolve(g,id,a){const U=g.userData,d=WD[id];if(!d||(!U.sR&&U.sightY==null))return;
+ const o0=(a&&a.optic)||'base',o=o0==='base'&&id==='ar'?'rds':o0,pf=adsProf(id,o),s=g.scale.x,th=U.sR?U.sTh:(U.adsRx||0),c=Math.cos(th),sn=Math.sin(th);
+ const S=U.sR||new V3(0,U.sightY,0),sx=s*S.x,sy=s*(S.y*c-S.z*sn),sz=s*(S.y*sn+S.z*c);
+ const z0=U.adsZ0!=null?U.adsZ0:(U.adsZ0=U.adsZ||(d.kind==='pistol'?-.4:-.34));let E=pf.eye||-(z0+sz),need=E;
+ g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new V3(),rr=ADS_CONE*pf.clr;
+ g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;for(let q=m;q&&q!==g;q=q.parent)if(q.name==='opt')return;
+  M.multiplyMatrices(inv,m.matrixWorld);const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count;
+  for(let k=0;k<n;k++){const i=I?I.getX(k):k;v.fromBufferAttribute(Pp,i).applyMatrix4(M);const y=s*(v.y*c-v.z*sn)-sy,z=s*(v.y*sn+v.z*c)-sz,x=s*v.x-sx;
+   if(x*x+y*y<rr*rr&&z+pf.clr>need)need=z+pf.clr}});
+ E=Math.min(Math.max(E,need),Math.max(E,pf.max));U.adsZ=-E-sz;U.adsE=E;U.adsK=pf.k;U.adsNeed=need}
 // réglages par arme : zones du modèle à retirer quand on remplace un accessoire intégré, emplacements interdits, ancrages forcés [z,y]
 const GA={
  ar:{o:[-.03,-.002],rm:{optic:[[-.22,.16,-.001,1]],under:[[-.61,-.35,-1,-.034]]},base:{optic:'Viseur reflex d\'origine',under:'Poignée d\'origine'}},
@@ -2021,7 +2048,7 @@ function attBuild(g,id,a){
  const U=g.userData,A=gaAnch(id,g),T=atMats(),pis=WD[id].kind==='pistol',G=new THREE.Group();G.name='att';g.add(G);
  const sub=(z,y,s)=>{const o=new THREE.Group();o.position.set(0,y,z);o.scale.setScalar(s);G.add(o);return o};
  // optique
- const o=a.optic,O=sub(A.oz,A.oy,pis?.8:1),os=pis?.8:1;if(GA[id]&&GA[id].or)O.rotation.x=GA[id].or;
+ const o=a.optic,O=sub(A.oz,A.oy,pis?.8:1),os=pis?.8:1,PF=adsProf(id,o);O.name='opt';if(GA[id]&&GA[id].or)O.rotation.x=GA[id].or;
  if(o==='rds'){aB(O,.024,.005,.046,T.m,0,.0025,0);aB(O,.026,.005,.02,T.m,0,.0075,.014);
   for(const sx of [-1,1])aB(O,.0035,.026,.026,T.m,sx*.0135,.018,-.008);aB(O,.031,.0035,.028,T.m,0,.0315,-.008);
   aD(O,.0115,T.g,0,.018,-.02);aD(O,.0011,T.red,0,.018,-.019);O.userData.sp=[.018,-.02]}
@@ -2034,8 +2061,9 @@ function attBuild(g,id,a){
   const t1=aC(O,.0065,.0065,.012,T.m,0,ty+.019,0);t1.rotation.x=0;const t2=aC(O,.0065,.0065,.012,T.m,.019,ty,0);t2.rotation.set(0,0,Math.PI/2);
   aD(O,.019,LENS_M,0,ty,-.0945,1);aD(O,.0155,LENS_M,0,ty,.0855);O.userData.sp=[ty,0]}
  // rehausse : le centre de l'optique doit passer au-dessus des organes de visée restants (sinon on vise dans le guidon)
- if(O.userData.sp&&U.sF&&U.sR){const R=U.sR,F=U.sF,yl=R.y+(F.y-R.y)*(A.oz-R.z)/(F.z-R.z),c=A.oy+O.userData.sp[0]*os,need=yl+.003-c;
-  if(need>.002){O.position.y+=need;aB(G,.02*os,need,.04*os,T.m,0,A.oy+need/2,A.oz)}}
+ if(O.userData.sp){let need=PF.lift||0;const c=A.oy+O.userData.sp[0]*os;if(U.sF&&U.sR){const R=U.sR,F=U.sF,yl=R.y+(F.y-R.y)*(A.oz-R.z)/(F.z-R.z);need=Math.max(need,yl+.003-c)}
+  if(PF.rc!=null){const cx=U.sR?U.sR.x:U.muzzle.position.x,v=new V3(),Em=(PF.eye||.36)/.85,Cm=PF.clr/.85;let top=-1e9;for(const m of g.children){if(!m.isMesh||!m.geometry)continue;m.updateMatrix();const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count;for(let k=0;k<n;k++){v.fromBufferAttribute(Pp,I?I.getX(k):k).applyMatrix4(m.matrix);const de=Em-(v.z-A.oz);if(v.z>A.oz+.012&&de>0&&Math.abs(v.x-cx)<.02){const t=v.y+(de<Cm?ADS_CONE*Cm:PF.rc);if(t>top)top=t}}}if(top>-1e8)need=Math.max(need,Math.min(PF.lmax,top-c))}
+  if(need>.002){O.position.y+=need;aB(G,.02*os,need,.04*os,T.m,0,A.oy+need/2,A.oz);aB(G,.024*os,.003,.05*os,T.m,0,A.oy+need-.0015,A.oz)}}
  if(O.userData.sp){const m=new THREE.Object3D();m.position.set(0,O.userData.sp[0],O.userData.sp[1]);O.add(m);O.updateMatrix();m.updateMatrix();const sp=m.position.clone().applyMatrix4(O.matrix);U.sightY=sp.y;U.adsRx=0;U.sR=sp;U.sTh=-O.rotation.x}
  // canon puis bouche, à partir de la bouche d'origine
  const mz=A.M.clone(),ms=pis?.7:1,M0=mz.z;if(!(GA[id]&&GA[id].mz))mz.z+=.009;
@@ -2058,7 +2086,6 @@ function attBuild(g,id,a){
   else{e=a.mag==='ext'?aB(G,Math.max(.018,(dx||.026)*.9),.05,Math.max(.03,dz*.8),T.p,0,y-.022,z):aB(G,.018,.007,.034,T.t,0,y-.003,z);if(U.mag){g.updateMatrixWorld(true);U.mag.attach(e)}}}
  // crosse
  if(A.st&&a.stock!=='base'){const [R,yc,h]=A.st;if(a.stock==='pad')aB(G,.034,h*.92,.018,T.r,0,yc,R+.007);else{aB(G,.03,h*.8,.007,T.t,0,yc,R+.002);aB(G,.012,h*.5,.006,T.r,0,yc,R+.007)}}
- if(o!=='base'&&o!=='x3'&&!pis)U.adsZ=-.27-A.oz*.85;
  return G}
 // ligne de mire automatique : profil du dessus de l'arme (bande centrale), enveloppe convexe supérieure,
 // premier grand segment depuis la bouche = guidon -> cran arrière. Rien ne peut alors dépasser de la ligne de visée.
@@ -3007,7 +3034,7 @@ function setViewWeapon(){{const w=PL&&PL.weapons&&PL.weapons[PL.wi];if(w&&GS.wid
   const sc0=new THREE.Color(outfitCol(P.look.o,CL[P.cls].col)).lerp(new THREE.Color(0x3c3e38),.55).multiplyScalar(.62);if(RP)sc0.convertSRGBToLinear();const sleeve=RP?fabMat(sc0,1,{fresh:1}):new THREE.MeshStandardMaterial({color:sc0,roughness:.95}),glove=new THREE.MeshStandardMaterial({color:0x26222c,roughness:.6});
   const gc=c0=>RP?lin(c0):new THREE.Color(c0),gl2=new THREE.MeshStandardMaterial({color:gc(0x34322c),roughness:.78}),pad=new THREE.MeshStandardMaterial({color:gc(0x141414),roughness:.55});
   const hand=(p,ry,rx,left,rz)=>{const h=gloveHand(sleeve,gl2,pad,left);h.scale.setScalar(1.15);h.position.set(p[0],p[1],p[2]);h.rotation.set(rx,ry,rz||0,rz!=null?'YXZ':'XYZ');gun.add(h);return h};
-  const H=gun.userData.hands||{r:[0,-.09,.11],l:[-.02,-.055,-.27]};hand(H.r,H.rr?H.rr[0]:-.15,H.rr?H.rr[1]:.3,false);const hL=hand(H.l,H.lr?H.lr[0]:.3,H.lr?H.lr[1]:.1,true,H.lz);animRig(gun,hL);
+  const H=gun.userData.hands||{r:[0,-.09,.11],l:[-.02,-.055,-.27]};hand(H.r,H.rr?H.rr[0]:-.15,H.rr?H.rr[1]:.3,false);const hL=hand(H.l,H.lr?H.lr[0]:.3,H.lr?H.lr[1]:.1,true,H.lz);animRig(gun,hL);adsSolve(gun,id,att);
   const fl=new THREE.Mesh(PLANE_G,FLASH_M);fl.scale.setScalar(.22);gun.userData.muzzle.add(fl);fl.position.z=-.04;fl.visible=false;
   c=vmCache[key]={gun,flash:fl,hm:[sleeve,gl2,pad]}}
  vm.gun=c.gun;vm.flash=c.flash;vm.hm=c.hm;vm.hk=PL.cls+P.look.o;vm.root.add(vm.gun);
@@ -3073,7 +3100,7 @@ function updSword(dt){
 function updVM(dt){
  const e=PL,w=cw(e),d=wdef(w);
  const hv=Math.hypot(e.vel.x,e.vel.z);vm.bob+=dt*hv*1.6*(e.ground&&e.slideT<=0?1:0);
- const a=e.adsT,cfa=RCL.on();let bx=Math.sin(vm.bob)*.012*(1-a*.8),by=-Math.abs(Math.cos(vm.bob))*.012*(1-a*.8);
+ const a=e.adsT,cfa=RCL.on();let bx=Math.sin(vm.bob)*.012*(1-a*.8),by=-Math.abs(Math.cos(vm.bob))*.012*(1-a);
  if(cfa){const q=1-a*.85;bx=CAMF.gx*q+CAMF.gmX*(1-a);by=CAMF.gy*q+CAMF.gmY*(1-a)}
  vm.sx=lerp(vm.sx,clamp(-IN.dxF*1.6,-.05,.05),Math.min(1,10*dt));vm.sy=lerp(vm.sy,clamp(IN.dyF*1.6,-.05,.05),Math.min(1,10*dt));
  vm.kick=Math.max(0,vm.kick-dt*9);vm.land=Math.max(0,vm.land-dt);vm.pump=Math.max(0,vm.pump-dt*2.5);vm.throwT=Math.max(0,vm.throwT-dt);
@@ -4518,7 +4545,7 @@ function boot(d){
  loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
  pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();requestAnimationFrame(frame);
- window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null};
+ window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

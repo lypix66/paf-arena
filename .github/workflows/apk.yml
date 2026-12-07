@@ -35,6 +35,9 @@ jobs:
       - name: Test caméra bodycam (CAMF)
         run: node tests/cam.js
 
+      - name: Test des viseurs et de la visée (ADS, toutes armes et optiques)
+        run: node tests/ads.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
