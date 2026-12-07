@@ -1,0 +1,76 @@
+./clk/src_equipment_clicks3.wav
+./ffl/Prepared SFX Library/1911/A_34P.wav
+./ffl/Prepared SFX Library/1911/A_42P.wav
+./ffl/Prepared SFX Library/1917/B_16P.wav
+./ffl/Prepared SFX Library/1917/B_24P.wav
+./ffl/Prepared SFX Library/AK-47/C_27P.wav
+./ffl/Prepared SFX Library/AK-47/C_28P.wav
+./ffl/Prepared SFX Library/AK-47/C_29P.wav
+./ffl/Prepared SFX Library/AK-47/C_31P.wav
+./ffl/Prepared SFX Library/AK-47/C_34P.wav
+./ffl/Prepared SFX Library/AK-47/C_36P.wav
+./ffl/Prepared SFX Library/AR-15/D_24P.wav
+./ffl/Prepared SFX Library/AR-15/D_32P.wav
+./ffl/Prepared SFX Library/Arisaka/E_18P.wav
+./ffl/Prepared SFX Library/Arisaka/E_25P.wav
+./ffl/Prepared SFX Library/Bersa/F_41P.wav
+./ffl/Prepared SFX Library/Bersa/F_47P.wav
+./ffl/Prepared SFX Library/CD/H_16P.wav
+./ffl/Prepared SFX Library/CD/H_21P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_20P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_22P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_24P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_31P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_33P.wav
+./ffl/Prepared SFX Library/Carl Gustav M45/G_35P.wav
+./ffl/Prepared SFX Library/Marlin 336/I_17P.wav
+./ffl/Prepared SFX Library/Marlin 336/I_22P.wav
+./ffl/Prepared SFX Library/Model 12/K_17P.wav
+./ffl/Prepared SFX Library/Model 12/K_22P.wav
+./ffl/Prepared SFX Library/Model 1894/L_17P.wav
+./ffl/Prepared SFX Library/Model 1894/L_23P.wav
+./ffl/Prepared SFX Library/Mosin Nagant/M_21P.wav
+./ffl/Prepared SFX Library/Mosin Nagant/M_26P.wav
+./ffl/Prepared SFX Library/Mossberg/N_26P.wav
+./ffl/Prepared SFX Library/Mossberg/N_30P.wav
+./ffl/Prepared SFX Library/Nova/O_17P.wav
+./ffl/Prepared SFX Library/Nova/O_21P.wav
+./ffl/Prepared SFX Library/PPSh/P_16P.wav
+./ffl/Prepared SFX Library/PPSh/P_18P.wav
+./ffl/Prepared SFX Library/PPSh/P_22P.wav
+./ffl/Prepared SFX Library/PPSh/P_30P.wav
+./ffl/Prepared SFX Library/PPSh/P_32P.wav
+./ffl/Prepared SFX Library/PPSh/P_34P.wav
+./ffl/Prepared SFX Library/Ruger Mark III/R_30P.wav
+./ffl/Prepared SFX Library/Ruger Mark III/R_35P.wav
+./ffl/Prepared SFX Library/Ruger Single Six/S_11P.wav
+./ffl/Prepared SFX Library/Ruger Single Six/S_14P.wav
+./ffl/Prepared SFX Library/SKS/U_14P.wav
+./ffl/Prepared SFX Library/SKS/U_19P.wav
+./ffl/Prepared SFX Library/Savage 10 .300 Blackout/T_17P.wav
+./ffl/Prepared SFX Library/Savage 10 .300 Blackout/T_27P.wav
+./ffl/Prepared SFX Library/Smith & Wesson 642/V_22P.wav
+./ffl/Prepared SFX Library/Smith & Wesson 642/V_27P.wav
+./ffl/Prepared SFX Library/Tikka/W_24P.wav
+./ffl/Prepared SFX Library/Tikka/W_29P.wav
+./ffl/Prepared SFX Library/Walther PPQ/X_31P.wav
+./ffl/Prepared SFX Library/Walther PPQ/X_39P.wav
+./gs1/sounds/cz.wav
+./gs1/sounds/mosin.wav
+./gs1/sounds/shotty.wav
+./gs1/sounds/sks.wav
+./rl1/src_assaultriflereload1_0.wav
+./rl1/src_gunreload1.wav
+./rl1/src_shotguncock_0.wav
+./rl2/ShotgunSounds/4 Shell Reload.mp3
+./rl2/ShotgunSounds/5 Shell Reload.mp3
+./rl2/ShotgunSounds/First Shell.mp3
+./rl2/ShotgunSounds/Rack.mp3
+./rl2/ShotgunSounds/Shell in Chamber.mp3
+./rl2/ShotgunSounds/Subsequent Shells.mp3
+./rl3/gun_reload.1.ogg
+./rl3/gun_reload.2.ogg
+./rl4/src_clipload1.wav
+./rl4/src_clipload2.wav
+./rl4/src_singlebullet1.wav
+./rl5/src_reload.wav
