@@ -1,0 +1,94 @@
+{
+ "id": "parking",
+ "cols": 28,
+ "rows": 18,
+ "cs": 3.0,
+ "levelY": {
+  "P2": 0.0,
+  "P1": 3.2
+ },
+ "slab": 0.3,
+ "ceilTop": 6.1,
+ "pillars": {
+  "x_edges": [
+   4,
+   7,
+   10,
+   13,
+   15,
+   18,
+   21,
+   24
+  ],
+  "z_edges": [
+   3,
+   7,
+   11,
+   15
+  ],
+  "size": 0.8
+ },
+ "grids": {
+  "P1": [
+   "############################",
+   "#SS#v-vVv--vv-v-vV-vv-Vv#m.#",
+   "#SD#v-vVv--vv-v-vV-vv-Vv#mD#",
+   "#....*..........*..V.......#",
+   "#......v.....KK............#",
+   "#...vV-vv-v_v--v_v-vvV-v...#",
+   "#...vV-vv-v_v--v_v-vvV-v...#",
+   "#1L.OOOOOOR.####.....*v..L2#",
+   "#11.OOOOOOR.DSSD....b....22#",
+   "#11....b....DSSD.ROOOOOO.22#",
+   "#1L..v*.....####.ROOOOOO.L2#",
+   "#...v-Vvv-v_v--v_v-vv-Vv...#",
+   "#...v-Vvv-v_v--v_v-vv-Vv...#",
+   "#............KK.....v......#",
+   "#.......V..*..........*....#",
+   "#Dm#vV-vv-Vv-v-vv--vVv-v#DS#",
+   "#.m#vV-vv-Vv-v-vv--vVv-v#SS#",
+   "############################"
+  ],
+  "P2": [
+   "############################",
+   "#SS#V--v-V-v--V-v--vV--v#mw#",
+   "#SD#V--v-V-v--V-v--vV--v#mD#",
+   "#........w.........V.*.....#",
+   "#......v..*.*KK............#",
+   "#...v--V-v-_V--v_-v--v-V...#",
+   "#...v--V-v-_V--v_-v--v-V...#",
+   "#LL.RRRRRRR.####......V..LL#",
+   "#LL.RRRRRRR.DSSD.w..b...*LL#",
+   "#LL*...b..w.DSSD.RRRRRRR.LL#",
+   "#LL..V......####.RRRRRRR.LL#",
+   "#...V-v--v-_v--V_-v-V--v...#",
+   "#...V-v--v-_v--V_-v-V--v...#",
+   "#............KK*.*..v......#",
+   "#.....*.V.........w........#",
+   "#Dm#v--Vv--v-V--v-V-v--V#DS#",
+   "#wm#v--Vv--v-V--v-V-v--V#SS#",
+   "############################"
+  ]
+ },
+ "legend": {
+  "#": "mur : bord = voile béton plein 4,6 m ; intérieur = cloison béton 30 cm le long des axes (règle « murs fins » du Bourg)",
+  ".": "sol praticable (allée, voie)",
+  "_": "passage piéton marqué (praticable, zébras)",
+  "-": "place vide (praticable, marquage au sol)",
+  "v": "voiture garée (berline/citadine) : bloc 1,85 × 4,5 × 1,45 m, couverture accroupi",
+  "V": "utilitaire / SUV / voiture bâchée : bloc 2,0 × 5,0 × 2,1 m, couverture debout",
+  "R": "rampe (praticable, hauteur interpolée entre les deux niveaux)",
+  "O": "trémie : vide au-dessus de la rampe, garde-corps 1,1 m sur les bords non raccordés",
+  "S": "cage d'escalier (volée + paliers)",
+  "D": "porte coupe-feu (praticable, battant décoratif ouvert)",
+  "L": "hall ascenseurs (praticable, sol carrelé, éclairage blanc)",
+  "K": "îlot de bornes (paiement / recharge) : bloc 2,2 × 1,4 × 1,15 m",
+  "b": "séparateur béton (type GBA) 0,75 × 2,85 × 1,0 m",
+  "m": "armoire électrique / pompe : bloc 0,9 × 2,4 × 2,0 m",
+  "w": "flaque / sol mouillé (praticable, décor : rugosité basse)",
+  "1": "apparition équipe A (praticable)",
+  "2": "apparition équipe B (praticable)",
+  "*": "apparition « chacun pour soi » (praticable)"
+ },
+ "walk": "*-.12DLR_w"
+}
