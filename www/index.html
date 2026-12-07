@@ -657,8 +657,14 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div class="setr"><label for="sSens">Sensibilité</label><input type="range" id="sSens" min="0.3" max="2.5" step="0.05"><output id="oSens"></output></div>
   <div class="setr"><label for="sSnS">Sensib. lunette</label><input type="range" id="sSnS" min="0.3" max="1.5" step="0.05"><output id="oSnS"></output></div>
   <div class="setr"><label for="sFov">Champ de vision</label><input type="range" id="sFov" min="75" max="110" step="1"><output id="oFov"></output></div>
-  <div class="setr"><label for="sCam">Effets caméra</label><input type="range" id="sCam" min="0" max="100" step="5"><output id="oCam"></output></div>
-  <div class="help" style="margin:-2px 0 8px">Mouvements de corps façon bodycam (Arcade). Sans effet sur la sensibilité et la précision : le viseur suit toujours la trajectoire réelle du tir.</div>
+  <h3 style="margin:12px 0 4px">Caméra bodycam (Arcade)</h3>
+  <div class="setr"><label>Profil caméra</label><span id="setBprof" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+  <div class="setr"><label for="sBcam">Intensité bodycam</label><input type="range" id="sBcam" min="0" max="100" step="5"><output id="oBcam"></output></div>
+  <div class="setr"><label for="sCam">Mouvement corporel</label><input type="range" id="sCam" min="0" max="100" step="5"><output id="oCam"></output></div>
+  <div class="setr"><label for="sDist">Distorsion optique</label><input type="range" id="sDist" min="0" max="100" step="5"><output id="oDist"></output></div>
+  <div class="setr"><label for="sGrain">Grain numérique</label><input type="range" id="sGrain" min="0" max="100" step="5"><output id="oGrain"></output></div>
+  <div class="setr"><label for="sAdsK">Mouvement en visée</label><input type="range" id="sAdsK" min="0" max="100" step="5"><output id="oAdsK"></output></div>
+  <div class="help" style="margin:-2px 0 8px">Caméra portée sur le torse. La sensibilité et la trajectoire des tirs ne changent jamais : le réticule montre toujours le point réellement visé, et en visée l'axe de la caméra est exactement celui du tir. Distorsion, grain et exposition demandent les graphismes Réalistes.</div>
   <div class="setr"><label for="sVol">Volume</label><input type="range" id="sVol" min="0" max="1" step="0.05"><output id="oVol"></output></div>
   <div class="setr"><label>Graphismes</label><span id="setGfx" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
   <div class="help" id="gfxHelp" style="margin:-2px 0 8px"></div>
@@ -668,8 +674,7 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <button class="big alt" id="hudEdB" style="margin:4px 0 8px">Personnaliser le HUD</button>
   <div class="tog"><span>Repères ennemis<small>Flèche rouge au-dessus des ennemis visibles au loin</small></span><button class="sw2" id="tTags" aria-label="Repères ennemis"></button></div>
   <div class="tog"><span>Respiration<small>Léger mouvement à l'arrêt, presque nul en visée</small></span><button class="sw2" id="tBreath" aria-label="Respiration"></button></div>
-  <div class="tog"><span>Flou de mouvement<small>Bords de l'écran flous pendant les rotations rapides (graphismes réalistes)</small></span><button class="sw2" id="tMblur" aria-label="Flou de mouvement"></button></div>
-  <div class="tog"><span>Effets d'optique<small>Objectif légèrement grand-angle et vignettage</small></span><button class="sw2" id="tOptic" aria-label="Effets d'optique"></button></div>
+  <div class="tog"><span>Flou de mouvement<small>Bords flous pendant les rotations rapides (profil Réaliste)</small></span><button class="sw2" id="tMblur" aria-label="Flou de mouvement"></button></div>
   <div class="tog"><span>Vibrations<small>Touche, élimination et dégâts reçus (Android)</small></span><button class="sw2" id="tVib" aria-label="Vibrations"></button></div>
   <div class="tog"><span>Bouton de tir gauche<small>Un second bouton FEU sous la mini-carte</small></span><button class="sw2" id="tFireL" aria-label="Bouton de tir gauche"></button></div>
   <div id="setAssist"></div>
@@ -995,7 +1000,7 @@ const KEY='pafarena.v1';
 const DEF_LOAD=()=>{const o={};for(const k in CL)o[k]=Object.assign({n:''},CL[k].d);return o};
 const DEF={hc:false,name:'Joueur',coins:300,xp:0,lvl:1,rp:0,owned:['usine','o:recrue','h:casque','t:recrue'],equip:{},att:{},wxp:null,cls:'assaut',map:'ville',mode:'tdm',diff:'normal',
  load:DEF_LOAD(),look:{o:'recrue',h:'casque',v:0,s:0,t:'recrue',b:0},pass:{xp:0,claimed:[]},daily:{day:'',list:[]},login:{day:-1,streak:0},shopSeen:'',
- set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:false,lay:'two',layBase:'two',joyW:.42,lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true,camfx:50,breath:true,mblur:false,optic:true},st:{k:0,d:0,w:0,m:0,hs:0,best:0}};
+ set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:false,lay:'two',layBase:'two',joyW:.42,lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true,camfx:65,breath:true,mblur:false,optic:true,bcam:75,dist:60,grain:40,adsK:30,bprof:'real'},st:{k:0,d:0,w:0,m:0,hs:0,best:0}};
 let P=JSON.parse(JSON.stringify(DEF));
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
 function loadP(d){
@@ -1768,21 +1773,25 @@ function applyRealLight(def,pal){
 }
 // ---- post-traitement : rendu HDR -> ACES + gamma + anti-crénelage + vignette ----
 const POST=(()=>{const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),sc=new THREE.Scene();
- const mat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},bs:{value:0},res:{value:new THREE.Vector2(1,1)},exp:{value:1},fx:{value:1},zb:{value:0},zt:{value:0},zh:{value:0},raw:{value:0},dk:{value:0},vg:{value:0},mb:{value:new THREE.Vector2(0,0)}},depthTest:false,depthWrite:false,
+ const mat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},bs:{value:0},res:{value:new THREE.Vector2(1,1)},exp:{value:1},fx:{value:1},zb:{value:0},zt:{value:0},zh:{value:0},raw:{value:0},ws:{value:1},vg:{value:0},gr:{value:0},bc:{value:0},ca:{value:0},ae:{value:1},mb:{value:new THREE.Vector2(0,0)}},depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`uniform sampler2D tD,tB;uniform vec2 res;uniform float exp,fx,bs,zb,zt,zh,raw,dk,vg;uniform vec2 mb;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tD,tB;uniform vec2 res;uniform float exp,fx,bs,zb,zt,zh,raw,ws,vg,gr,bc,ca,ae;uniform vec2 mb;varying vec2 vUv;
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 T(vec2 p){return texture2D(tD,p).rgb;}
-vec3 aces(vec3 x){x*=exp;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 aces(vec3 x){x*=exp*ae;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 fxaa(vec2 uv){vec2 px=1./res;vec3 nw=T(uv+vec2(-1.,-1.)*px),ne=T(uv+vec2(1.,-1.)*px),sw=T(uv+vec2(-1.,1.)*px),se=T(uv+vec2(1.,1.)*px),m=T(uv);
  vec3 L=vec3(.299,.587,.114);float a=dot(nw,L),b=dot(ne,L),c=dot(sw,L),d=dot(se,L),e=dot(m,L);float mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
  vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));float rd=max((a+b+c+d)*.03125,.0078);float rc=1./(min(abs(dir.x),abs(dir.y))+rd);dir=clamp(dir*rc,-8.,8.)*px;
  vec3 A=.5*(T(uv+dir*(-1./6.))+T(uv+dir*(1./6.)));vec3 B=A*.5+.25*(T(uv-dir*.5)+T(uv+dir*.5));float lb=dot(B,L);return (lb<mn||lb>mx)?A:B;}
 void main(){
- if(zb<.5){vec2 d=vUv-.5;float r2=dot(d,d);vec2 uv=vUv;if(dk>0.)uv=.5+d*(1.+dk*r2*r2*8.);
- vec3 c=fx>.5?fxaa(uv):T(uv);if(mb.x!=0.||mb.y!=0.){float w=smoothstep(.015,.16,r2);vec3 m=(T(uv+mb)+T(uv-mb)+T(uv+mb*.5)+T(uv-mb*.5))*.25;c=mix(c,m,w*.85);}
+ if(zb<.5){vec2 d=vUv-.5;float asp=res.x/res.y;vec2 e=d*vec2(asp,1.);float r2=dot(e,e)/(.25*asp*asp+.25);vec2 uv=vUv;
+ if(ws<.999)uv=.5+d*(ws+(1.-ws)*r2);
+ vec3 c=fx>.5?fxaa(uv):T(uv);if(ca>0.){vec2 o=(uv-.5)*ca*r2;c.r=T(uv+o).r;c.b=T(uv-o).b;}
+ if(mb.x!=0.||mb.y!=0.){float w=smoothstep(.06,.5,r2);vec3 m=(T(uv+mb)+T(uv-mb)+T(uv+mb*.5)+T(uv-mb*.5))*.25;c=mix(c,m,w*.85);}
  if(bs>0.)c+=texture2D(tB,uv).rgb*bs;if(raw<.5){c=aces(c);c=pow(c,vec3(1./2.2));}
- float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.06);c=(c-.5)*1.05+.5;c*=1.-(.63+vg)*r2;
+ float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.06-.16*bc);c=(c-.5)*(1.05+.12*bc)+.5;c*=mix(vec3(1.),vec3(.97,1.01,1.03),bc);
+ c*=1.-.63*dot(d,d)-vg*r2*r2;
+ if(gr>0.){float n=hs(floor(vUv*res)+fract(zt*7.31)*91.7)-.5;c+=n*gr*(1.-.6*l);}
  gl_FragColor=vec4(clamp(c,0.,1.),1.);return;}
  vec2 uv=vUv;float gl=step(.985-zh*.08,hs(vec2(floor(uv.y*46.),floor(zt*18.))));uv.x+=gl*(hs(vec2(zt,uv.y))-.5)*(.012+zh*.05);
  vec2 d=uv-.5;float r2=dot(d,d);vec2 q=d*(.84+.36*r2);float ca=.006+.02*r2+zh*.008;
@@ -3064,7 +3073,8 @@ function updSword(dt){
 function updVM(dt){
  const e=PL,w=cw(e),d=wdef(w);
  const hv=Math.hypot(e.vel.x,e.vel.z);vm.bob+=dt*hv*1.6*(e.ground&&e.slideT<=0?1:0);
- const a=e.adsT,bx=Math.sin(vm.bob)*.012*(1-a*.8),by=-Math.abs(Math.cos(vm.bob))*.012*(1-a*.8);
+ const a=e.adsT,cfa=RCL.on();let bx=Math.sin(vm.bob)*.012*(1-a*.8),by=-Math.abs(Math.cos(vm.bob))*.012*(1-a*.8);
+ if(cfa){const q=1-a*.85;bx=CAMF.gx*q+CAMF.gmX*(1-a);by=CAMF.gy*q+CAMF.gmY*(1-a)}
  vm.sx=lerp(vm.sx,clamp(-IN.dxF*1.6,-.05,.05),Math.min(1,10*dt));vm.sy=lerp(vm.sy,clamp(IN.dyF*1.6,-.05,.05),Math.min(1,10*dt));
  vm.kick=Math.max(0,vm.kick-dt*9);vm.land=Math.max(0,vm.land-dt);vm.pump=Math.max(0,vm.pump-dt*2.5);vm.throwT=Math.max(0,vm.throwT-dt);
  const rel=0,A=vmAnim(e,w,d,dt);
@@ -3072,7 +3082,7 @@ function updVM(dt){
  vm.spr=lerp(vm.spr,IN.sprinting?1:0,Math.min(1,8*dt));const sl=e.slideT>0?1:0;
  const g=vm.gun,U=g.userData,hip=U.hip||[.135,-.118,-.47],th=U.sR?U.sTh:(U.adsRx||0),ads=[U.sR?-.85*U.sR.x:0,U.sR?-.85*(U.sR.y*Math.cos(th)-U.sR.z*Math.sin(th)):U.sightY!=null?-.85*U.sightY:d.adsY,U.adsZ||(d.kind==='pistol'?-.4:-.34)];
  g.position.set(lerp(hip[0],ads[0],a)+bx*(1+vm.spr*1.2)+A.px+vm.sx-vm.spr*.06,lerp(hip[1],ads[1],a)+by*(1+vm.spr*1.5)+A.py+vm.sy-rel*.12-sw*.25-vm.land*.4-vm.throwT*.5-vm.spr*.03,lerp(hip[2],ads[2],a)+vm.kick*.05*(1-a*.5)+A.pz);
- g.rotation.set(vm.kick*.12*(1-a*.6)+A.rx-sw*.6-vm.spr*.25+th*a,vm.spr*.7+A.ry,A.rz+vm.spr*.2+sl*.25*(1-a));
+ g.rotation.set(vm.kick*.12*(1-a*.6)+A.rx-sw*.6-vm.spr*.25+th*a,vm.spr*.7+A.ry,A.rz+vm.spr*.2+sl*.25*(1-a)+(cfa?CAMF.gr*(1-a*.85):0));
  
  if(g.userData.pump)g.userData.pump.position.z=Math.sin(vm.pump*Math.PI)*.08;
  vm.flashT-=dt;vm.flash.visible=vm.flashT>0;if(vm.flash.visible){vm.flash.rotation.z=Math.random()*TAU;vm.flash.scale.setScalar(.22*rnd(.8,1.3)*(vm.gun.userData.sup?.35:1))}
@@ -3333,7 +3343,7 @@ function renderAssist(el){
 /* ================= GAME FLOW ================= */
 function startMatch(){
  audioInit();G.wx0=Object.assign({},P.wxp);
- zStop();G.mid=(G.mid||0)+1;G.mode=P.mode;G.hc=!!P.hc&&P.mode!=='zomb';RCL.reset();CAMF.lt=-1;$('#hud').classList.toggle('hc',G.hc);G.map=P.mode==='zomb'?(P.zmap==='random'?pick(Object.keys(MAPS).filter(k=>!k.endsWith('_n'))):P.zmap||'bourg'):P.map==='random'?pick(Object.keys(MAPS)):P.map;if(G.mode==='zomb'&&MAPS[G.map+'_n'])G.map+='_n';G.chalDone=[];G.diff=P.diff;G.goal=MODES[G.mode].goal;G.timeLeft=420;G.t=0;G.scores=[0,0];G.over=false;G.stats={shots:0,hits:0,heads:0};G.multi={n:0,t:0};G.radarUntil=0;
+ zStop();G.mid=(G.mid||0)+1;G.mode=P.mode;G.hc=!!P.hc&&P.mode!=='zomb';RCL.reset();CAMF.lt=-1;CAMF.lowFx=false;$('#hud').classList.toggle('hc',G.hc);G.map=P.mode==='zomb'?(P.zmap==='random'?pick(Object.keys(MAPS).filter(k=>!k.endsWith('_n'))):P.zmap||'bourg'):P.map==='random'?pick(Object.keys(MAPS)):P.map;if(G.mode==='zomb'&&MAPS[G.map+'_n'])G.map+='_n';G.chalDone=[];G.diff=P.diff;G.goal=MODES[G.mode].goal;G.timeLeft=420;G.t=0;G.scores=[0,0];G.over=false;G.stats={shots:0,hits:0,heads:0};G.multi={n:0,t:0};G.radarUntil=0;
  G.nades.forEach(n=>scene.remove(n.m));G.picks.forEach(k=>scene.remove(k.m));G.nades=[];G.picks=[];
  G.ents.forEach(e=>{if(e.model){scene.remove(e.model.g,e.model.shadow);disposeTree(e.model.g)}});G.ents=[];
  RP=P.set.gfx==='real';$('#grade').hidden=RP;G.night=!!(MAPS[G.map].night||MAPS[G.map].lamps);
@@ -3352,7 +3362,7 @@ function startMatch(){
  pr=prCap();renderer.setPixelRatio(pr);
  try{const r=document.documentElement.requestFullscreen&&isTouch&&!document.fullscreenElement?document.documentElement.requestFullscreen():null;if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
 }
-function setState(s){
+function setState(s){if(s==='menu'||s==='end')CAMF.optic(false);
  G.state=s;
  $('#menu').hidden=s!=='menu';$('#hud').hidden=!(s==='play'||s==='dead'||s==='pause');
  $('#death').hidden=s!=='dead';$('#pause').hidden=s!=='pause';$('#end').hidden=s!=='end';
@@ -4024,64 +4034,106 @@ function update(dt){
  updNades(dt);updPicks(dt);updFX(dt);
  muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*40);
 }
-// ---- CAMF : caméra « bodycam » (Arcade uniquement ; Zombies et Hardcore gardent la caméra d'origine) ----
-// Règle de précision : CAMF ne modifie jamais p.yaw / p.pitch. Le tir part toujours de eyePos + aimDir.
-// Tangage et lacet ajoutés ×A² (exactement 0 en visée complète) ; en visée il ne reste que le roulis
-// (rotation autour de l'axe de visée, le centre de l'écran ne bouge pas). Position ×A (pas de parallaxe en visée).
-// À la hanche, le réticule est projeté sur le vrai point visé (CAMF.xh). Tout dépend de dt, sans allocation.
+// ---- CAMF : caméra corporelle « bodycam » (Arcade uniquement ; Zombies et Hardcore gardent la caméra d'origine) ----
+// Caméra fixée sur le torse : plus basse et décalée à droite, grand-angle rendu plus large puis recadré par un objectif
+// en barillet (centre conservé, périphérie compressée), corps simulé par ressorts (inertie, transfert de poids, pas
+// irréguliers, sauts, chutes), arme couplée au corps avec un retard d'inertie.
+// Règle de précision : CAMF ne modifie jamais p.yaw / p.pitch ; le tir part toujours de eyePos + aimDir.
+// Tangage/lacet ajoutés ×A² et position ×A (A = 0 dès 87 % de visée) : en visée l'axe et l'œil sont exactement ceux
+// du tir, il ne reste que le roulis (axe de visée) réglable. À la hanche, le réticule est projeté sur le point réel
+// (parallaxe du torse et distorsion comprises). Tout dépend de dt ; aucune allocation par image.
 const _cfv=new V3(),_cfd=new V3(),_cfo=new V3(),CVIG=$('#camVig');
+function cfH(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return (x-Math.floor(x))*2-1}          // hachage -1..1
+function cfN(t){const i=Math.floor(t),f=t-i;return cfH(i)+(cfH(i+1)-cfH(i))*f*f*(3-2*f)}            // bruit lisse
+function cfSp(o,tg,k,c,h){o.v+=(k*(tg-o.x)-c*o.v)*h;o.x+=o.v*h}                                     // ressort
+const CF_SP=['sLean','sLagY','sLagP','sF','sL','sY','sP','sR'];
 const CAMF={
- yr:0,pr:0,ly:0,lp:0,fv:0,lt:-1,lean:0,lagY:0,lagP:0,nod:0,bs:0,br:0,sn:0,ls:1,lland:0,
- ldY:0,ldV:0,ldR:0,ldRV:0,ldP:0,ldPV:0,op:0,oyw:0,or:0,ox:0,oy:0,mbX:0,mbY:0,xhX:0,xhY:0,xhOn:false,
- // intensité : 0 stable · 25 léger · 50 équilibré (×1) · 75 prononcé · 100 max (×2)
- m(){const v=P.set.camfx;return clamp((v==null?50:v)/100,0,1)*2},
- reset(p){this.yr=this.pr=this.fv=this.lean=this.lagY=this.lagP=this.nod=this.bs=0;this.ldY=this.ldV=this.ldR=this.ldRV=this.ldP=this.ldPV=0;
-  this.op=this.oyw=this.or=this.ox=this.oy=this.mbX=this.mbY=0;this.lland=vm.land;if(p){this.ly=p.yaw;this.lp=p.pitch}},
+ sLean:{x:0,v:0},sLagY:{x:0,v:0},sLagP:{x:0,v:0},sF:{x:0,v:0},sL:{x:0,v:0},sY:{x:0,v:0},sP:{x:0,v:0},sR:{x:0,v:0},
+ yr:0,pr:0,ly:0,lp:0,lf:0,ll:0,lt:-1,bs:0,sp:0,br:0,sn:0,ls:1,step:0,wasG:true,airVy:0,
+ op:0,oyw:0,or:0,ox:0,oy:0,oz:0,mx:0,my:0,mz:0,wide:1,mbX:0,mbY:0,xhX:0,xhY:0,xhOn:false,dS:3,
+ ae:1,cov:0,covT:0,lowFx:false,gwx:0,gwy:0,gwr:0,gx:0,gy:0,gr:0,gmX:0,gmY:0,
+ S(k,d){const v=P.set[k];return clamp((v==null?d:v)/100,0,1)},
+ k(){return this.S('bcam',75)},                       // intensité bodycam (réglage maître)
+ m(){return 2.5*this.S('camfx',65)*this.k()},          // mouvement corporel effectif (≈ 1,2 par défaut)
+ D(){return this.S('dist',60)*this.k()},               // distorsion effective
+ real(){return P.set.bprof!=='perf'&&!this.lowFx},     // effets coûteux autorisés
+ reset(p){for(let i=0;i<CF_SP.length;i++){const o=this[CF_SP[i]];o.x=o.v=0}
+  this.yr=this.pr=this.bs=this.sp=this.airVy=this.sn=this.br=0;this.ae=1;this.op=this.oyw=this.or=this.ox=this.oy=this.oz=this.mbX=this.mbY=0;
+  this.gwx=this.gwy=this.gwr=this.gx=this.gy=this.gr=0;this.step=Math.floor(vm.bob/Math.PI);this.covT=0;
+  this.dS=Math.log(_pcR.t>0?clamp(_pcR.t,1.5,80):40);
+  if(p){this.ly=p.yaw;this.lp=p.pitch;this.wasG=p.ground;const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);this.ll=p.vel.x*cy-p.vel.z*sy;this.lf=-p.vel.x*sy-p.vel.z*cy}},
  update(p,dt,hv){
   if(this.lt<0||G.t-this.lt>.25||G.t<this.lt)this.reset(p);this.lt=G.t;
-  const m=this.m(),A=clamp(1-p.adsT*1.15,0,1),A2=A*A,id=dt>1e-4?1/dt:0;
+  const M=this.m(),K=this.k(),A=clamp(1-p.adsT*1.15,0,1),A2=A*A,id=dt>1e-4?1/dt:0;
+  const ar=.06+.3*this.S('adsK',30),R=ar+(1-ar)*A;   // part du roulis conservée en visée
   let dy=p.yaw-this.ly;dy-=Math.round(dy/6.283185307)*6.283185307;const dp=p.pitch-this.lp;this.ly=p.yaw;this.lp=p.pitch;
   const big=Math.abs(dy)>1||Math.abs(dp)>1;   // téléportation / réapparition : pas une rotation
   const yr=big?0:clamp(dy*id,-10,10),prr=big?0:clamp(dp*id,-10,10);
-  const f8=1-Math.exp(-dt/.08),f12=1-Math.exp(-dt/.12),f15=1-Math.exp(-dt/.15),f10=1-Math.exp(-dt/.1);
+  const f8=1-Math.exp(-dt/.08),f10=1-Math.exp(-dt/.1),f15=1-Math.exp(-dt/.15);
   this.yr+=(yr-this.yr)*f8;this.pr+=(prr-this.pr)*f8;
   const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),lat=p.vel.x*cy-p.vel.z*sy,fwd=-p.vel.x*sy-p.vel.z*cy;
-  this.fv+=(fwd-this.fv)*f10;const fa=fwd-this.fv;   // ≈ accélération × 0,1 s (indépendant des FPS)
-  // inertie du corps : inclinaison dans le virage + en pas chassé, la vue traîne derrière la visée, hochement à l'accélération
-  this.lean+=(clamp(this.yr*.010,-.03,.03)-clamp(lat*.0035,-.02,.02)-this.lean)*f15;
-  this.lagY+=(clamp(-this.yr*.0045,-.012,.012)-this.lagY)*f8;this.lagP+=(clamp(-this.pr*.0035,-.008,.008)-this.lagP)*f8;
-  this.nod+=(clamp(fa*.0025,-.008,.008)-this.nod)*f12;
-  // pas : même phase que l'arme (vm.bob), amplitude lissée à l'arrêt/au départ, plus forte en sprint
-  const g=p.ground&&p.slideT<=0;this.bs+=((g?Math.min(1,hv/5)*(IN.sprinting?1.55:1):0)-this.bs)*f10;
-  const b=vm.bob,bs=this.bs,s1=Math.sin(b),s2=Math.sin(b*2);
-  // respiration (≈ 4 s à l'arrêt, plus rapide en mouvement)
-  const brOn=P.set.breath!==false;this.br=(this.br+dt*(IN.sprinting?2.6:hv>.5?1.9:1.55))%(Math.PI*4);
+  // transfert de poids : chaque variation de vitesse pousse le torse (accélération = recul, freinage = bascule avant)
+  let dF=fwd-this.lf,dL=lat-this.ll;this.lf=fwd;this.ll=lat;if(big||Math.abs(dF)>12||Math.abs(dL)>12)dF=dL=0;
+  this.sF.v-=dF*.05;this.sL.v-=dL*.05;
+  // sauts et chutes : réaction proportionnelle à la vitesse de chute
+  const gnd=p.ground;
+  if(!gnd)this.airVy=Math.min(this.airVy,p.vel.y);
+  if(this.wasG&&!gnd&&p.vel.y>1){this.sY.v+=.3;this.sP.v-=.08}
+  if(!this.wasG&&gnd){const k=clamp((-this.airVy-2)/9,0,1.6);if(k>0){this.ls=-this.ls;this.sY.v-=1.5*k;this.sP.v-=.45*k;this.sR.v+=this.ls*.35*k}}
+  if(gnd)this.airVy=0;this.wasG=gnd;
+  // pas : phase de l'arme (vm.bob), chaque appui donne un à-coup un peu différent
+  const gOn=gnd&&p.slideT<=0;this.bs+=((gOn?Math.min(1,hv/5):0)-this.bs)*f10;this.sp+=((IN.sprinting?1:0)-this.sp)*f15;
+  const b=vm.bob,bs=this.bs,spf=1+.6*this.sp,n=Math.floor(b/Math.PI);
+  if(n!==this.step){if(gOn&&bs>.15){const v=1+.25*cfH(n*1.7+3);this.sY.v-=.16*bs*spf*v;this.sP.v-=.04*bs*spf*v;this.sR.v+=((n&1)?1:-1)*.05*bs*spf*(1+.3*cfH(n+9))}this.step=n}
+  const s1=Math.sin(b),av=1+.2*cfN(b/Math.PI+.3);
+  const gY=(Math.abs(s1)-.64)*.045*bs*spf*av,gX=s1*.026*bs*spf*(1+.15*cfN(b*.37+5)),gR=s1*.011*bs*(1+.8*this.sp),gYw=s1*.005*bs*(1+1.2*this.sp),gP=Math.sin(b*2+.8)*.004*bs*spf;
+  // dérive lente et irrégulière du corps (plus marquée en mouvement)
+  this.sn=(this.sn+dt)%1000;const t=this.sn,brOn=P.set.breath!==false,dr=.65*bs+(brOn?.35:0);   // à l'arrêt : vivant si respiration activée
+  const nR=cfN(t*.6+11)*.004*dr,nP=cfN(t*.5+23)*.0025*dr,nYw=cfN(t*.45+37)*.003*dr,nX=cfN(t*.4+51)*.004*dr;
+  // respiration (≈ 4 s à l'arrêt, rythme légèrement irrégulier)
+  this.br=(this.br+dt*(IN.sprinting?2.6:hv>.5?1.9:1.5)*(1+.12*cfN(t*.2+71)))%(Math.PI*8);
   const ba=brOn?1-.6*Math.min(1,hv/4):0,bv=Math.sin(this.br),bw=Math.sin(this.br*.5+1);
-  // atterrissage : impulsion sur ressorts (descente, tangage, roulis alterné)
-  if(vm.land>this.lland+.05){const k=clamp(.6+(-(p.lastVy||-6)-6)/8,.6,1.4);this.ls=-this.ls;this.ldV-=1.4*k;this.ldRV+=this.ls*.35*k;this.ldPV-=.25*k}
-  this.lland=vm.land;
-  {const h=Math.min(dt,.05)/2;for(let i=0;i<2;i++){this.ldV+=(-180*this.ldY-20*this.ldV)*h;this.ldY+=this.ldV*h;this.ldRV+=(-140*this.ldR-14*this.ldRV)*h;this.ldR+=this.ldRV*h;this.ldPV+=(-180*this.ldP-20*this.ldPV)*h;this.ldP+=this.ldPV*h}}
-  // secousse (dégâts, explosions) : bruit continu au lieu d'un tirage aléatoire par image
-  this.sn=(this.sn+dt)%600;const t=this.sn,sh=G.shake*G.shake*.12*(.35+.65*Math.min(m,1.5));
-  const nP=(Math.sin(t*31.7)*.6+Math.sin(t*53.1+1.3)*.4)*sh,nY=(Math.sin(t*27.3+2.1)*.6+Math.sin(t*61.7)*.4)*sh,nR=Math.sin(t*23.9+.7)*sh*1.4;
-  const R=.1+.9*A;
-  this.op=((this.lagP+this.nod+Math.sin(b*2+.6)*.0035*bs+bv*.0012*ba+this.ldP)*m+nP)*A2;
-  this.oyw=((this.lagY+s1*.002*bs)*m+nY)*A2;
-  this.or=((this.lean+s1*.0055*bs+bw*.0025*ba+this.ldR)*m+nR)*R;
-  this.ox=s1*.016*bs*m*A;
-  this.oy=(s2*.026*bs+bv*.0045*ba+this.ldY)*m*A;
-  // flou de mouvement : vitesse angulaire filtrée -> décalage en UV (nul en visée)
-  if(P.set.mblur&&RP){const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
-   let x=this.yr*dt/hf*.6*A,y=this.pr*dt/vf*.6*A;const l=Math.hypot(x,y);if(l>.03){x*=.03/l;y*=.03/l}if(l<.0006){x=0;y=0}this.mbX=x;this.mbY=y}else this.mbX=this.mbY=0;
+  // ressorts : inclinaison du torse en virage, retard de la vue, poids, à-coups
+  {const h=Math.min(dt,.05)/2;for(let i=0;i<2;i++){
+   cfSp(this.sLean,clamp(this.yr*.016,-.06,.06),90,12,h);cfSp(this.sLagY,clamp(-this.yr*.007,-.022,.022),150,19,h);cfSp(this.sLagP,clamp(-this.pr*.005,-.014,.014),150,19,h);
+   cfSp(this.sF,0,55,7,h);cfSp(this.sL,0,60,8,h);cfSp(this.sY,0,170,17,h);cfSp(this.sP,0,180,20,h);cfSp(this.sR,0,130,13,h)}}
+  // secousse (dégâts, explosions) : bruit continu
+  const sh=G.shake*G.shake*.12*(.35+.65*Math.min(M,1.5));
+  const shP=(Math.sin(t*19.7)*.6+Math.sin(t*31.1+1.3)*.4)*sh,shY=(Math.sin(t*17.3+2.1)*.6+Math.sin(t*29.7)*.4)*sh,shR=Math.sin(t*15.9+.7)*sh*1.4;
+  const tP=-p.pitch*.05*K;   // le torse suit un peu moins la visée verticale (réticule projeté à la hanche)
+  this.op=((gP+nP+bv*.0016*ba+this.sLagP.x-this.sF.x*.7+this.sP.x)*M+tP+shP)*A2;
+  this.oyw=((gYw+nYw+this.sLagY.x)*M+shY)*A2;
+  this.or=((this.sLean.x-clamp(lat*.003,-.02,.02)+gR+nR+bw*.003*ba-this.sL.x*1.2+this.sR.x)*M+shR)*R;
+  // caméra sur le torse : plus basse, à droite, légèrement en avant (disparaît en visée : œil = point de tir)
+  this.mx=.035*K;this.my=-.085*K;this.mz=.04*K;
+  const mX=(gX+nX+this.sL.x*.8)*M,mY=(gY+bv*.006*ba+this.sY.x)*M;
+  this.ox=(mX+this.mx)*A;this.oy=(mY+this.my)*A;this.oz=(this.sF.x*.8*M+this.mz)*A;
+  // arme : tenue par les bras, elle suit le corps avec un retard d'inertie (même phase que les pas)
+  {const fg=1-Math.exp(-dt/.05),rr=this.or;this.gwx+=(mX-this.gwx)*fg;this.gwy+=(mY-this.gwy)*fg;this.gwr+=(rr-this.gwr)*fg;
+   this.gx=(this.gwx-mX)*.4;this.gy=(this.gwy-mY)*.4;this.gr=(this.gwr-rr)*.6;this.gmX=-.01*K;this.gmY=.022*K}
+  // grand-angle : rendu plus large puis recadré au centre par la distorsion (nul en visée)
+  this.wide=RP?1+.5*this.D()*A:1;
+  // exposition : s'adapte lentement quand on passe dessous / dehors (3 rayons toutes les 0,2 s)
+  if(RP&&K>0){this.covT-=dt;if(this.covT<=0){this.covT=.2;eyePos(p,_cfo);let c=0;for(let i=0;i<3;i++){const ang=p.yaw+i*2.094;_cfd.set(Math.sin(ang)*.45,1,Math.cos(ang)*.45).normalize();if(rayWorld(_cfo,_cfd,25))c++}this.cov=c/3}
+   const aT=1+.35*this.cov*K;this.ae+=(aT-this.ae)*(1-Math.exp(-dt/(aT>this.ae?1.1:.6)))}else this.ae=1;
+  // flou de mouvement : seulement pendant les rotations rapides, nul en visée
+  if(P.set.mblur&&RP&&K>0&&this.real()){const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+   let x=this.yr*dt/hf*.6*A,y=this.pr*dt/vf*.6*A;const l=Math.hypot(x,y);if(l>.03){x*=.03/l;y*=.03/l}if(l<.0015){x=0;y=0}this.mbX=x;this.mbY=y}else this.mbX=this.mbY=0;
  },
- // réticule de hanche : projeté sur le point réellement visé (même trajectoire que tryFire), même distorsion que le shader
- xh(p){let x=0,y=0;
-  if(p){camera.updateMatrixWorld();const dist=_pcR.t>0?clamp(_pcR.t,2,80):40;eyePos(p,_cfo);aimDir(p.yaw,p.pitch,_cfd);_cfv.copy(_cfo).addScaledVector(_cfd,dist).project(camera);
-   if(_cfv.z<1){let u=_cfv.x*.5,v=_cfv.y*.5;const dk=POST.mat.uniforms.dk.value;if(dk>0&&(RP||zOn())){const r2=u*u+v*v,sc=1+dk*r2*r2*8;u/=sc;v/=sc}x=u*innerWidth;y=-v*innerHeight}}
+ // réticule de hanche : projeté sur le point réellement visé (même trajectoire que tryFire), distorsion inversée
+ xh(p,dt){let x=0,y=0;
+  if(p){camera.updateMatrixWorld();const tt=_pcR.t>0?clamp(_pcR.t,1.5,80):40;this.dS+=(Math.log(tt)-this.dS)*(1-Math.exp(-dt/.05));
+   eyePos(p,_cfo);aimDir(p.yaw,p.pitch,_cfd);_cfv.copy(_cfo).addScaledVector(_cfd,Math.exp(this.dS)).project(camera);
+   if(_cfv.z<1){let u=_cfv.x*.5,v=_cfv.y*.5;const ws=POST.mat.uniforms.ws.value;
+    if(ws<.999){const a2=camera.aspect*camera.aspect,nn=.25*a2+.25;let du=u/ws,dv=v/ws;for(let i=0;i<6;i++){const f=ws+(1-ws)*(du*du*a2+dv*dv)/nn;du=u/f;dv=v/f}u=du;v=dv}
+    x=u*innerWidth;y=-v*innerHeight}}
   if(Math.abs(x-this.xhX)>.3||Math.abs(y-this.xhY)>.3||(this.xhOn&&!p)||(!this.xhOn&&p)){this.xhX=x;this.xhY=y;this.xhOn=!!p;const tr=p?`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`:'';setS(H.xh,'transform',tr);setS(H.ret,'transform',tr)}
  },
- // effets optiques : distorsion + vignette dans le post-traitement, vignette CSS si pas de post-traitement
- optic(arc){const o=arc&&P.set.optic!==false,U=POST.mat.uniforms;U.dk.value=o?.03:0;U.vg.value=o?.32:0;U.mb.value.set(arc?this.mbX:0,arc?this.mbY:0);setS(CVIG,'opacity',o&&!RP?'1':'0')}
+ // rendu « caméra portée » : objectif, vignettage, grain, étalonnage, exposition, aberration (profil Réaliste)
+ optic(arc){const U=POST.mat.uniforms,K=arc?this.k():0;
+  U.ws.value=arc&&RP?1/this.wide:1;U.vg.value=.45*K;U.gr.value=arc?this.S('grain',40)*K*.12:0;U.bc.value=.8*K;
+  U.ca.value=arc&&RP&&this.real()?.012*this.D():0;U.ae.value=arc&&RP?this.ae:1;U.mb.value.set(arc?this.mbX:0,arc?this.mbY:0);
+  setS(CVIG,'opacity',arc&&!RP?K.toFixed(2):'0')}
 };
 function updCamera(dt){
  const p=PL,d=wdef(cw(p));
@@ -4093,18 +4145,19 @@ function updCamera(dt){
   G.roll=lerp(G.roll,p.slideT>0?.06:0,Math.min(1,8*dt));
   if(arc){CAMF.update(p,dt,hv);const A=clamp(1-p.adsT*1.15,0,1),A2=A*A,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
    // recul visuel réduit (RCL applique déjà le vrai recul sur la visée) : tangage/lacet ×A², roulis conservé
-   camera.position.set(p.pos.x+cy*CAMF.ox,p.pos.y+p.eyeH+CAMF.oy,p.pos.z-sy*CAMF.ox);
+   camera.position.set(p.pos.x+cy*CAMF.ox-sy*CAMF.oz,p.pos.y+p.eyeH+CAMF.oy,p.pos.z-sy*CAMF.ox-cy*CAMF.oz);
    camera.rotation.set(p.pitch+(G.vp||0)*.0042*A2+CAMF.op,p.yaw+(G.vr||0)*.0021*A2+CAMF.oyw,G.roll+(G.vr||0)*.01*(.35+.65*A)+CAMF.or);
   }else{
   const zb=zOn()?Math.min(1,hv/4):0;camera.rotation.set(p.pitch+(G.vp||0)*.012+rnd(-sh,sh)+zb*Math.sin(vm.bob*2)*.012,p.yaw+(G.vr||0)*.006+rnd(-sh,sh)+zb*Math.sin(vm.bob)*.008,G.roll+(G.vr||0)*.01+zb*Math.sin(vm.bob)*.018);if(zb)camera.position.y+=bob*.8;}
   const tf=baseFov()*lerp(1,d.adsFov,p.adsT)*(IN.sprinting?1.07:1)*(p.slideT>0?1.08:1);G.fovB=lerp(G.fovB||camera.fov,tf,Math.min(1,16*dt));camera.fov=G.fovB+(G.fovP||0)*.9;
+  if(arc&&CAMF.wide>1.0001)camera.fov=Math.atan(Math.tan(camera.fov*Math.PI/360)*CAMF.wide)*360/Math.PI;
  }else if(zOn()){const t=G.t-ZM.deadAt,k=Math.min(1,t*2.4);camera.position.set(p.pos.x,lerp(p.pos.y+p.eyeH,p.pos.y+.2,k*k),p.pos.z);camera.rotation.set(lerp(p.pitch,-.05,k),p.yaw+Math.sin(t*.7)*.04,Math.min(1.35,k*1.4));
  }else{
   const k=G.killer&&G.killer.alive?G.killer.pos:p.pos,tgt=new V3(p.pos.x,p.pos.y+4.5,p.pos.z+.01);camera.position.lerp(tgt,Math.min(1,3*dt));
   const lk=new V3(k.x,k.y+1.2,k.z),m=new THREE.Matrix4().lookAt(camera.position,lk,new V3(0,1,0)),q=new THREE.Quaternion().setFromRotationMatrix(m);camera.quaternion.slerp(q,Math.min(1,4*dt));camera.fov=lerp(camera.fov,baseFov()*.8,dt*3);
  }
  camera.updateProjectionMatrix();
- {const arc=p.alive&&RCL.on();CAMF.optic(arc);CAMF.xh(arc?p:null)}
+ {const arc=p.alive&&RCL.on();CAMF.optic(arc);CAMF.xh(arc?p:null,dt)}
 }
 
 /* ================= MENU ================= */
@@ -4116,7 +4169,9 @@ const ringM=new THREE.Mesh(new THREE.TorusGeometry(2.3,.025,6,80),new THREE.Mesh
 const burst=new THREE.Mesh(new THREE.CircleGeometry(4.5,24),new THREE.MeshBasicMaterial({map:ctex(256,256,g=>{g.translate(128,128);g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<24;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,128,i/24*TAU,(i+.5)/24*TAU);g.fill()}},false),transparent:true,depthWrite:false}));burst.position.set(0,1.2,-3);burst.visible=false;menuScene.add(burst);
 let MENU={panel:'pHome',wpn:null,skin:null,prev:null,op:null,shopSel:null,gid:null,gs:null};
 function outfitCol(o,fb){const c=OUT[o]&&OUT[o].col;return c==null?new THREE.Color(fb).getHex():c}
-function refreshShowroom(){
+// l'aperçu du menu force le rendu « toon » : en partie (chargement tardif d'un modèle), RP doit être rétabli
+function refreshShowroom(){const rp0=RP;try{return refreshShowroom0()}finally{if(G.state!=='menu')RP=rp0}}
+function refreshShowroom0(){
  RP=false;
  showroom.clear();showroom.userData.gs=null;const pv=MENU.prev;
  if(pv&&pv.t==='gs'){const g=gunsmithBuild(pv.id,pv.skin,pv.att);g.updateMatrixWorld(true);const bb=new THREE.Box3(),tb=new THREE.Box3();g.traverse(o=>{if(o.isMesh&&!(ATM&&o.material===ATM.beam)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);bb.union(tb)}});
@@ -4418,16 +4473,18 @@ function bindSave(){const box=$('#savBox'),tx=$('#savTxt'),hp=$('#savHelp'),go=$
  go.onclick=async()=>{SFX.click();try{const o=await readCode(tx.value);loadP(o);save();box.hidden=true;renderTop();RENDER.pSet();toast('Sauvegarde chargée · niveau '+P.lvl)}catch(e){toast('Code invalide')}}}
 RENDER.pSet=()=>{bindSave();
  const S=P.set,bind=(id,key,fmt)=>{const i=$('#'+id),o=$('#o'+id.slice(1));i.value=S[key];o.textContent=fmt(S[key]);i.oninput=()=>{S[key]=parseFloat(i.value);o.textContent=fmt(S[key]);if(key==='vol'&&MG)MG.gain.value=S.vol;if(key==='q'){pr=prCap();renderer.setPixelRatio(pr)}applyHud();save()}};
- bind('sSens','sens',v=>v.toFixed(2));bind('sSnS','snSens',v=>v.toFixed(2));bind('sFov','fovH',v=>v+'°');bind('sCam','camfx',v=>v+' % · '+['stable','léger','équilibré','prononcé','max'][Math.round(v/25)]);bind('sVol','vol',v=>Math.round(v*100)+'%');bind('sQ','q',v=>['Perf.','Équil.','Haute'][v]);bind('sHud','hud',v=>Math.round(v*100)+'%');
+ bind('sSens','sens',v=>v.toFixed(2));bind('sSnS','snSens',v=>v.toFixed(2));bind('sFov','fovH',v=>v+'°');bind('sBcam','bcam',v=>v+' % · '+['coupée','légère','marquée','forte','max'][Math.round(v/25)]);{const pc=v=>v+' %';bind('sCam','camfx',pc);bind('sDist','dist',pc);bind('sGrain','grain',pc);bind('sAdsK','adsK',pc)}bind('sVol','vol',v=>Math.round(v*100)+'%');bind('sQ','q',v=>['Perf.','Équil.','Haute'][v]);bind('sHud','hud',v=>Math.round(v*100)+'%');
  renderAssist($('#setAssist'));
  const tg=(id,key,after)=>{const b=$('#'+id);b.classList.toggle('on',!!S[key]);b.onclick=()=>{S[key]=!S[key];b.classList.toggle('on',S[key]);SFX.click();save();after&&after()}};
- tg('tFps','fps',()=>H.fps.hidden=!S.fps);tg('tFireL','fireL',applyHud);tg('tVib','vib',()=>vib(30));tg('tTags','tags');tg('tBreath','breath');tg('tMblur','mblur');tg('tOptic','optic');
+ tg('tFps','fps',()=>H.fps.hidden=!S.fps);tg('tFireL','fireL',applyHud);tg('tVib','vib',()=>vib(30));tg('tTags','tags');tg('tBreath','breath');tg('tMblur','mblur');
  $('#setLay').innerHTML=[...Object.entries(LAYS).map(([k,v])=>[k,v.name]),...(S.lays&&Object.keys(S.lays).length?[['custom','Perso']]:[])].map(([k,n])=>`<button class="chip${S.lay===k?' on':''}" data-l="${k}">${n}</button>`).join('');
  $$('#setLay .chip').forEach(c=>c.onclick=()=>{SFX.click();S.lay=c.dataset.l;if(LAYS[S.lay]){S.layBase=S.lay;S.fireL=!!LAYS[S.lay].lf}save();applyHud();RENDER.pSet()});
  $('#hudEdB').onclick=()=>{SFX.click();hudEdit(true)};
  $('#setGfx').innerHTML=[['real','Réaliste'],['perf','Performance']].map(([k,n])=>`<button class="chip${S.gfx===k?' on':''}" data-g="${k}">${n}</button>`).join('');
  $('#gfxHelp').textContent=S.gfx==='real'?'Matériaux et lumière réalistes, ombres, HDR. Pour les téléphones récents.':'Style cartoon léger, le plus fluide. Idéal pour les téléphones modestes.';
  $$('#setGfx .chip').forEach(c=>c.onclick=()=>{SFX.click();S.gfx=c.dataset.g;save();RENDER.pSet()});
+ $('#setBprof').innerHTML=[['real','Réaliste'],['perf','Performance']].map(([k,n])=>`<button class="chip${(S.bprof||'real')===k?' on':''}" data-b="${k}">${n}</button>`).join('');
+ $$('#setBprof .chip').forEach(c=>c.onclick=()=>{SFX.click();const k=c.dataset.b;S.bprof=k;if(k==='perf'){S.dist=45;S.grain=0;S.mblur=false}else{S.dist=60;S.grain=40}save();RENDER.pSet()});
 };
 $('#launch').onclick=()=>{SFX.click();startMatch()};
 
@@ -4449,7 +4506,7 @@ function frame(now){
  if(!PL)return;
  if(G.state==='play'||G.state==='dead'){
   update(dt);updCamera(dt);skyDome.position.copy(camera.position);updSun();if(PL.alive)updVM(dt);updShells(dt);updHUD(dt);
-  perfAcc+=dt;perfN++;if(perfAcc>2){const f=perfN/perfAcc;const prMin=RP?.5:.6;if(f<45&&pr>prMin){pr=Math.max(prMin,pr-.15);renderer.setPixelRatio(pr)}if(RP&&f<26&&pr<=prMin&&G.t>12&&!G.gfxHint){G.gfxHint=true;toast('Ça rame ? Réglages › Graphismes › Performance')}else if(f>57&&pr<prCap()){pr=Math.min(prCap(),pr+.1);renderer.setPixelRatio(pr)}perfAcc=0;perfN=0}
+  perfAcc+=dt;perfN++;if(perfAcc>2){const f=perfN/perfAcc;const prMin=RP?.5:.6;if(f<45&&pr>prMin){pr=Math.max(prMin,pr-.15);renderer.setPixelRatio(pr)}if(RP&&f<26&&pr<=prMin&&G.t>12&&!G.gfxHint){G.gfxHint=true;toast('Ça rame ? Réglages › Graphismes › Performance')}else if(f>57&&pr<prCap()){pr=Math.min(prCap(),pr+.1);renderer.setPixelRatio(pr)}if(f<40&&RP&&RCL.on()&&!CAMF.lowFx&&P.set.bprof!=='perf'&&G.t>8){CAMF.lowFx=true;toast('Bodycam : effets coûteux coupés (FPS bas)')}perfAcc=0;perfN=0}
  }
  if(G.state==='dead'){const left=1.5-(G.t-deathTimer),b=$('#respawnB');if(left<=0&&b.disabled){b.disabled=false;b.textContent='Réapparaître'}if(G.t-deathTimer>4&&!G.over)doRespawn()}
  const PP=RP||zOn();if(PP){renderer.setRenderTarget(postRT());renderer.clear()}
