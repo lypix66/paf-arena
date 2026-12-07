@@ -42,6 +42,7 @@ gradle -p android assembleRelease
 ## Crédits textures et objets 3D (CC0, domaine public)
 - Poly Haven (polyhaven.com) : textures dark_brick_wall, cobblestone_floor_08, forest_leaves_02, dark_planks, dirty_concrete, bark_brown_02 ; objets covered_car, metal_trash_can, old_tyre, trashbag, utility_box_01, barrel_03, metal_jerrycan_green
 - Poly Haven, objets de décor : wooden_crate_01/02, plastic_crate_02, cement_bag, steel_frame_shelves_01, barrel_01, rollershutter_door, rollershutter_window_01, utility_box_02, propane_tank, water_manhole_cover, worn_metal_rack, wetfloorsign_01, woodentable_01
+- Poly Haven, ville : textures asphalt_02, concrete_pavement, beige_wall_001, red_brick_plaster_patch_02, concrete_tile_facade, painted_metal_shutter, white_stucco ; objets street_lamp_01/02, fire_hydrant, concrete_road_barrier/02, planter_box_01, modular_street_seating, wooden_military_crate ; ciels HDRI kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky
 - Zombie : « Male City Zombie » (pack AnyRPG Characters, OpenGameArt, CC0), modèle et animations (marche, course, attaques, mort, cri, coup reçu). Converti par tools/glb2zmb.py
 
 ## Crédits armes 3D (OpenGameArt)
