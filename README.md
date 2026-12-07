@@ -37,7 +37,15 @@ gradle -p android assembleRelease
 ## Crédits sons (CC0, domaine public)
 - OpenGameArt.org : artisticdude (Zombies Sound Pack), ianzazz (Zombie noises and moans), antumdeluge (Undead moans), darsycho (Zombie moans, Hungry ghoul), starninjas (16 monster growls), saturn91 (Zomby SFX pack), arcadeparty (Voice effects zombie/skeleton/monster)
 - Kenney.nl : Impact Sounds, RPG Audio
+- Tirs d'armes : Free Firearm Sound Library (CC0) ; rechargements et mécanismes : OpenGameArt (CC0) — assaultriflereload1, gunreload1, shotguncock, Shotgun Sounds, gun reload (starninjas), clipload/singlebullet, reload, equipment clicks
 
 ## Crédits textures et objets 3D (CC0, domaine public)
 - Poly Haven (polyhaven.com) : textures dark_brick_wall, cobblestone_floor_08, forest_leaves_02, dark_planks, dirty_concrete, bark_brown_02 ; objets covered_car, metal_trash_can, old_tyre, trashbag, utility_box_01, barrel_03, metal_jerrycan_green
+- Poly Haven, objets de décor : wooden_crate_01/02, plastic_crate_02, cement_bag, steel_frame_shelves_01, barrel_01, rollershutter_door, rollershutter_window_01, utility_box_02, propane_tank, water_manhole_cover, worn_metal_rack, wetfloorsign_01, woodentable_01
 - Zombie : « Male City Zombie » (pack AnyRPG Characters, OpenGameArt, CC0), modèle et animations (marche, course, attaques, mort, cri, coup reçu). Converti par tools/glb2zmb.py
+
+## Crédits armes 3D (OpenGameArt)
+- CC0 : mold (fusil à canon scié), Julius (carabine de chasse), Snabisch (Lee-Enfield), Umplix (Desert Eagle), BigWhyaaa (M4A1), « Detective Special » (revolver .38)
+- CC-BY 4.0 : Kutejnikov (« Bullpup submachine gun » → Frelon M11), Drummyfish (« Submachine gun Scorpion inspired »), MedicineStorm (« M60 machine gun »)
+- CC-BY 3.0 : Julius (« Sten Mk2 »), Snabisch (« Webley Mark II revolver »)
+- Modèles convertis et simplifiés par tools/wconv.py (orientation, textures recompressées, LOD pour les bots)
