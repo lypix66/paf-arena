@@ -1597,8 +1597,8 @@ const XMW={
  m4:{k:'m4b',tex:{p0:'w_m4b_0'}},
  sten:{k:'sten',tex:{p0:'w_sten_0'}},
  smgb:{k:'smgb',tex:{p0:'w_smgb_0'}},
- dbs:{k:'dbs',tex:{p0:'w_dbs_0',p1:'w_dbs_1',p2:'w_dbs_2'}},
- m60:{k:'m60',tex:{p0:'w_m60_0'},len:.8},
+ dbs:{k:'dbs',tex:{p0:'w_dbs_0',p1:'w_dbs_1',p2:'w_dbs_2'},len:.74},
+ m60:{k:'m60',tex:{p0:'w_m60_0'},len:.8,dy:-.04,dz:-.1},
  hunt:{k:'hunt',tex:{p0:'w_hunt_0'}},
  lee:{k:'lee',tex:{p0:'w_lee_0'}},
  de:{k:'de',tex:{p0:'w_de_0',p1:'w_de_1',p2:'w_de_2',p3:'w_de_3',p4:'w_de_4',p5:'w_de_5'}},
@@ -1614,8 +1614,12 @@ setTimeout(xmBoot,300);setTimeout(()=>solLoad().then(r=>{if(r){solReady();setTim
 const XFIT={};function xfit(id){if(XFIT[id])return XFIT[id];const t=buildWeaponHD(id,'usine'),U=t.userData;t.updateMatrixWorld(true);
  const bb=new THREE.Box3();for(const c of t.children)if(c.isMesh||c.isGroup)bb.expandByObject(c);
  const ud={};for(const k in U)if(!['muzzle','mag','pump'].includes(k))ud[k]=U[k];return XFIT[id]={bb,ud}}
-function xPlace(W,F,gb){const bb=F.bb,s=(bb.max.z-bb.min.z)*(W.len||1)/(gb.max.z-gb.min.z);
- return {s,px:W.dx||0,py:bb.max.y-gb.max.y*s+(W.dy||0),pz:(bb.min.z+bb.max.z)/2-(gb.min.z+gb.max.z)/2*s+(W.dz||0)}}
+// axe du canon : moyenne des sommets de la bouche (4 % avant du modèle) ; évite qu'un chargeur latéral décentre l'arme
+function xFront(geos,gb){if(geos.__f)return geos.__f;let x=0,y=0,n=0;const lim=gb.min.z+(gb.max.z-gb.min.z)*.04;
+ for(const g of geos){const P=g.attributes.position;for(let i=0;i<P.count;i++)if(P.getZ(i)<lim){x+=P.getX(i);y+=P.getY(i);n++}}
+ return geos.__f=n?{x:x/n,y:y/n}:{x:0,y:gb.max.y*.55}}
+function xPlace(W,F,gb,fr){const bb=F.bb,s=(bb.max.z-bb.min.z)*(W.len||1)/(gb.max.z-gb.min.z);
+ return {s,px:W.dx!=null?W.dx:fr?-fr.x*s:0,py:bb.max.y-gb.max.y*s+(W.dy||0),pz:(bb.min.z+bb.max.z)/2-(gb.min.z+gb.max.z)/2*s+(W.dz||0)}}
 function xmMats(X,sk){const key=sk+(RP?'r':'p');X.mc=X.mc||{};if(X.mc[key])return X.mc[key];const o={};
  for(const part in X.mats){const m=X.mats[part].clone();if(m.map&&!RP){const t=m.map.clone();t.encoding=THREE.LinearEncoding;t.needsUpdate=true;m.map=t}
   if(m.map&&sk&&sk!=='usine'){const C=skinPBR(sk).c,t=C.map.clone();t.needsUpdate=true;const xr=(CAMO[sk]&&CAMO[sk].xr)||1.6;t.repeat.set(xr,xr);if(!RP)t.encoding=THREE.LinearEncoding;m.map=t;m.color=new THREE.Color(1,1,1);if(C.emissiveMap){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=C.emissiveMap;m.emissiveIntensity=.8}}
@@ -1625,9 +1629,9 @@ function xmMat(X,sk){const o=xmMats(X,sk);return o[Object.keys(o)[0]]}
 function xWeapon(id,sk){
  const W=XMW[id],X=XM[W.k],F=xfit(id),t=new THREE.Group(),U=t.userData;Object.assign(U,JSON.parse(JSON.stringify(F.ud)));
  const mz=new THREE.Object3D();t.add(mz);U.muzzle=mz;U.mag=null;U.pump=null;
- const gb=new THREE.Box3();for(const k in X.geo)gb.union(X.geo[k].boundingBox);const {s,px,py,pz}=xPlace(W,F,gb),mats=xmMats(X,sk);
+ const gb=new THREE.Box3();for(const k in X.geo)gb.union(X.geo[k].boundingBox);X.fl=X.fl||Object.values(X.geo);const fr=xFront(X.fl,gb),{s,px,py,pz}=xPlace(W,F,gb,fr),mats=xmMats(X,sk);
  for(const k in X.geo){const m=new THREE.Mesh(X.geo[k],mats[k]);m.scale.setScalar(s);m.position.set(px,py,pz);m.castShadow=true;t.add(m);if(k==='mag')U.mag=m}
- mz.position.set(px,py+(W.my!=null?W.my:gb.max.y*.55)*s,pz+gb.min.z*s-.01);
+ mz.position.set(px+fr.x*s,py+(W.my!=null?W.my:fr.y)*s,pz+gb.min.z*s-.01);
  if(W.hr)U.hands.r=W.hr;if(W.hl)U.hands.l=W.hl;if(W.sightY!=null)U.sightY=W.sightY;if(W.adsZ!=null)U.adsZ=W.adsZ;
  return t}
 function vWeapon(id,sk,ot){const W=XMW[id];if(W&&XM[W.k])return xWeapon(id,sk);if(W)xmLoadW(id).then(x=>x&&xmReady(id));return buildWeapon(id,sk,ot)}
@@ -1637,8 +1641,8 @@ function tWeapon(id,sk,ot){const W=XMW[id];if(!W)return buildWeapon(id,sk,ot);
  if(ot>=.018&&XM[W.k])return xWeapon(id,sk);
  const L=XL[W.k];if(!L){xlLoad(W.k);return buildWeapon(id,sk,ot)}
  const F=xfit(id),t=new THREE.Group(),mz=new THREE.Object3D();t.add(mz);t.userData={muzzle:mz,mag:null,pump:null};
- const g=RP?L.l:L.s;g.computeBoundingBox();const gb=g.boundingBox,{s,px,py,pz}=xPlace(W,F,gb),m=new THREE.Mesh(g,LOD_M);
- m.scale.setScalar(s);m.position.set(px,py,pz);m.castShadow=true;t.add(m);mz.position.set(px,py+gb.max.y*.55*s,pz+gb.min.z*s-.01);return t}
+ const g=RP?L.l:L.s;g.computeBoundingBox();const gb=g.boundingBox;g.__fl=g.__fl||[g];const fr=xFront(g.__fl,gb),{s,px,py,pz}=xPlace(W,F,gb,fr),m=new THREE.Mesh(g,LOD_M);
+ m.scale.setScalar(s);m.position.set(px,py,pz);m.castShadow=true;t.add(m);mz.position.set(px+fr.x*s,py+fr.y*s,pz+gb.min.z*s-.01);return t}
 /* ---- soldat importé : squelette réduit (24 os), skinning GPU, animation procédurale (IK bras et jambes) ---- */
 const SOL={P:null,ok:false,geo:null,B:null,inv:null,I:{},tex:null,base:{}};
 function solParse(buf){const dv=new DataView(buf),jl=dv.getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),h=Math.ceil((jl+4)/4)*4,out={};
@@ -1852,7 +1856,7 @@ function phMat(k,rep,o={}){const ld=sfx=>{const t=new THREE.TextureLoader().load
  return new THREE.MeshStandardMaterial(Object.assign({map:ld('c'),normalMap:ld('n'),roughnessMap:ld('m'),roughness:1,metalness:0,envMapIntensity:.6},o))}
 // objets réalistes (Poly Haven) posés en instances ; s : échelle, y : décalage
 const PHM={car:{k:'ph_covered_car',n:2,s:.82},can:{k:'ph_metal_trash_can',n:3,s:1},tyre:{k:'ph_old_tyre',n:1,s:1},bag:{k:'ph_trashbag',n:1,s:1.1},ubox:{k:'ph_utility_box_01',n:1,s:1},barrel:{k:'ph_barrel_03',n:1,s:1},jerry:{k:'ph_metal_jerrycan_green',n:1,s:1},
- crate2:{k:'ph_wooden_crate_02',n:1,s:1},crate1:{k:'ph_wooden_crate_01',n:1,s:1},pcrate:{k:'ph_plastic_crate_02',n:1,s:1},cement:{k:'ph_cement_bag',n:1,s:1},shelf:{k:'ph_steel_frame_shelves_01',n:1,s:1},barrel1:{k:'ph_barrel_01',n:1,s:1},
+ crate2:{k:'ph_wooden_crate_02',n:1,s:1},crate1:{k:'ph_wooden_crate_01',n:1,s:1},pcrate:{k:'ph_plastic_crate_02',n:1,s:1},cement:{k:'ph_cement_bag',n:1,s:1},shelf:{k:'ph_steel_frame_shelves_01',n:1,s:1},
  shutter:{k:'ph_rollershutter_door',n:2,s:1},shwin:{k:'ph_rollershutter_window_01',n:2,s:1},ubox2:{k:'ph_utility_box_02',n:1,s:1},propane:{k:'ph_propane_tank',n:1,s:1},manhole:{k:'ph_water_manhole_cover',n:1,s:1},rack:{k:'ph_worn_metal_rack',n:1,s:1},wet:{k:'ph_wetfloorsign_01',n:1,s:1},table:{k:'ph_woodentable_01',n:1,s:1}};
 // cache les accessoires (et leurs collisions) autour d'un point : dégage les stations du mode zombie
 function clutHide(p,R){if(!MAP||!MAP.clut)return;const Z=new THREE.Matrix4().makeScale(0,0,0);for(const g of MAP.clut){if(g.hid||Math.hypot(g.x-p.x,g.z-p.z)>R)continue;g.hid=1;if(g.b)g.b.dead=true;
@@ -1860,8 +1864,14 @@ function clutHide(p,R){if(!MAP||!MAP.clut)return;const Z=new THREE.Matrix4().mak
 function phPlace(list,id){const by={};for(const it of list)(by[it.m]=by[it.m]||[]).push(it);
  for(const m in by){const D=PHM[m],tex={};for(let i=0;i<D.n;i++)tex['p'+i]=D.k+'_'+i;
   xmLoad(D.k,{tex}).then(X=>{if(!X||!MAP||MAP.id!==id)return;const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new V3(),Pp=new V3();
-   for(const part in X.geo){const im=new THREE.InstancedMesh(X.geo[part],X.mats[part],by[m].length);by[m].forEach((it,i)=>{E.set(it.rx||0,it.a,it.rz||0,'YXZ');Q.setFromEuler(E);const k=it.hid?0:D.s*(it.s||1);M4.compose(Pp.set(it.x,it.y||0,it.z),Q,S.set(k,k,k));im.setMatrixAt(i,M4);(it.ims=it.ims||[]).push([im,i])});
-    im.castShadow=im.receiveShadow=true;MAP.group.add(im)}
+   // découpage en tuiles de 15 m : chaque tuile a sa propre sphère englobante, donc seules les tuiles visibles sont dessinées (ombres comprises)
+   const T={};for(const it of by[m]){const k=Math.floor(it.x/15)+'_'+Math.floor(it.z/15);(T[k]=T[k]||[]).push(it)}
+   for(const part in X.geo){const src=X.geo[part];if(!src.boundingSphere)src.computeBoundingSphere();
+    for(const tk in T){const L=T[tk],g=new THREE.BufferGeometry();for(const an in src.attributes)g.setAttribute(an,src.attributes[an]);g.setIndex(src.index);
+     const c=new V3();for(const it of L)c.x+=it.x/L.length,c.z+=it.z/L.length;let r=0;for(const it of L)r=Math.max(r,Math.hypot(it.x-c.x,it.z-c.z)+(src.boundingSphere.center.length()+src.boundingSphere.radius)*D.s*(it.s||1));
+     c.y=1;g.boundingSphere=new THREE.Sphere(c,r+1);g.boundingBox=null;
+     const im=new THREE.InstancedMesh(g,X.mats[part],L.length);L.forEach((it,i)=>{E.set(it.rx||0,it.a,it.rz||0,'YXZ');Q.setFromEuler(E);const k=it.hid?0:D.s*(it.s||1);M4.compose(Pp.set(it.x,it.y||0,it.z),Q,S.set(k,k,k));im.setMatrixAt(i,M4);(it.ims=it.ims||[]).push([im,i])});
+     im.castShadow=m!=='manhole';im.receiveShadow=true;MAP.group.add(im)}}
    if(m==='car')MAP.group.children.filter(o=>o.userData.proc==='car').forEach(o=>{MAP.group.remove(o);o.geometry.dispose()})})}}
 // ---- kit d'accessoires du bourg : chaque pièce est fusionnée par matériau (peu d'appels de rendu)
 function propKit(){
@@ -1876,7 +1886,7 @@ function propKit(){
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(ca,3));(L[kind]=L[kind]||[]).push(g)};
  // pièce posée dans le repère d'un objet (position x0,z0, cap a)
  const loc=(x0,z0,a,pre='')=>(kind,geo,lx,ly,lz,rx,ry,rz,sx,sy,sz,h,uvs)=>{const c=Math.cos(a),s=Math.sin(a);put(pre+kind,geo,x0+lx*c+lz*s,ly,z0-lx*s+lz*c,rx,a+(ry||0),rz,sx,sy,sz,h,uvs)};
- const B=BOXG,K={L,put,ph:[],used:new Set()};
+ const B=BOXG,K={L,put,ph:[],used:new Set(),win:[]};
  const CARS=[0x6b2a24,0x2c3f55,0x8a8070,0x3d4a32,0x9a9488,0x5a4a3a];
 K.car=(x,z,a,r)=>{K.ph.push({m:'car',x,z,a:a+Math.PI/2*0});const o=loc(x,z,a,'car_'),pc=CARS[Math.floor(r()*CARS.length)],tl=(r()-.5)*.06,burnt=r()<.3,bc=burnt?0x2a2420:pc;
   o('rust',B,0,.56,0,tl,0,tl*.5,1.8,.62,3.9,bc);o('rust',B,0,.95,-1.35,-.09+tl,0,0,1.74,.16,1.15,bc);o('rust',B,0,.92,1.5,.05+tl,0,0,1.74,.12,.85,bc);
@@ -1919,7 +1929,7 @@ K.car=(x,z,a,r)=>{K.ph.push({m:'car',x,z,a:a+Math.PI/2*0});const o=loc(x,z,a,'ca
     if(t<.22)K.ph.push({m:'can',x:px,z:pz,a:a+Math.PI/2,s:.9});else if(t<.4)K.ph.push({m:'bag',x:px,z:pz,a:r0()*6});else if(t<.55)K.ph.push({m:'tyre',x:px,z:pz,y:.08,a:r0()*6,rx:Math.PI/2});
     else if(t<.7)K.ph.push({m:'ubox',x:x+dc*(T/2+.22)+dr*lat,z:z+dr*(T/2+.22)+dc*lat,a});else if(t<.85)K.ph.push({m:'barrel',x:px,z:pz,a:r0()*6});else K.ph.push({m:'jerry',x:px,z:pz,a:r0()*6})}}
   for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const ch=grid[r+dr]&&grid[r+dr][c+dc],run=(grid[r+dc]||'')[c+dr]==='#'||(grid[r-dc]||'')[c-dr]==='#';if(!ch||!'.12'.includes(ch)||!run||r0()>.4)continue;
-   const a=Math.atan2(dc,dr),o=loc(x+dc*(T/2+.01),z+dr*(T/2+.01),a);o('none',B,0,1.9,0,0,0,0,1.2,1.25,.04,0x070708);
+   const a=Math.atan2(dc,dr),o=loc(x+dc*(T/2+.01),z+dr*(T/2+.01),a);K.win.push([x+dc*(T/2+.01),z+dr*(T/2+.01)]);o('none',B,0,1.9,0,0,0,0,1.2,1.25,.04,0x070708);
    for(let k=0;k<3;k++)o('boards',B,0,1.45+k*.42+(r0()-.5)*.1,.04,0,0,(r0()-.5)*.5,1.45,.17,.035,0x5a4c3c)}
   if(r0()<.45)for(let k=0;k<1+Math.floor(r0()*2);k++)put('brick',B,x+(r0()-.5)*.3,hh+.1,z+(r0()-.5)*.3,0,0,(r0()-.5)*.3,.5+r0()*.8,.25+r0()*.35,.4+r0()*.9,0xb06a52)};
  // au-delà de l'enceinte : forêt morte, maisons éteintes, clocher, château d'eau
@@ -1992,7 +2002,7 @@ function buildMap(id){
    if(t==='crates'){const two=cr()<.55,o=two?-.55:0;A('crate2',o,.4,0,Math.PI/2,1.5);const top=cr()<.6;if(top)A('crate2',o+.06,.4,.67,Math.PI/2+(cr()-.5)*.25,1.5);if(two)A('crate1',.85,.42,0,(cr()-.5)*.2,1.2);return [two?2.8:1.8,.82,top?1.34:.68,I]}
    if(t==='pallet'){A('crate1',-.68,.36,0,0,1.6);A('crate1',-.68,.36,.54,(cr()-.5)*.2,1.6);A('crate1',.7,.36,0,(cr()-.5)*.2,1.6);return [2.7,.72,1.08,I]}
    if(t==='cement'){for(let l=0;l<3;l++)for(let i=0;i<3;i++)if(l<2||i<2)A('cement',(i-1)*.52+(l%2)*.12,.42+(cr()-.5)*.08,l*.2,(cr()-.5)*.25,1.1);return [1.7,.85,.6,I]}
-   if(t==='barrels'){const n=2+(cr()<.5?1:0);for(let i=0;i<n;i++)A('barrel1',(i-(n-1)/2)*.68,.36+(cr()-.5)*.08,0,cr()*6,1.1);if(cr()<.4)A('propane',(n/2)*.68+.2,.25,0,cr()*6,1.3);return [n*.68+.5,.72,.96,I]}
+   if(t==='barrels'){const n=2+(cr()<.5?1:0);for(let i=0;i<n;i++)A('barrel',(i-(n-1)/2)*.68,.36+(cr()-.5)*.08,0,cr()*6,1.02);if(cr()<.4)A('propane',(n/2)*.68+.2,.25,0,cr()*6,1.3);return [n*.68+.5,.72,.96,I]}
    if(t==='ubox'){A('ubox2',0,.23,0,0,1);return [.95,.46,1.12,I]}
    if(t==='table'){A('table',0,.36,0,0,1);if(cr()<.6)A('pcrate',-.4,.36,.55,cr()-.5,1.2);if(cr()<.5)A('pcrate',.45,.36,.55,cr()-.5,1.2);return [1.85,.7,.55,I]}
    if(t==='plastic'){for(let i=0;i<3;i++)for(let l=0;l<(i===1?3:2);l++)A('pcrate',(i-1)*.66,.28,l*.31,(cr()-.5)*.15,1.25);return [2,.55,.93,I]}
@@ -2001,7 +2011,7 @@ function buildMap(id){
   const place=(F,nx,nz,u0,t,face)=>{const an=Math.atan2(nx,nz),tx=Math.cos(an),tz=-Math.sin(an),[w,d,h,I]=kit(t,an);if(!w)return null;
    const items=I.map(o=>({m:o.m,x:F.x+tx*(u0+o.u)+nx*o.v,z:F.z+tz*(u0+o.u)+nz*o.v,y:o.y,a:o.a,s:o.s,rx:o.rx}));
    const xs=[F.x+tx*(u0-w/2),F.x+tx*(u0+w/2),F.x+nx*d+tx*(u0-w/2)],zs=[F.z+tz*(u0-w/2),F.z+tz*(u0+w/2),F.z+nz*d+tz*(u0-w/2)];
-   const x0=Math.min(...xs),z0=Math.min(...zs),x1=Math.max(...xs),z1=Math.max(...zs);if(clut.some(o=>o.b&&o.b.min.x<x1-.03&&o.b.max.x>x0+.03&&o.b.min.z<z1-.03&&o.b.max.z>z0+.03))return null;
+   const x0=Math.min(...xs),z0=Math.min(...zs),x1=Math.max(...xs),z1=Math.max(...zs);if(boxes.some(o=>o.min.x<x1-.03&&o.max.x>x0+.03&&o.min.z<z1-.03&&o.max.z>z0+.03))return null;
    const b=mkB(x0,z0,x1,z1,h,true),G={x:F.x+nx*d/2+tx*u0,z:F.z+nz*d/2+tz*u0,b,items};clut.push(G);CLL.push(...items);return G};
   const D4=[[1,0],[-1,0],[0,1],[0,-1]];
   for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c);if(ch!=='.'||near(r,c,'+12'))continue;
@@ -2083,7 +2093,7 @@ function buildMap(id){
  const s=2.2,mc=document.createElement('canvas');mc.width=W*s;mc.height=H*s;const mg=mc.getContext('2d');
  mg.fillStyle='rgba(200,210,225,.35)';mg.fillRect(0,0,mc.width,mc.height);
  for(const b of boxes){mg.fillStyle=b.type==='wall'||b.type==='pillar'?'rgba(235,240,250,.9)':b.type==='barrel'?'#e0412f':'rgba(150,160,180,.8)';mg.fillRect((b.min.x+W/2)*s,(b.min.z+H/2)*s,(b.max.x-b.min.x)*s,(b.max.z-b.min.z)*s)}
- MAP={id,def,grid,rows,cols,boxes,cb,walk,spawns,cells,barrels,clut,group:grp,W,H,mini:mc,ms:s,cx,cz,doors};
+ MAP={id,def,grid,rows,cols,boxes,cb,walk,spawns,cells,barrels,clut,deco:CLL,wins:K?K.win:[],group:grp,W,H,mini:mc,ms:s,cx,cz,doors};
 }
 function cellOf(x,z){return [Math.floor(x/CS+MAP.cols/2),Math.floor(z/CS+MAP.rows/2)]}
 function isWalk(c,r){return r>=0&&r<MAP.rows&&c>=0&&c<MAP.cols&&MAP.walk[r][c]}
@@ -2239,7 +2249,7 @@ function tryFire(e){
   if(i<3)tracer(muz,end);
   if(r.ent){let dm=d.dmg;const [f0,f1,fm]=d.fall;if(r.t>f0)dm*=lerp(1,fm,clamp((r.t-f0)/(f1-f0),0,1));if(r.head)dm*=d.hs;if(e.isBot)dm*=DIFF[G.diff].dmg;
    damage(r.ent,dm,e,r.head,w.id);if(e===PL&&i<3&&r.ent.isZ)zShotGore(end,dir,r.head);anyHit=true;anyHead=anyHead||r.head;if(e===PL||i<2)puff(end,zOn()?0x2e0303:r.head?0xffd23f:0xff6a4a,3,3,zOn()?.045:.07,.3)}
-  else if(r.wall){if(i<3){if(!(r.wall.box&&r.wall.box.barrel)&&(e===PL||i<1))hole(end,r.wall.n);puff(end.addScaledVector(r.wall.n,.05),0xe8e2f0,3,2,.07,.35);if(e===PL)puff(end,0xffd060,2,4,.035,.18,-10)}if(r.wall.box&&r.wall.box.barrel)hitBarrel(r.wall.box,d.dmg,e)}
+  else if(r.wall){if(i<3){if(!(r.wall.box&&(r.wall.box.barrel||r.wall.box.clut||r.wall.box.type==='zprop'))&&(e===PL||i<1))hole(end,r.wall.n);puff(end.addScaledVector(r.wall.n,.05),0xe8e2f0,3,2,.07,.35);if(e===PL)puff(end,0xffd060,2,4,.035,.18,-10)}if(r.wall.box&&r.wall.box.barrel)hitBarrel(r.wall.box,d.dmg,e)}
  }
  if(e===PL){
   const k=d.recoil*(e.adsT>.7?.6:1)*(e.crouch?.8:1);e.pitch+=k;e.yaw+=rnd(-1,1)*k*.35;vm.kick=1;vm.flashT=.05;if(e===PL){vm.rv+=d.kind==='sniper'||d.kind==='shotgun'?9:3.2+d.recoil*60;vm.kr=rnd(-1,1);vm.insp=0}G.shake=Math.max(G.shake,d.kind==='sniper'||d.kind==='shotgun'?.25:.07);
@@ -2396,7 +2406,7 @@ function shell(){if(!vm.gun||PL.adsT>.85&&WD[cw(PL).id].scope)return;const m=she
 function updShells(dt){for(const m of shells)if(m.visible){m.life-=dt;m.v.y-=5*dt;m.position.addScaledVector(m.v,dt);m.rotation.x+=dt*18;m.rotation.z+=dt*11;if(m.life<=0)m.visible=false}}
 const vmCache={};
 const SLEEVE_G=(()=>{const g=new THREE.CylinderGeometry(.05,.058,.34,12);g.rotateX(Math.PI/2);g.translate(0,0,.2);return g})(),GLOVE_G=new THREE.BoxGeometry(.07,.08,.1);
-function setViewWeapon(){
+function setViewWeapon(){{const w=PL&&PL.weapons&&PL.weapons[PL.wi];if(w&&GS.wid!==w.id){gsStop();GS.wid=w.id}}
  vm.root.clear();const id=cw(PL).id,sk=P.equip[id]||'usine',key=id+'|'+sk+'|'+PL.cls+'|'+P.look.o+'|'+RP;
  let c=vmCache[key];
  if(!c){const gun=vWeapon(id,sk);gun.scale.setScalar(.85);
@@ -2455,7 +2465,7 @@ function swordRig(){if(zOn())return knifeRig();const k=melK(),X=XM[k];if(!X){mel
  if(vm.hm){const h=gloveHand(vm.hm[0],vm.hm[1],vm.hm[2],false);h.scale.setScalar(1.15);h.rotation.set(.25,-.1,0);h.position.set(.012,0,.005);h.children[0].visible=false;SW_RIG.add(h)}
  return true}
 const SW_K=[[0,[.45,-.62,-.6],[.1,0,-.3]],[.24,[.34,-.06,-.62],[.45,.25,-.85]],[.5,[-.3,-.3,-.7],[-1.1,-.2,1.5]],[.74,[-.3,-.55,-.62],[-.8,0,1.25]],[1,[.1,-.85,-.55],[0,0,.4]]];
-function melee(e){if(e!==PL||!e.alive||vm.mel>0||e.swT>0)return;if(!swordRig())return;const w=cw(e);w.reload=0;w.bl=0;e.ads=false;vm.melD=zOn()?.45:.62;vm.mel=vm.melD;vm.melHit=0;vm.insp=0;if(zOn())zSwish();else SFX.slash();vib(12)}
+function melee(e){if(e!==PL||!e.alive||vm.mel>0||e.swT>0)return;if(!swordRig())return;const w=cw(e);if(w.reload>0)gsStop();w.reload=0;w.bl=0;e.ads=false;vm.melD=zOn()?.45:.62;vm.mel=vm.melD;vm.melHit=0;vm.insp=0;if(zOn())zSwish();else SFX.slash();vib(12)}
 function meleeHit(){const e=PL,fx=-Math.sin(e.yaw),fz=-Math.cos(e.yaw);let best=null,bd=1e9;
  for(const o of G.ents){if(!o.alive||!isEnemy(e,o))continue;const dx=o.pos.x-e.pos.x,dz=o.pos.z-e.pos.z,d=Math.hypot(dx,dz);if(d>2.7||Math.abs(o.pos.y-e.pos.y)>1.8)continue;if((dx*fx+dz*fz)/(d||1)<.6)continue;if(d<bd){bd=d;best=o}}
  if(best&&zOn()){zKnife(best);return}
@@ -3070,12 +3080,12 @@ function zPowerOn(){ZM.pow=true;for(const L of ZM.off)ZM.lamps.push(L);ZM.off=[]
 const ZB=BOXG;
 function zMat(h,r=.8,m=0,o={}){return new THREE.MeshStandardMaterial(Object.assign({color:zc(h),roughness:r,metalness:m},o))}
 function zBx(g,mat,w,h,d,x,y,z){const m=new THREE.Mesh(ZB,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m}
-function zTex(lines,col,bg,w=256,h=128){return ctex(w,h,g=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.textAlign='center';g.textBaseline='middle';for(const [t,f,y,c] of lines){g.font=f;g.fillStyle=c||col;g.fillText(t,w/2,y)}},false)}
+function zTex(lines,col,bg,w=256,h=128){return ctex(w,h,g=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.textAlign='center';g.textBaseline='middle';for(const [t,f,y,c] of lines){g.font=f;const mw=g.measureText(t).width;if(mw>w*.94){const sz=+(f.match(/(\d+)px/)||[0,20])[1];g.font=f.replace(/\d+px/,Math.floor(sz*w*.94/mw)+'px')}g.fillStyle=c||col;g.fillText(t,w/2,y)}},false)}
 function zSpots(){const out=[],D=[[1,0],[-1,0],[0,1],[0,-1]],o=new V3(),d=new V3(),CB=(MAP.clut||[]).filter(g=>g.b&&!g.b.dead).map(g=>g.b);for(const b of CB)b.dead=true;
  for(let r=0;r<MAP.rows;r++)for(let c=0;c<MAP.cols;c++){if(!MAP.walk[r][c])continue;const x=MAP.cx(c),z=MAP.cz(r);
   for(const [dc,dr] of D){d.set(dc,0,dr);let ok=true,t0=-1;
    for(const [lat,y] of [[0,.9],[0,1.8],[.65,1],[-.65,1]]){o.set(x-dr*lat,y,z+dc*lat);const h=rayWorld(o,d,CS);if(!h||!h.box||h.box.barrel||h.t<.95||h.t>CS*.97||(t0>=0&&Math.abs(h.t-t0)>.04)){ok=false;break}if(t0<0)t0=h.t}
-   if(ok)out.push({x:x+dc*(t0-.01),z:z+dr*(t0-.01),fx:-dc,fz:-dr,yaw:Math.atan2(-dc,-dr)})}}
+   if(ok&&!(MAP.wins||[]).some(w=>Math.hypot(w[0]-x-dc*(t0-.01),w[1]-z-dr*(t0-.01))<1.3))out.push({x:x+dc*(t0-.01),z:z+dr*(t0-.01),fx:-dc,fz:-dr,yaw:Math.atan2(-dc,-dr)})}}
  for(const b of CB)b.dead=false;return out}
 function zCollide(s,w,d,h){const sw=Math.abs(s.fx)>.5,cx=s.x+s.fx*(d/2+.02),cz=s.z+s.fz*(d/2+.02),hw=(sw?d:w)/2,hd=(sw?w:d)/2;
  const b={min:new V3(cx-hw,0,cz-hd),max:new V3(cx+hw,h,cz+hd),type:'zprop'};MAP.boxes.push(b);const [c,r]=cellOf(cx,cz);if(r>=0&&r<MAP.rows&&c>=0&&c<MAP.cols)MAP.cb[r*MAP.cols+c].push(b);return new V3(cx,0,cz)}
@@ -3094,7 +3104,7 @@ function zBuildDoor(d,i){const g=new THREE.Group();g.position.set(d.x,0,d.z);g.r
  const hw=d.ns?CS/2:.3,hd=d.ns?.3:CS/2,b={min:new V3(d.x-hw,0,d.z-hd),max:new V3(d.x+hw,3.4,d.z+hd),type:'door'};MAP.boxes.push(b);MAP.cb[d.r*MAP.cols+d.c].push(b);
  ZM.st.push({k:'door',g,p:new V3(d.x,0,d.z),r:2.7,price,open:0,fall:0,b,d})}
 function zBuildWall(s,id){const st=zStation('wall',s,.12,{w:id,price:ZPRICE[id]}),g=st.g;
- zBx(g,zMat(0x2e2419,.92),1.3,.6,.04,0,1.47,.02);zBx(g,zMat(0x1a1612,.9),1.36,.05,.06,0,1.15,.03);
+ zBx(g,zMat(0x9c8c70,.95,0,{emissive:zc(0x2a2418),emissiveIntensity:1}),1.3,.6,.04,0,1.47,.02);zBx(g,zMat(0x1a1612,.9),1.36,.05,.06,0,1.15,.03);
  const gm=zGunModel(id).clone();gm.position.set(0,1.5,.11);g.add(gm);
  const tx=zTex([[WD[id].short.toUpperCase(),'bold 50px Impact,Arial Black,sans-serif',48],[ZPRICE[id]+' PTS','bold 28px monospace',100]],'#d9d2c0',null),lm=new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.95,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.05,depthWrite:false});
  const lb=new THREE.Mesh(PLANE_G,lm);lb.scale.set(.9,.45,1);lb.position.set(0,.86,.012);g.add(lb)}
