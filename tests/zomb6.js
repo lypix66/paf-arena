@@ -28,6 +28,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
   await pg.waitForFunction(() => window.__paf && window.__paf.SOL && window.__paf.SOL.ok, null, {timeout: 90000});
   await pg.evaluate(() => { const A = window.__paf, P = A.P(); P.mode = 'zomb'; P.zmap = 'bunker'; A.startMatch(); });
   await pg.waitForFunction(() => { const A = window.__paf; return A.G.state === 'play' && A.ZMB.ok && A.ZPK.giant.ok && A.ZPK.exp.ok; }, null, {timeout: 90000});
+  await pg.evaluate(() => { const p = window.__paf.PL(); window._p0 = [p.pos.x, p.pos.z]; });   // point d'apparition (secteur ouvert)
   const info = await pg.evaluate(() => { const M = window.__paf.MAP(); return {id: M.id, lamps: M.bk && M.bk.lamps.length, doors: M.doors ? M.doors.length : null}; });
   check(info.id === 'bunker' && info.lamps > 8, 'carte Bunker Lazare chargée (' + JSON.stringify(info) + ')');
 
@@ -88,7 +89,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
   }
 
   // ---- partie libre : vagues, IA, événements ----
-  await pg.evaluate(() => { const A = window.__paf; A.G.ents.filter(e => e.isZ).forEach(e => { e.alive = false; }); A.ZM.spawnT = 0; A.ZM.pause = .3; });
+  await pg.evaluate(() => { const A = window.__paf; A.G.ents.filter(e => e.isZ).forEach(e => { e.alive = false; }); A.ZM.spawnT = 0; A.ZM.pause = .3; const p = A.PL(); p.pos.set(window._p0[0], 0, window._p0[1]); p.vel.set(0, 0, 0); });
   await pg.waitForTimeout(20000);
   const st = await pg.evaluate(() => { const A = window.__paf; return {wave: A.ZM.wave, alive: A.G.ents.filter(e => e.isZ && e.alive).length, state: A.G.state, pl: A.PL().alive, pause: A.ZM.pause, left: A.ZM.left, won: A.ZM.won}; });
   check(st.wave >= 1 && st.alive > 0, 'partie : vague ' + st.wave + ', ' + st.alive + ' zombies actifs ' + JSON.stringify(st));
