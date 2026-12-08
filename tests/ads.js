@@ -37,12 +37,14 @@ async function setup(b, W, H, mode, hc, fovH) {
 }
 // équipe l'arme, passe en visée complète et mesure
 async function measure(pg, id, o, W, H) {
-  const can = await pg.evaluate(([id, o]) => {
+  const can = await pg.evaluate(async ([id, o]) => {
     const A = window.__paf, PL = A.PL();
     if (!A.WD[id] || !A.attOk(id, 'optic', o)) return false;
     PL.hp = PL.maxHp = 1e6; A.G.ents.forEach(e => { if (e !== PL) e.pos.set(500, 0, 500); });
     PL.weapons[0] = A.mkW(id, {optic: o}); PL.wi = 0; PL.pitch = 0; PL.adsT = 0; PL.swT = 0;
-    A.xmLoadW(id).then(() => A.setViewWeapon()); A.setViewWeapon(); A.IN.mouseAds = true; PL.ads = true; return true;
+    // le modèle 3D est chargé AVANT la mise en visée : sinon la fin du chargement rééquipe l'arme pendant la mesure
+    try { await A.xmLoadW(id); } catch (e) {}
+    A.setViewWeapon(); PL.adsT = 0; A.IN.mouseAds = true; PL.ads = true; return true;
   }, [id, o]);
   if (!can) return null;
   await pg.waitForFunction(() => window.__paf.PL().adsT >= 1, null, {timeout: 8000}).catch(() => {});
