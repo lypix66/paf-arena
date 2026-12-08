@@ -38,6 +38,9 @@ jobs:
       - name: Test des viseurs et de la visée (ADS, toutes armes et optiques)
         run: node tests/ads.js
 
+      - name: Test des animations et sensations (rechargements, changement d'arme, impacts)
+        run: node tests/anim.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
