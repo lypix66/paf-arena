@@ -44,6 +44,9 @@ jobs:
       - name: Test optimisation Android (profils graphiques, mémoire GPU, limite d'images, cycle de vie, banc d'essai)
         run: node tests/perf.js
 
+      - name: Test Zombies phase 6 (bunker, créatures, zones de tir, réticule caméra Horror)
+        run: node tests/zomb6.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

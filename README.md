@@ -45,6 +45,13 @@ gradle -p android assembleRelease
 - Poly Haven, ville : textures asphalt_02, concrete_pavement, beige_wall_001, red_brick_plaster_patch_02, concrete_tile_facade, painted_metal_shutter, white_stucco ; objets street_lamp_01/02, fire_hydrant, concrete_road_barrier/02, planter_box_01, modular_street_seating, wooden_military_crate ; ciels HDRI kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky
 - Zombie : « Male City Zombie » (pack AnyRPG Characters, OpenGameArt, CC0), modèle et animations (marche, course, attaques, mort, cri, coup reçu). Converti par tools/glb2zmb.py
 
+## Crédits phase 6 : Zombies « Bodycam Horror » (CC0, domaine public)
+- Colosse : « Giant Mutant », Eldritch Grim (OpenGameArt, CC0), modèle, textures et animations
+- Expérimentation : « Darsh - Undead Creature », Eldritch Grim (OpenGameArt, CC0)
+- Animations supplémentaires des zombies humains (marche traînante, griffure, relevé du sol, coups reçus, sprint, rampe) : Quaternius, Universal Animation Library 1 et 2 (CC0), reciblées sur le squelette AnyRPG
+- Équipements des zombies (casques, sangles, masques à gaz, cages, fioles), variantes de tenue, carte « Bunker Lazare », textures du bunker et sons de créatures, d'alarme et d'ambiance : créations originales (procédurales et synthétisées)
+- Insignes fictifs et neutres, aucun symbole historique réel. Pipeline : `tools/zombies/`
+
 ## Crédits armes 3D (OpenGameArt)
 - CC0 : mold (fusil à canon scié), Julius (carabine de chasse), Snabisch (Lee-Enfield), Umplix (Desert Eagle), BigWhyaaa (M4A1), « Detective Special » (revolver .38)
 - CC-BY 4.0 : Kutejnikov (« Bullpup submachine gun » → Frelon M11), Drummyfish (« Submachine gun Scorpion inspired »), MedicineStorm (« M60 machine gun »)

@@ -289,13 +289,15 @@ function tools() {
   ok('26 profil Performance appliqué et sauvegardé', r.p === 'perf' && r.g === 0 && r.mb === false, JSON.stringify(r));
   await E(() => { const s = window.__paf.P().set; Object.assign(s, {bcam: 75, camfx: 65, dist: 60, grain: 40, adsK: 30, bprof: 'real', breath: true, mblur: false}) });
 
-  // 27. Zombies et Hardcore : caméra et rendu d'origine
+  // 27. Hardcore : caméra et rendu d'origine ; Zombies : profil Horror dédié (Phase 6)
   for (const [mode, hc, nm] of [['zomb', false, 'Zombies'], ['tdm', true, 'Hardcore']]) {
     await start(mode, hc);
     r = await E(() => { const A = window.__paf; T.init({bcam: 100, fx: 100, breath: true}); const lt = A.CAMF.lt;
       for (let i = 0; i < 60; i++) T.step(1 / 60, {vz: -5, yawRate: 2});
       return {lt0: lt, lt: A.CAMF.lt, tr: document.getElementById('xh').style.transform || '', U: T.U()} });
-    ok(`27 ${nm} : caméra et rendu d'origine (CAMF inactif)`, r.lt === r.lt0 && r.tr === '' && r.U.ws === 1 && r.U.gr === 0 && r.U.bc === 0 && r.U.ca === 0 && r.U.ae === 1 && r.U.vg === 0, JSON.stringify(r.U));
+    if (mode === 'zomb') // Phase 6 : profil « Bodycam Horror » propre aux zombies (ZCAM), CAMF Arcade inactif, réticule projeté (test zomb6.js)
+      ok(`27 ${nm} : caméra Horror ZCAM (CAMF inactif)`, r.lt === r.lt0 && r.U.ws < 1 && r.U.ws > .6 && r.U.bc === 0 && r.U.ca === 0 && r.U.vg === 0, JSON.stringify(r.U));
+    else ok(`27 ${nm} : caméra et rendu d'origine (CAMF inactif)`, r.lt === r.lt0 && r.tr === '' && r.U.ws === 1 && r.U.gr === 0 && r.U.bc === 0 && r.U.ca === 0 && r.U.ae === 1 && r.U.vg === 0, JSON.stringify(r.U));
     if (SHOTS) { await E(() => { window.__paf.G.state = 'play' }); await pg.waitForTimeout(500); await pg.screenshot({path: path.join(SHOTS, 'cam_' + nm + '.png')}) }
   }
   ok('28 aucune erreur page', errs.length === 0, errs.join(' | '));
