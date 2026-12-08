@@ -2,11 +2,15 @@ package com.pafarena.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ComponentCallbacks2;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -20,8 +24,10 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private static final String URL = "https://appassets.androidplatform.net/assets/index.html";
     private WebView web;
+    private WebViewAssetLoader loader;
+    private PowerManager power;
+    private Object thermalListener;   // PowerManager.OnThermalStatusChangedListener (Android 10+)
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -31,16 +37,22 @@ public class MainActivity extends Activity {
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
+        // Sert les fichiers de l'APK sur une adresse https locale : fetch() des modèles 3D fonctionne normalement
+        loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+        power = (PowerManager) getSystemService(POWER_SERVICE);
+        createWeb(saved);
+        hideBars();
+        listenThermal();
+    }
 
+    /** Crée la WebView du jeu (aussi utilisé pour repartir proprement si le moteur de rendu s'arrête). */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void createWeb(Bundle saved) {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         setContentView(web);
-        hideBars();
-
-        // Sert les fichiers de l'APK sur une adresse https locale : fetch() des modèles 3D fonctionne normalement
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                .build();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -55,11 +67,53 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 return loader.shouldInterceptRequest(req.getUrl());
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                sendThermal();   // état thermique courant dès le chargement
+            }
+
+            /**
+             * Le processus de rendu de la WebView s'est arrêté (manque de mémoire, plantage du GPU...).
+             * Sans ce traitement, Android ferme toute l'application. On recrée la WebView et on recharge :
+             * la progression est dans localStorage, seule la partie en cours est perdue.
+             */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != web) return true;
+                ViewGroup parent = (ViewGroup) view.getParent();
+                if (parent != null) parent.removeView(view);
+                view.destroy();
+                web = null;
+                createWeb(null);
+                hideBars();
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient());
 
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(URL);
+    }
+
+    private void js(String code) {
+        if (web != null) web.evaluateJavascript("(function(){try{" + code + "}catch(e){}})()", null);
+    }
+
+    /**
+     * Android 10+ : transmet l'état thermique au jeu (0 = normal … 3 = sévère et plus).
+     * Le jeu ne contrôle pas la température : il réduit seulement sa charge quand le système signale une chauffe.
+     */
+    private void listenThermal() {
+        if (Build.VERSION.SDK_INT < 29 || power == null) return;
+        PowerManager.OnThermalStatusChangedListener l = status -> js("window.__pafThermal&&window.__pafThermal(" + status + ")");
+        power.addThermalStatusListener(l);
+        thermalListener = l;
+    }
+
+    private void sendThermal() {
+        if (Build.VERSION.SDK_INT < 29 || power == null) return;
+        js("window.__pafThermal&&window.__pafThermal(" + power.getCurrentThermalStatus() + ")");
     }
 
     private void hideBars() {
@@ -81,26 +135,44 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
+    /** Arrière-plan : partie en pause, son suspendu, minuteurs JavaScript arrêtés (batterie, chauffe). */
     @Override
     protected void onPause() {
         super.onPause();
+        if (web == null) return;
+        js("window.__pafPause&&window.__pafPause()");
         web.onPause();
+        web.pauseTimers();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) {
+            web.resumeTimers();
+            web.onResume();
+            js("window.__pafResume&&window.__pafResume()");
+        }
+        sendThermal();
         hideBars();
+    }
+
+    /** Le système manque de mémoire : le jeu libère la mémoire GPU des textures inutilisées. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) js("window.__pafTrim&&window.__pafTrim()");
     }
 
     /** Retour : met le jeu en pause pendant une partie, sinon quitte l'application. */
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (web == null) { finish(); return; }
         web.evaluateJavascript(
                 "(function(){try{var A=window.__paf;if(A&&A.G&&(A.G.state==='play'||A.G.state==='dead')){"
                         + "dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));return 1}}catch(e){}return 0})()",
@@ -109,6 +181,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 29 && power != null && thermalListener != null)
+            power.removeThermalStatusListener((PowerManager.OnThermalStatusChangedListener) thermalListener);
         if (web != null) web.destroy();
         super.onDestroy();
     }
