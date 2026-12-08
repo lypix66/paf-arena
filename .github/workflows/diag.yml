@@ -13,4 +13,10 @@ jobs:
       - run: |
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
+      - run: node tests/smoke.js
+      - run: node tests/feel.js
+      - run: node tests/hud.js
+      - run: node tests/cam.js
+      - run: free -m; ps aux --sort=-rss | head -8
       - run: node tests/ads_diag.js || true
+      - run: free -m
