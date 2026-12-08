@@ -32,6 +32,8 @@ async function setup(b, W, H, mode, hc, fovH) {
   await pg.waitForFunction(() => window.__paf && window.__paf.SOL && window.__paf.SOL.ok, null, {timeout: 90000});
   await pg.evaluate(([m, hc, f]) => { const A = window.__paf, P = A.P(); P.mode = m; P.hc = hc; P.map = 'entrepot'; P.set.gfx = 'real'; if (f) P.set.fovH = f; A.startMatch(); }, [mode, hc, fovH || 0]);
   await pg.waitForFunction(() => window.__paf.G.state === 'play', null, {timeout: 60000});
+  pg.on('console', m => { if (m.text().startsWith('DIAG')) console.log('   ', W + 'x' + H, m.text()); });
+  await pg.evaluate(() => { const c = window.__paf.renderer.domElement; c.addEventListener('webglcontextlost', () => console.log('DIAG contexte perdu à ' + Math.round(performance.now()) + ' ms, état ' + window.__paf.G.state)); c.addEventListener('webglcontextrestored', () => console.log('DIAG contexte restauré')); });
   await pg.addStyleTag({content: '#hud *:not(#xh):not(#ret){visibility:hidden!important}'});
   return {pg, errs};
 }
@@ -66,7 +68,7 @@ async function measure(pg, id, o, W, H) {
     const px = new Uint8Array(W * H * 4); R.readRenderTargetPixels(rt, 0, 0, W, H, px); R.setRenderTarget(null); R.setClearColor(cc, ca); rt.dispose();
     let cen = 0, n = 0; const rr = .12 * H;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x - W / 2, dy = y - H / 2; if (dx * dx + dy * dy > rr * rr) continue; n++; if (px[(y * W + x) * 4 + 3] > 200) cen++; }
-    const D = {t: Math.round(performance.now() - window.__t0), old: !!A.vm.old, swD: A.vm.swD, swT: PL.swT, par: g.parent && (g.parent.name || g.parent.type), gvis: g.visible, rootVis: A.vm.root.visible, adsZ: U.adsZ, adsE: U.adsE, need: U.adsNeed, sR: U.sR && U.sR.toArray().map(x => +x.toFixed(3)), progs: R.info.programs.length, wid: A.cw(PL).id, gpos: g.position.toArray().map(x => +x.toFixed(3)), grot: g.rotation.toArray().slice(0, 3).map(x => +(+x).toFixed(3))};
+    const D = {st: A.G.state, lost: R.getContext().isContextLost(), old: !!A.vm.old, wid: A.cw(PL).id, gpos: g.position.toArray().map(x => +x.toFixed(3))};
     return {D, adsT: +PL.adsT.toFixed(2), vis: A.vm.root.visible, sight: sight && sight.map(x => +x.toFixed(2)), hit: hit.map(x => +x.toFixed(2)),
       near: +near.toFixed(3), center: +(cen / n * 100).toFixed(1), eye: U.sR ? +(-g.localToWorld(U.sR.clone()).z).toFixed(3) : null, prof: U.adsK, E: U.adsE && +U.adsE.toFixed(3)};
   }, [W, H]);
@@ -81,19 +83,40 @@ async function measure(pg, id, o, W, H) {
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing']});
   const allErr = [];
 
+  console.log('== Arsenal complet (Arcade, 844×390 ≈ 19,5:9)');
+  {
+    const {pg, errs} = await setup(b, 844, 390, 'tdm', false);
+    for (const id of IDS) for (const o of OPTS) {
+      const r = await measure(pg, id, o, 844, 390); if (!r) continue;
+      const tag = id + ' + ' + o, scoped = !r.vis;
+      if (r.adsT < 1) { ok(false, tag + ' : visée complète non atteinte', r); continue; }
+      ok(r.sight && Math.hypot(...r.sight) < 1.5, tag + ' : centre optique au centre de l\'écran', r.sight);
+      ok(Math.hypot(...r.hit) < 1.5, tag + ' : point d\'impact au centre (visée = trajectoire)', r.hit);
+      if (!scoped) {
+        ok(r.near >= .16, tag + ' : aucune pièce à moins de 16 cm de l\'œil dans le cône central', r.near);
+        ok(r.center <= 32, tag + ' : centre de l\'écran dégagé (≤ 32 %)', r.center);
+      }
+      const L = LEGACY[id + '|' + o]; if (L) ok(Math.abs(r.eye - L) < .006, tag + ' : distance de visée d\'origine conservée', [r.eye, L]);
+      if (SHOTS) await (async () => { await pg.evaluate(() => { const A = window.__paf; A.IN.mouseAds = true; A.PL().ads = true; }); await pg.waitForFunction(() => window.__paf.PL().adsT >= 1); await pg.waitForTimeout(500); await pg.screenshot({path: path.join(OUT, `ads_${id}_${o}.png`)}); await pg.evaluate(() => { const A = window.__paf; A.IN.mouseAds = false; A.PL().ads = false; }); await pg.waitForTimeout(300); })();
+    }
+    allErr.push(...errs); await pg.close();
+  }
+
   console.log('== Modes de jeu, FOV et formats d\'écran (AR-15 point rouge, AKM holo, P9)');
   const CASES = [
+    ['Arcade + caméra corporelle 20:9', 880, 396, 'tdm', false, 0],
+    ['Hardcore', 844, 390, 'tdm', true, 0],
+    ['Zombies', 844, 390, 'zomb', false, 0],
+    ['FOV 80', 844, 390, 'tdm', false, 80],
+    ['FOV 110', 844, 390, 'tdm', false, 110],
     ['tablette 4:3', 1024, 768, 'tdm', false, 0],
-    ['tablette 4:3 SANS compile', 1024, 768, 'tdm', false, 0],
   ];
   for (const [name, W, H, mode, hc, fov] of CASES) {
     const {pg, errs} = await setup(b, W, H, mode, hc, fov);
-    if (name.includes('SANS')) await pg.evaluate(() => { window.__paf.renderer.compile = () => {}; });
-    await pg.evaluate(() => { window.__t0 = performance.now(); });
     for (const [id, o] of [['ar', 'rds'], ['ak', 'holo'], ['pi', 'base']]) {
       const r = await measure(pg, id, o, W, H); if (!r) { ok(false, name + ' ' + id + ' : arme indisponible'); continue; }
       const k = H / 390; // seuil en pixels proportionnel à la hauteur
-      ok(r.adsT >= 1 && Math.hypot(...r.sight) < 1.5 * k && Math.hypot(...r.hit) < 1.5 * k, `${name} · ${id} + ${o} : optique et trajectoire au centre`, {sight: r.sight, hit: r.hit, D: r.D});
+      ok(r.adsT >= 1 && Math.hypot(...r.sight) < 1.5 * k && Math.hypot(...r.hit) < 1.5 * k, `${name} · ${id} + ${o} : optique et trajectoire au centre`, {sight: r.sight, hit: r.hit, adsT: r.adsT, D: r.D});
       ok(r.near >= .16 && r.center <= 32, `${name} · ${id} + ${o} : centre dégagé`, {near: r.near, center: r.center});
     }
     allErr.push(...errs); await pg.close();
