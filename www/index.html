@@ -668,7 +668,10 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div class="setr"><label for="sVol">Volume</label><input type="range" id="sVol" min="0" max="1" step="0.05"><output id="oVol"></output></div>
   <div class="setr"><label>Graphismes</label><span id="setGfx" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
   <div class="help" id="gfxHelp" style="margin:-2px 0 8px"></div>
-  <div class="setr"><label for="sQ">Qualité</label><input type="range" id="sQ" min="0" max="2" step="1"><output id="oQ"></output></div>
+  <div class="setr"><label>Profil graphique</label><span id="setGp" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+  <div class="help" id="gpHelp" style="margin:-2px 0 8px"></div>
+  <div class="setr"><label>Images/s max</label><span id="setCap" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+  <div class="setr" hidden><label for="sQ">Qualité</label><input type="range" id="sQ" min="0" max="2" step="1"><output id="oQ"></output></div>
   <div class="setr"><label for="sHud">Taille boutons</label><input type="range" id="sHud" min="0.8" max="1.3" step="0.05"><output id="oHud"></output></div>
   <div class="setr"><label>Disposition HUD</label><span id="setLay" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
   <button class="big alt" id="hudEdB" style="margin:4px 0 8px">Personnaliser le HUD</button>
@@ -679,6 +682,7 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div class="tog"><span>Bouton de tir gauche<small>Un second bouton FEU sous la mini-carte</small></span><button class="sw2" id="tFireL" aria-label="Bouton de tir gauche"></button></div>
   <div id="setAssist"></div>
   <div class="tog"><span>Afficher les FPS</span><button class="sw2" id="tFps" aria-label="Afficher les FPS"></button></div>
+  <div class="setr"><label>Banc d'essai</label><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="benchB">Complet ≈ 3 min</button><button class="chip" id="benchQ">Rapide ≈ 1 min</button><button class="chip" id="benchL">Dernier résultat</button></span></div>
   <div class="setr"><label>Sauvegarde</label><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="savExp">Exporter</button><button class="chip" id="savImp">Importer</button></span></div>
   <div id="savBox" hidden style="margin:0 0 10px"><div class="help" id="savHelp" style="margin:0 0 6px"></div><textarea id="savTxt" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;font:12px/1.3 ui-monospace,monospace;border-radius:10px;border:2px solid rgba(0,0,0,.15);padding:8px;resize:vertical"></textarea><button class="big" id="savGo" hidden style="margin-top:6px">Charger cette sauvegarde</button></div>
   <div class="help"><b>Mobile :</b> pouce gauche pour bouger (pousse vers le haut jusqu'à l'icône pour sprinter), glisse à droite pour viser. Pendant un sprint, le bouton s'accroupir déclenche une glissade. Touche une arme en bas pour la prendre.<br><b>Clavier :</b> <kbd>ZQSD</kbd>/<kbd>WASD</kbd>, souris, clic gauche tirer, clic droit viser, <kbd>Maj</kbd> sprint, <kbd>C</kbd> s'accroupir / glisser, <kbd>Espace</kbd> sauter, <kbd>R</kbd> recharger, <kbd>G</kbd> létale, <kbd>E</kbd> tactique, <kbd>1</kbd>/<kbd>2</kbd> armes, <kbd>4</kbd> radar, <kbd>Tab</kbd> scores, <kbd>Échap</kbd> pause.</div>
@@ -687,6 +691,9 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
 </div>
 
 <div id="safeP" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<style>#benchOv[hidden],#benchRun[hidden]{display:none!important}</style>
+<div id="benchRun" hidden style="position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:90;background:rgba(0,0,0,.72);color:#fff;font:600 12px/1.25 system-ui,sans-serif;padding:6px 12px;border-radius:8px;max-width:92vw;text-align:center"></div>
+<div id="benchOv" hidden style="position:fixed;inset:0;z-index:95;background:rgba(8,10,12,.94);display:flex;flex-direction:column;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));gap:8px"><b style="color:#fff;font:700 16px system-ui,sans-serif">Banc d'essai : résultats</b><textarea id="benchTxt" readonly spellcheck="false" style="flex:1;width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,monospace;background:#101418;color:#d6f0e0;border:1px solid #345;border-radius:8px;padding:8px;white-space:pre;overflow:auto"></textarea><div style="display:flex;gap:8px"><button class="big" id="benchCopy">Copier</button><button class="big alt" id="benchClose">Fermer</button></div></div>
 <div id="hud" hidden>
  <div id="scoreBox" class="sh"><div class="srow a"><b id="sA">0</b><span class="pb"><i id="pA"></i></span></div><span id="tm">7:00</span><div class="srow b"><b id="sB">0</b><span class="pb"><i id="pB"></i></span></div></div>
  <canvas id="mini" width="224" height="224"></canvas>
@@ -772,6 +779,35 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.r
 const TAU=Math.PI*2;
 const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 const V3=THREE.Vector3;
+/* ================= PHASE 5 : profils graphiques, mémoire GPU, adaptation Android ================= */
+// Profils graphiques : chaque profil règle réellement le rendu (résolution, ombres, bloom, lampes, textures, effets).
+const GPT={
+ perf:{q:0,n:'Performance',sh:false,smap:1024,soft:false,sR:26,sEvery:2,bloom:false,lamps:3,hd:false,ca:false,
+  h:"Priorité aux FPS : résolution réduite, ombres simplifiées (taches sous les personnages et occlusion du sol, sans ombres portées en temps réel), sans bloom, 3 lampes, textures standard, effets de tir allégés. La bodycam garde sa distorsion, son vignettage et ses mouvements."},
+ bal:{q:1,n:'Équilibré',smap:1024,soft:true,sR:36,sEvery:2,bloom:true,lamps:6,hd:true,ca:true,
+  h:"Bon compromis : ombres douces 1024 (rafraîchies une image sur deux), bloom, 6 lampes, textures HD des soldats, bodycam complète (aberration, flou de mouvement si activé)."},
+ real:{q:2,n:'Réaliste',smap:2048,soft:true,sR:36,sEvery:1,bloom:true,lamps:8,hd:true,ca:true,
+  h:"Qualité maximale : pleine résolution, ombres 2048, 8 lampes, tous les effets bodycam. Plus gourmand : peut faire chauffer le téléphone sur de longues sessions."}};
+const GPX=()=>GPT[P.set.gp]||GPT.bal;
+let BOOT_MS=0,THERM=0,SUNX=1e9,SUNZ=1e9,SUNMV=true,CAPN=0;
+// limite d'images par seconde (30 / 60 / 0 = illimité) ; l'état thermique « sévère » d'Android impose 30
+const fpsCapNow=()=>{let c=P.set.fpsCap==null?60:+P.set.fpsCap;if(THERM>=3)c=c?Math.min(c,30):30;return c};
+// vrai si l'image doit être calculée (horodatage vsync de requestAnimationFrame) ; tolérance de 20 % pour la gigue
+function capGate(now){const cap=fpsCapNow();if(!cap)return true;const iv=1000/cap;if(now<CAPN-iv*.2)return false;CAPN=Math.max(CAPN+iv,now);return true}
+// Suivi des textures envoyées au GPU (three ajoute un écouteur « dispose » à chaque texture qu'il charge)
+const TEXL=new Set();{const E=THREE.EventDispatcher.prototype,ae=E.addEventListener,de=E.dispatchEvent;
+ E.addEventListener=function(t,f){if(t==='dispose'&&this.isTexture)TEXL.add(this);return ae.call(this,t,f)};
+ E.dispatchEvent=function(e){if(e.type==='dispose'&&this.isTexture)TEXL.delete(this);return de.call(this,e)}}
+// Libère la mémoire GPU des textures qui ne sont plus utilisées par aucune scène (anciennes cartes, anciens
+// personnages, étiquettes de nom...). Les images restent en mémoire JS : si une texture resert, three la renvoie.
+// Les cibles de rendu (post-traitement, cartes d'environnement) ne sont jamais touchées.
+function texGC(){const R=new Set(),add=v=>{if(v&&v.isTexture)R.add(v)};
+ const vis=o=>{if(o.isSkinnedMesh&&o.skeleton)add(o.skeleton.boneTexture);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;
+  if(ms)for(const m of ms){for(const k in m)add(m[k]);if(m.uniforms)for(const k in m.uniforms)add(m.uniforms[k]&&m.uniforms[k].value)}};
+ for(const s of [scene,vmScene,menuScene,POST.sc,BLOOM.sc]){s.traverse(vis);add(s.background);add(s.environment)}
+ let n=0;TEXL.forEach(t=>{if(R.has(t))return;const i=t.image;
+  if(i&&(i.data||i instanceof HTMLCanvasElement||i instanceof HTMLImageElement||(self.ImageBitmap&&i instanceof ImageBitmap))){t.dispose();n++}});return n}
+function applyGP(ui){const X=GPX();P.set.q=X.q;pr=prCap();renderer.setPixelRatio(pr);if(X.hd&&SOL.ok)solLoadHD();if(ui&&PL&&G.state!=='menu')applyShadows()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',isTouch);
@@ -1015,7 +1051,7 @@ function loadP(d){
  }
  for(const k of ['coins','xp','lvl','rp'])if(typeof P[k]!=='number'||!isFinite(P[k]))P[k]=DEF[k];
  if(P.set.fovH==null)P.set.fovH=92;if(P.set.tags==null)P.set.tags=true;if(typeof P.set.assist==='boolean')P.set.assist=P.set.assist?1:0;
- if(!CL[P.cls])P.cls='assaut';if(!MAPS[P.zmap]&&P.zmap!=='random')P.zmap='bourg';if(!MAPS[P.map]&&P.map!=='random')P.map='entrepot';if(!MODES[P.mode])P.mode='tdm';if(!DIFF[P.diff])P.diff='normal';
+ if(!CL[P.cls])P.cls='assaut';if(!MAPS[P.zmap]&&P.zmap!=='random')P.zmap='bourg';if(!MAPS[P.map]&&P.map!=='random')P.map='entrepot';if(!MODES[P.mode])P.mode='tdm';if(!DIFF[P.diff])P.diff='normal';if(!GPT[P.set.gp])P.set.gp=['perf','bal','real'][P.set.q]||'bal';if(P.set.fpsCap==null)P.set.fpsCap=60;P.set.q=GPT[P.set.gp].q;
  for(const c in CL){const L=P.load[c],D=CL[c].d;if(!PRIS.includes(L.p))L.p=D.p;if(!SECS.includes(L.s))L.s='pi';if(!LETH[L.l])L.l='frag';if(!TAC[L.t])L.t='stim';
   if(L.k&&PERKS[L.k]&&!L['k'+PERKS[L.k].t])L['k'+PERKS[L.k].t]=L.k;delete L.k;for(const t of [1,2,3])if(!PERKS[L['k'+t]]||PERKS[L['k'+t]].t!==t)L['k'+t]=D['k'+t];L.n=cleanName(L.n||'')}
  if(!P.wxp||typeof P.wxp!=='object'){P.wxp={};const seed=WLV[Math.min(WLV.length-1,Math.floor((P.lvl||1)/3))];for(const id in WD)P.wxp[id]=seed}
@@ -1150,13 +1186,13 @@ const OUTM=new THREE.MeshBasicMaterial({color:0x15101f,side:THREE.BackSide});
 // ombres portées selon la qualité
 let SHQ=0;const SD=new V3(.4,.8,.3);
 function applyShadows(){
- const q=RP?Math.max(1,P.set.q):P.set.q;SHQ=q;renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;
- if(q>0){const s=q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-  const c=sun.shadow.camera;c.left=c.bottom=-36;c.right=c.top=36;c.near=1;c.far=170;c.updateProjectionMatrix();sun.shadow.bias=-.0005;sun.shadow.normalBias=.04}
+ const X=GPX(),q=RP?(X.sh===false?0:Math.max(1,P.set.q)):P.set.q;SHQ=q;renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;renderer.shadowMap.type=RP&&!X.soft?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;SUNMV=true;
+ if(q>0){const s=RP?X.smap:q>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+  const c=sun.shadow.camera,sr=RP?X.sR:36;c.left=c.bottom=-sr;c.right=c.top=sr;c.near=1;c.far=170;c.updateProjectionMatrix();sun.shadow.bias=-.0005;sun.shadow.normalBias=.04}
  SHADOW_M.opacity=q>0?.45:1;
  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});
 }
-function updSun(){if(!SHQ||!PL)return;const tx=Math.round(PL.pos.x/2)*2,tz=Math.round(PL.pos.z/2)*2;sun.position.set(tx+SD.x*90,SD.y*90,tz+SD.z*90);sun.target.position.set(tx,0,tz)}
+function updSun(){if(!SHQ||!PL)return;const tx=Math.round(PL.pos.x/2)*2,tz=Math.round(PL.pos.z/2)*2;if(tx!==SUNX||tz!==SUNZ){SUNX=tx;SUNZ=tz;SUNMV=true}sun.position.set(tx+SD.x*90,SD.y*90,tz+SD.z*90);sun.target.position.set(tx,0,tz)}
 // ciel en shader : dégradé, soleil, nuages ou étoiles
 const SKY_M=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
  uniforms:{au:{value:0},top:{value:new THREE.Color()},bot:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sunD:{value:new V3()},cl:{value:0},st:{value:0}},
@@ -1916,7 +1952,7 @@ function xmReady(id){for(const k in vmCache)if(k.startsWith(id+'|'))delete vmCac
  try{if(G.state==='play'&&PL&&cw(PL).id===id)setViewWeapon();if(MENU&&MENU.prev&&MENU.prev.id===id)refreshShowroom()}catch(e){}}
 function xmBoot(){for(const id in XMW)xlLoad(XMW[id].k);
  const L=P.load&&P.load[P.cls];const first=L?[L.p,L.s]:['ar','pi'];for(const id of first)xmLoadW(id).then(x=>x&&xmReady(id))}
-setTimeout(xmBoot,300);setTimeout(()=>solLoad().then(r=>{if(r){solReady();setTimeout(solLoadHD,1200)}}),500);
+setTimeout(xmBoot,300);setTimeout(()=>solLoad().then(r=>{if(r){solReady();setTimeout(()=>{if(GPX().hd)solLoadHD()},1200)}}),500);
 const XFIT={};function xfit(id){if(XFIT[id])return XFIT[id];const t=buildWeaponHD(id,'usine'),U=t.userData;t.updateMatrixWorld(true);
  const bb=new THREE.Box3();for(const c of t.children)if(c.isMesh||c.isGroup)bb.expandByObject(c);
  const ud={};for(const k in U)if(!['muzzle','mag','pump'].includes(k))ud[k]=U[k];return XFIT[id]={bb,ud}}
@@ -2269,7 +2305,7 @@ function buildLamps(def,grp,grid,rows,cols,cx,cz,walk){
  const bulbM=new THREE.MeshBasicMaterial({color:RP?lin(L.lamp).multiplyScalar(6):lc});
  const poolM=new THREE.MeshBasicMaterial({map:POOL_T,color:lc.clone().multiplyScalar(RP?.22:.55),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
  const glowM=new THREE.SpriteMaterial({map:GLOW_T,color:lc.clone().multiplyScalar(RP?.5:.9),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
- const nL=RP?(P.set.q>1?8:6):0;let li=0;
+ const nL=RP?GPX().lamps:0;let li=0;
  // lampadaires de rue (bourg) : mât, crosse et lanterne
  poles.forEach((p,i)=>{const g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=(i*2.39)%TAU;
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,4.4,8),metal);m.position.y=2.2;g.add(m);const ft=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.5,8),metal);ft.position.y=.25;g.add(ft);
@@ -2332,7 +2368,7 @@ function gloveHand(sleeveM,gloveM,padM,left){
  return h}
 
 // ---- textures photo (Poly Haven, CC0) : couleur, relief, rugosité ; chargées en fond
-function phMat(k,rep,o={}){const ld=sfx=>{const t=new THREE.TextureLoader().load('models/tex/'+k+'_'+sfx+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(sfx==='c')t.encoding=THREE.sRGBEncoding;return t};
+const PHT={};function phMat(k,rep,o={}){const ld=sfx=>{const ck=k+'_'+sfx+'|'+rep[0]+','+rep[1];if(PHT[ck])return PHT[ck];const t=PHT[ck]=new THREE.TextureLoader().load('models/tex/'+k+'_'+sfx+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(sfx==='c')t.encoding=THREE.sRGBEncoding;return t};
  return new THREE.MeshStandardMaterial(Object.assign({map:ld('c'),normalMap:ld('n'),roughnessMap:ld('m'),roughness:1,metalness:0,envMapIntensity:.6},o))}
 // objets réalistes (Poly Haven) posés en instances ; s : échelle, y : décalage
 const PHM={car:{k:'ph_covered_car',n:2,s:.82},can:{k:'ph_metal_trash_can',n:3,s:1},tyre:{k:'ph_old_tyre',n:1,s:1},bag:{k:'ph_trashbag',n:1,s:1.1},ubox:{k:'ph_utility_box_01',n:1,s:1},barrel:{k:'ph_barrel_03',n:1,s:1},jerry:{k:'ph_metal_jerrycan_green',n:1,s:1},
@@ -3490,11 +3526,11 @@ function renderAssist(el){
 /* ================= GAME FLOW ================= */
 function startMatch(){
  audioInit();G.wx0=Object.assign({},P.wxp);
- zStop();G.mid=(G.mid||0)+1;G.mode=P.mode;G.hc=!!P.hc&&P.mode!=='zomb';RCL.reset();CAMF.lt=-1;CAMF.lowFx=false;$('#hud').classList.toggle('hc',G.hc);G.map=P.mode==='zomb'?(P.zmap==='random'?pick(Object.keys(MAPS).filter(k=>!k.endsWith('_n'))):P.zmap||'bourg'):P.map==='random'?pick(Object.keys(MAPS)):P.map;if(G.mode==='zomb'&&MAPS[G.map+'_n'])G.map+='_n';G.chalDone=[];G.diff=P.diff;G.goal=MODES[G.mode].goal;G.timeLeft=420;G.t=0;G.scores=[0,0];G.over=false;G.stats={shots:0,hits:0,heads:0};G.multi={n:0,t:0};G.radarUntil=0;
+ zStop();G.mid=(G.mid||0)+1;G.mode=P.mode;G.hc=!!P.hc&&P.mode!=='zomb';RCL.reset();CAMF.lt=-1;CAMF.lowFx=THERM>=2;$('#hud').classList.toggle('hc',G.hc);G.map=P.mode==='zomb'?(P.zmap==='random'?pick(Object.keys(MAPS).filter(k=>!k.endsWith('_n'))):P.zmap||'bourg'):P.map==='random'?pick(Object.keys(MAPS)):P.map;if(G.mode==='zomb'&&MAPS[G.map+'_n'])G.map+='_n';G.chalDone=[];G.diff=P.diff;G.goal=MODES[G.mode].goal;G.timeLeft=420;G.t=0;G.scores=[0,0];G.over=false;G.stats={shots:0,hits:0,heads:0};G.multi={n:0,t:0};G.radarUntil=0;
  G.nades.forEach(n=>scene.remove(n.m));G.picks.forEach(k=>scene.remove(k.m));G.nades=[];G.picks=[];
  G.ents.forEach(e=>{if(e.model){scene.remove(e.model.g,e.model.shadow);disposeTree(e.model.g)}});G.ents=[];
  RP=P.set.gfx==='real';$('#grade').hidden=RP;G.night=!!(MAPS[G.map].night||MAPS[G.map].lamps);
- buildMap(G.map);applyShadows();
+ buildMap(G.map);applyShadows();setTimeout(texGC,120);
  {const vh=vmScene.children.find(o=>o.isHemisphereLight);if(RP){vh.intensity=.22;vh.color.copy(hemi.color);vmSun.intensity=1.15;vmSun.color.copy(sun.color);vmRim.intensity=G.night?.9:.6;vmRim.color.copy(G.night?lin((MAPS[G.map].night||MAPS[G.map].lamps||{lamp:0xbcd4ff}).lamp):lin(0xbcd4ff));vmScene.environment=SCENE_ENV}else{vh.intensity=.95;vh.color.setHex(0xffffff);vmSun.intensity=G.night?.45:.8;vmSun.color.setHex(G.night?0xa8b8ff:0xffffff);vmRim.intensity=G.night?.7:.45;vmScene.environment=ENV}}holes.forEach(h=>h.visible=false);
  const names=NAMES.slice().sort(()=>Math.random()-.5),cls=Object.keys(BOTCL);
  PL=makeEnt({name:P.name,team:0,isBot:false,cls:P.cls,color:0x2f7bff});G.ents.push(PL);
@@ -4203,7 +4239,7 @@ const CAMF={
  k(){return this.S('bcam',75)},                       // intensité bodycam (réglage maître)
  m(){return 2.5*this.S('camfx',65)*this.k()},          // mouvement corporel effectif (≈ 1,2 par défaut)
  D(){return this.S('dist',60)*this.k()},               // distorsion effective
- real(){return P.set.bprof!=='perf'&&!this.lowFx},     // effets coûteux autorisés
+ real(){return P.set.bprof!=='perf'&&GPX().ca&&!this.lowFx},     // effets coûteux autorisés
  reset(p){for(let i=0;i<CF_SP.length;i++){const o=this[CF_SP[i]];o.x=o.v=0}
   this.yr=this.pr=this.bs=this.sp=this.airVy=this.sn=this.br=0;this.ae=1;this.op=this.oyw=this.or=this.ox=this.oy=this.oz=this.mbX=this.mbY=0;
   this.gwx=this.gwy=this.gwr=this.gx=this.gy=this.gr=0;this.step=Math.floor(vm.bob/Math.PI);this.covT=0;
@@ -4627,16 +4663,99 @@ RENDER.pSet=()=>{bindSave();
  $('#setLay').innerHTML=[...Object.entries(LAYS).map(([k,v])=>[k,v.name]),...(S.lays&&Object.keys(S.lays).length?[['custom','Perso']]:[])].map(([k,n])=>`<button class="chip${S.lay===k?' on':''}" data-l="${k}">${n}</button>`).join('');
  $$('#setLay .chip').forEach(c=>c.onclick=()=>{SFX.click();S.lay=c.dataset.l;if(LAYS[S.lay]){S.layBase=S.lay;S.fireL=!!LAYS[S.lay].lf}save();applyHud();RENDER.pSet()});
  $('#hudEdB').onclick=()=>{SFX.click();hudEdit(true)};
- $('#setGfx').innerHTML=[['real','Réaliste'],['perf','Performance']].map(([k,n])=>`<button class="chip${S.gfx===k?' on':''}" data-g="${k}">${n}</button>`).join('');
+ $('#setGfx').innerHTML=[['real','Réaliste'],['perf','Simplifié']].map(([k,n])=>`<button class="chip${S.gfx===k?' on':''}" data-g="${k}">${n}</button>`).join('');
  $('#gfxHelp').textContent=S.gfx==='real'?'Matériaux et lumière réalistes, ombres, HDR. Pour les téléphones récents.':'Style cartoon léger, le plus fluide. Idéal pour les téléphones modestes.';
  $$('#setGfx .chip').forEach(c=>c.onclick=()=>{SFX.click();S.gfx=c.dataset.g;save();RENDER.pSet()});
+ $('#setGp').innerHTML=Object.entries(GPT).map(([k,v])=>`<button class="chip${(S.gp||'bal')===k?' on':''}" data-p="${k}">${v.n}</button>`).join('');$('#gpHelp').textContent=GPX().h;
+ $$('#setGp .chip').forEach(c=>c.onclick=()=>{SFX.click();S.gp=c.dataset.p;applyGP(true);save();RENDER.pSet()});
+ $('#setCap').innerHTML=[[30,'30'],[60,'60'],[0,'Max']].map(([k,n])=>`<button class="chip${(S.fpsCap==null?60:+S.fpsCap)===k?' on':''}" data-c="${k}">${n}</button>`).join('');
+ $$('#setCap .chip').forEach(c=>c.onclick=()=>{SFX.click();S.fpsCap=+c.dataset.c;save();RENDER.pSet()});
  $('#setBprof').innerHTML=[['real','Réaliste'],['perf','Performance']].map(([k,n])=>`<button class="chip${(S.bprof||'real')===k?' on':''}" data-b="${k}">${n}</button>`).join('');
  $$('#setBprof .chip').forEach(c=>c.onclick=()=>{SFX.click();const k=c.dataset.b;S.bprof=k;if(k==='perf'){S.dist=45;S.grain=0;S.mblur=false}else{S.dist=60;S.grain=40}save();RENDER.pSet()});
 };
 $('#launch').onclick=()=>{SFX.click();startMatch()};
 
+/* ================= BANC D'ESSAI (Phase 5) =================
+   Protocole reproductible exécuté sur l'appareil lui-même : mêmes cartes, même trajectoire de caméra,
+   mêmes durées. Mesures prises sur les vraies images affichées (requestAnimationFrame).
+   Pendant la mesure : joueur invulnérable, caméra qui pivote lentement, résolution dynamique figée. */
+const BENCH={on:false,sc:null,rec:false,abort:false,ft:new Float32Array(16384),cpu:new Float32Array(16384),n:0,calls:0,tris:0,res:[],t:0,
+ LIST:[
+  {id:'leg',n:'Carte légère · Entrepôt (jour)',mode:'tdm',map:'entrepot'},
+  {id:'urb',n:'Carte urbaine · Centre-ville (soir)',mode:'tdm',map:'ville_s'},
+  {id:'int',n:'Intérieur · Entrepôt (nuit, lampes)',mode:'tdm',map:'entrepot_n'},
+  {id:'cbt',n:'Combat · Médina, 9 ennemis, tir continu',mode:'tdm',map:'medina',fire:1},
+  {id:'zmb',n:'Zombies · Bourg maudit, vague 8',mode:'zomb',map:'bourg',fire:1,wave:8},
+  {id:'fx',n:'Effets de tir · M60 en rafale, impacts',mode:'tdm',map:'entrepot',fire:1,w:'m60'},
+  {id:'bc0',n:'Bodycam 0 % · Centre-ville',mode:'tdm',map:'ville_s',bcam:0},
+  {id:'bc50',n:'Bodycam 50 % · Centre-ville',mode:'tdm',map:'ville_s',bcam:50},
+  {id:'bc100',n:'Bodycam 100 % · Centre-ville',mode:'tdm',map:'ville_s',bcam:100},
+  {id:'gpP',n:'Profil Performance · Médina combat',mode:'tdm',map:'medina',fire:1,gp:'perf'},
+  {id:'gpB',n:'Profil Équilibré · Médina combat',mode:'tdm',map:'medina',fire:1,gp:'bal'},
+  {id:'gpR',n:'Profil Réaliste · Médina combat',mode:'tdm',map:'medina',fire:1,gp:'real'}],
+ wait(f,ms=60000){return new Promise((ok,ko)=>{const t0=performance.now(),k=()=>{if(f())ok();else if(performance.now()-t0>ms)ko(new Error('délai dépassé'));else setTimeout(k,30)};k()})},
+ sleep(ms){return new Promise(ok=>setTimeout(ok,ms))},
+ gpu(){try{const gl=renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){return '?'}},
+ // appelé à chaque image de jeu pendant un scénario : pilotage du joueur
+ tick(dt){const s=this.sc;if(!s||!PL)return;PL.prot=G.t+999;if(PL.hp<PL.maxHp)PL.hp=PL.maxHp;
+  PL.yaw+=dt*.35;PL.pitch=-.03;const w=cw(PL);if(w){if(w.ammo<3)w.ammo=3;w.res=999}IN.mouseFire=!!s.fire},
+ push(ft,cpu){if(!this.rec||this.n>=this.ft.length)return;this.ft[this.n]=ft;this.cpu[this.n]=cpu;this.n++},
+ stats(){const n=this.n,f=Array.from(this.ft.subarray(0,n)).sort((a,b)=>a-b),c=Array.from(this.cpu.subarray(0,n)).sort((a,b)=>a-b);
+  const sum=f.reduce((a,b)=>a+b,0),q=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))];const k=Math.max(1,Math.ceil(n*.01)),worst=f.slice(n-k).reduce((a,b)=>a+b,0)/k;
+  const mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null;
+  return {frames:n,fps:+(n*1000/sum).toFixed(1),low1:+(1000/worst).toFixed(1),ftAvg:+(sum/n).toFixed(2),ft50:+q(f,.5).toFixed(2),ft95:+q(f,.95).toFixed(2),ft99:+q(f,.99).toFixed(2),ftMax:+f[n-1].toFixed(1),
+   cpuAvg:+(c.reduce((a,b)=>a+b,0)/n).toFixed(2),cpu95:+q(c,.95).toFixed(2),calls:Math.round(this.calls/n),tris:Math.round(this.tris/n),heapMB:mem,gpuTex:renderer.info.memory.textures,gpuGeo:renderer.info.memory.geometries,
+   buf:POST.w&&(RP||zOn())?POST.w+'×'+POST.h:Math.round(innerWidth*pr)+'×'+Math.round(innerHeight*pr)}},
+ async run(o={}){if(this.on)return this.res;this.on=true;this.abort=false;this.res=[];
+  const dur=o.dur||10,warm=o.warm==null?2:o.warm,list=o.only?this.LIST.filter(s=>o.only.includes(s.id)):this.LIST;
+  const keep=JSON.stringify(P.set),km={mode:P.mode,map:P.map,zmap:P.zmap,hc:P.hc};const box=$('#benchRun');
+  const info={date:new Date().toISOString().slice(0,16).replace('T',' '),ua:navigator.userAgent,gpu:this.gpu(),screen:innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),boot:Math.round(BOOT_MS),dur};
+  try{for(let i=0;i<list.length&&!this.abort;i++){const s=list[i];
+   if(box){box.hidden=false;box.textContent=`Banc d'essai ${i+1}/${list.length} · ${s.n} · toucher pour arrêter`}
+   Object.assign(P.set,JSON.parse(keep));if(s.gp)P.set.gp=s.gp;if(s.bcam!=null)P.set.bcam=s.bcam;applyGP(false);
+   P.mode=s.mode;P.hc=false;if(s.mode==='zomb')P.zmap=s.map;else P.map=s.map;
+   this.frameSeen=false;const t0=performance.now();startMatch();await this.wait(()=>G.state==='play');await this.wait(()=>this.frameSeen,8000).catch(()=>{});const tLoad=performance.now()-t0;
+   if(s.w&&typeof xmLoadW==='function'){try{await xmLoadW(s.w)}catch(e){}PL.weapons[0]=mkW(s.w);PL.wi=0;setViewWeapon()}
+   if(s.wave&&zOn()){ZM.wave=s.wave-1;zNextWave()}
+   this.sc=s;pr=prCap();renderer.setPixelRatio(pr);CAMF.lowFx=false;await this.sleep(warm*1000);
+   this.n=0;this.calls=0;this.tris=0;this.rec=true;await this.sleep(dur*1000);this.rec=false;
+   const r=Object.assign({id:s.id,n:s.n,gp:P.set.gp,bcam:P.set.bcam,load:+(tLoad/1000).toFixed(2)},this.stats());this.res.push(r);this.sc=null;IN.mouseFire=false;
+   if(o.onResult)o.onResult(r)}}
+  catch(e){this.res.push({id:'erreur',n:String(e&&e.message||e)})}
+  finally{this.sc=null;this.rec=false;IN.mouseFire=false;Object.assign(P.set,JSON.parse(keep));Object.assign(P,km);applyGP(false);save();if(box)box.hidden=true;
+   if(G.state!=='menu')toMenu();this.on=false}
+  const out={info,res:this.res};try{localStorage.setItem('pafBench',JSON.stringify(out))}catch(e){}if(!o.silent)this.show(out);return out},
+ text(out){const L=[`PAF ARENA · banc d'essai Phase 5 · ${out.info.date}`,`Appareil : ${out.info.ua}`,`GPU : ${out.info.gpu} · écran ${out.info.screen} · démarrage ${out.info.boot} ms · ${out.info.dur} s par scénario`,
+   'scénario | profil | FPS moy | 1 % bas | image ms (moy/p95/p99/max) | JS ms (moy/p95) | appels | triangles | Mo JS | textures GPU | chargement s | rendu'];
+  for(const r of out.res)L.push(r.fps==null?`${r.id} | ${r.n}`:`${r.id} ${r.n} | ${r.gp}${r.bcam!=null?' bc'+r.bcam:''} | ${r.fps} | ${r.low1} | ${r.ftAvg}/${r.ft95}/${r.ft99}/${r.ftMax} | ${r.cpuAvg}/${r.cpu95} | ${r.calls} | ${r.tris} | ${r.heapMB??'-'} | ${r.gpuTex} | ${r.load} | ${r.buf}`);
+  return L.join('\n')},
+ show(out){const ov=$('#benchOv');if(!ov)return;$('#benchTxt').value=this.text(out);ov.hidden=false}
+};
+/* ---- cycle de vie Android / navigateur ---- */
+// Arrière-plan : la partie est mise en pause (déjà) et le son est suspendu (batterie, pas de bruit hors de l'appli)
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){if(AC.state==='running')AC.suspend().catch(()=>{})}else if(AC.state==='suspended')AC.resume().catch(()=>{})});
+// Perte du contexte WebGL (fréquente sur Android après une longue mise en arrière-plan ou un manque de mémoire) :
+// on évite l'écran noir figé ; three r128 ne sait pas tout recréer, donc on sauvegarde et on recharge proprement.
+let GL_LOST=false;const GLX=renderer.getContext();
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_LOST=true;try{pauseGame()}catch(_){}try{toast('Affichage graphique perdu : rechargement…')}catch(_){}},false);
+canvas.addEventListener('webglcontextrestored',()=>{try{save()}catch(_){}location.reload()},false);
+// Appels de l'activité Android (MainActivity)
+window.__pafPause=()=>{try{pauseGame()}catch(_){}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})};
+window.__pafResume=()=>{if(AC&&AC.state==='suspended'&&G.state!=='pause')AC.resume().catch(()=>{});last=performance.now()};
+window.__pafTrim=()=>texGC();
+// État thermique transmis par Android (PowerManager, API 29+). On ne contrôle pas la température :
+// on réduit seulement la charge quand le système signale une chauffe (2 = modérée, 3 = sévère et plus).
+window.__pafThermal=s=>{const o=THERM;THERM=s|0;
+ if(THERM>=2){CAMF.lowFx=true;if(pr>prCap()){pr=prCap();renderer.setPixelRatio(pr)}}
+ if(THERM>=3&&o<3)toast('Téléphone très chaud : 30 images/s et effets réduits');else if(THERM===2&&o<2)toast('Téléphone chaud : résolution et effets réduits')};
+$('#benchB').onclick=()=>{SFX.click();BENCH.run({dur:10})};
+$('#benchQ').onclick=()=>{SFX.click();BENCH.run({dur:4,warm:1})};
+$('#benchL').onclick=()=>{SFX.click();let o=null;try{o=JSON.parse(localStorage.getItem('pafBench'))}catch(e){}if(o)BENCH.show(o);else toast('Aucun résultat enregistré')};
+$('#benchCopy').onclick=()=>{const t=$('#benchTxt');t.select();const ok=()=>toast('Résultats copiés');try{navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand('copy');ok()})}catch(e){document.execCommand('copy');ok()}};
+$('#benchClose').onclick=()=>{$('#benchOv').hidden=true};
+$('#benchRun').onclick=()=>{BENCH.abort=true};
 /* ================= LOOP + résolution dynamique ================= */
-const prCap=()=>Math.min(devicePixelRatio||1,[.75,1.25,2][P.set.q]);
+const prCap=()=>Math.min(devicePixelRatio||1,[.75,1.25,2][P.set.q])*(THERM>=2?.85:1);
 let pr=1;
 function resize(){
  const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);
@@ -4645,27 +4764,32 @@ function resize(){
  MENU.camZ=w>h?5.6:7.4;menuCam.position.set(0,1.5,MENU.camZ);menuCam.lookAt(0,1.05,0);checkRotate();
 }
 addEventListener('resize',resize);
-let last=performance.now(),fpsV=60,perfAcc=0,perfN=0;
+let last=performance.now(),fpsV=60,perfAcc=0,perfN=0,FRN=0;
 function frame(now){
- requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;CAMO_T.value=(now/1000)%600;fpsV=lerp(fpsV,1/Math.max(dt,.001),.05);
+ requestAnimationFrame(frame);
+ if(GL_LOST||GLX.isContextLost())return;   // contexte WebGL perdu : aucun rendu avant le rechargement
+ if(!capGate(now))return;   // limite d'images : sur écran 120 Hz, inutile de calculer 120 images/s (chauffe, batterie)
+ const tf0=performance.now(),raw=now-last;let dt=Math.min(.05,raw/1000);last=now;CAMO_T.value=(now/1000)%600;fpsV=lerp(fpsV,1/Math.max(dt,.001),.05);
  renderer.setViewport(0,0,innerWidth,innerHeight);renderer.clear();
- if(G.state==='menu'){const s=showroom.userData.spin;if(s&&!MENU.drag)s.rotation.y+=dt*.5;const gp=showroom.userData.gs;{const tz=gp?(MENU.camZ||5.6)*.8:(MENU.camZ||5.6),ly=gp?1.25:1.05;if(Math.abs(menuCam.position.z-tz)>.002){menuCam.position.z+=(tz-menuCam.position.z)*Math.min(1,dt*6);menuCam.position.y+=((gp?1.35:1.5)-menuCam.position.y)*Math.min(1,dt*6);menuCam.lookAt(0,ly,0)}}if(gp){const f=gp.userData.focus,tx=f==='optic'?.32:f==='under'||f==='mag'?-.3:0,ty=(MENU.gsRot||0)+(MENU.drag?0:Math.sin(performance.now()/1600)*.22)+(f==='stock'?.5:f==='muzzle'||f==='barrel'?-.5:0);gp.rotation.x+=(tx-gp.rotation.x)*Math.min(1,dt*5);gp.rotation.y+=(ty-gp.rotation.y)*Math.min(1,dt*5)}burst.rotation.z+=dt*.1;renderer.render(menuScene,menuCam);return}
+ if(G.state==='menu'){renderer.shadowMap.autoUpdate=true;const s=showroom.userData.spin;if(s&&!MENU.drag)s.rotation.y+=dt*.5;const gp=showroom.userData.gs;{const tz=gp?(MENU.camZ||5.6)*.8:(MENU.camZ||5.6),ly=gp?1.25:1.05;if(Math.abs(menuCam.position.z-tz)>.002){menuCam.position.z+=(tz-menuCam.position.z)*Math.min(1,dt*6);menuCam.position.y+=((gp?1.35:1.5)-menuCam.position.y)*Math.min(1,dt*6);menuCam.lookAt(0,ly,0)}}if(gp){const f=gp.userData.focus,tx=f==='optic'?.32:f==='under'||f==='mag'?-.3:0,ty=(MENU.gsRot||0)+(MENU.drag?0:Math.sin(performance.now()/1600)*.22)+(f==='stock'?.5:f==='muzzle'||f==='barrel'?-.5:0);gp.rotation.x+=(tx-gp.rotation.x)*Math.min(1,dt*5);gp.rotation.y+=(ty-gp.rotation.y)*Math.min(1,dt*5)}burst.rotation.z+=dt*.1;renderer.render(menuScene,menuCam);return}
  if(!PL)return;
  if(G.state==='play'||G.state==='dead'){
-  update(dt);updCamera(dt);skyDome.position.copy(camera.position);updSun();if(PL.alive)updVM(dt);updShells(dt);updHUD(dt);
-  perfAcc+=dt;perfN++;if(perfAcc>2){const f=perfN/perfAcc;const prMin=RP?.5:.6;if(f<45&&pr>prMin){pr=Math.max(prMin,pr-.15);renderer.setPixelRatio(pr)}if(RP&&f<26&&pr<=prMin&&G.t>12&&!G.gfxHint){G.gfxHint=true;toast('Ça rame ? Réglages › Graphismes › Performance')}else if(f>57&&pr<prCap()){pr=Math.min(prCap(),pr+.1);renderer.setPixelRatio(pr)}if(f<40&&RP&&RCL.on()&&!CAMF.lowFx&&P.set.bprof!=='perf'&&G.t>8){CAMF.lowFx=true;toast('Bodycam : effets coûteux coupés (FPS bas)')}perfAcc=0;perfN=0}
+  if(BENCH.sc)BENCH.tick(dt);update(dt);updCamera(dt);skyDome.position.copy(camera.position);updSun();if(PL.alive)updVM(dt);updShells(dt);updHUD(dt);
+  if(!BENCH.sc){perfAcc+=dt;perfN++;if(perfAcc>2){const f=perfN/perfAcc,T=Math.min(fpsCapNow()||60,60),prMin=RP?.5:.6;if(pr>prCap()){pr=prCap();renderer.setPixelRatio(pr)}if(f<T*.75&&pr>prMin){pr=Math.max(prMin,pr-.15);renderer.setPixelRatio(pr)}if(RP&&f<T*.43&&pr<=prMin&&G.t>12&&!G.gfxHint){G.gfxHint=true;toast('Ça rame ? Réglages › Profil graphique › Performance')}else if(f>T*.95&&pr<prCap()){pr=Math.min(prCap(),pr+.1);renderer.setPixelRatio(pr)}if(f<T*.67&&RP&&RCL.on()&&!CAMF.lowFx&&P.set.bprof!=='perf'&&G.t>8){CAMF.lowFx=true;toast('Bodycam : effets coûteux coupés (FPS bas)')}perfAcc=0;perfN=0}}
  }
  if(G.state==='dead'){const left=1.5-(G.t-deathTimer),b=$('#respawnB');if(left<=0&&b.disabled){b.disabled=false;b.textContent='Réapparaître'}if(G.t-deathTimer>4&&!G.over)doRespawn()}
  const PP=RP||zOn();if(PP){renderer.setRenderTarget(postRT());renderer.clear()}
- renderer.render(scene,camera);
+ {const se=RP?GPX().sEvery:1,sm=renderer.shadowMap;if(se>1&&G.state==='play'){sm.autoUpdate=false;if(SUNMV||(FRN++%se)===0){sm.needsUpdate=true;SUNMV=false}}else sm.autoUpdate=true}
+ renderer.render(scene,camera);if(BENCH.rec){BENCH.calls+=renderer.info.render.calls;BENCH.tris+=renderer.info.render.triangles}
  if(PL.alive&&G.state!=='end'){renderer.clearDepth();renderer.render(vmScene,vmCam)}
- if(PP){const U=POST.mat.uniforms;U.zb.value=zOn()?1:0;U.zt.value=G.t;U.raw.value=RP?0:1;const bl=RP&&P.set.q>0&&BLOOM.str>0;U.bs.value=bl?BLOOM.str:0;if(bl)POST.mat.uniforms.tB.value=bloomPass(POST.rt,POST.w,POST.h);renderer.setRenderTarget(null);renderer.render(POST.sc,POST.cam)}
+ if(PP){const U=POST.mat.uniforms;U.zb.value=zOn()?1:0;U.zt.value=G.t;U.raw.value=RP?0:1;const bl=RP&&GPX().bloom&&BLOOM.str>0;U.bs.value=bl?BLOOM.str:0;if(bl)POST.mat.uniforms.tB.value=bloomPass(POST.rt,POST.w,POST.h);renderer.setRenderTarget(null);renderer.render(POST.sc,POST.cam)}
+ if(G.state==='play'){BENCH.frameSeen=true;if(BENCH.rec)BENCH.push(raw,performance.now()-tf0)}
 }
 function boot(d){
  loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
- pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();requestAnimationFrame(frame);
- window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos};
+ pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();BOOT_MS=performance.now();requestAnimationFrame(frame);
+ window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

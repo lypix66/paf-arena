@@ -41,6 +41,9 @@ jobs:
       - name: Test des animations et sensations (rechargements, changement d'arme, impacts)
         run: node tests/anim.js
 
+      - name: Test optimisation Android (profils graphiques, mémoire GPU, limite d'images, cycle de vie, banc d'essai)
+        run: node tests/perf.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
