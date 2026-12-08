@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const TYPES={".txt":"text/plain",'.html':'text/html','.js':'application/javascript','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.hdr':'application/octet-stream','.webp':'image/webp','.ktx2':'application/octet-stream'};
+module.exports=async dir=>{const srv=http.createServer((q,r)=>{const f=path.join(dir,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});await new Promise(ok=>srv.listen(0,ok));return srv};

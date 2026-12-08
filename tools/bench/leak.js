@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const serve=require('./srv');
+(async()=>{const dir=process.argv[2];const srv=await serve(dir);
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-precise-memory-info']});
+ const pg=await b.newPage({viewport:{width:780,height:360},deviceScaleFactor:3,hasTouch:true,isMobile:true});
+ await pg.addInitScript(()=>{let T;Object.defineProperty(window,'THREE',{configurable:true,get(){return T},set(v){T=v;queueMicrotask(()=>{const ALL=window.__TEX=new Map(),ST=window.__ST=new Map();Object.defineProperty(v.Texture.prototype,'uuid',{configurable:true,get(){return this._u},set(u){this._u=u;ST.set(u,(new Error().stack||'').split('\n').slice(2,9).join('|'))}});const ae=v.EventDispatcher.prototype.addEventListener;
+  v.EventDispatcher.prototype.addEventListener=function(t,f){if(t==='dispose'&&this.isTexture&&!ALL.has(this)){ALL.set(this,window.__ST.get(this.uuid)||'?')}return ae.call(this,t,f)};
+  const de=v.EventDispatcher.prototype.dispatchEvent;v.EventDispatcher.prototype.dispatchEvent=function(e){if(e.type==='dispose'&&this.isTexture)ALL.delete(this);return de.call(this,e)}})}})});
+ pg.on('pageerror',e=>console.log('ERR',e.message));await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await pg.goto('http://127.0.0.1:'+srv.address().port+'/index.html');await pg.waitForFunction(()=>window.__paf&&window.__paf.SOL&&window.__paf.SOL.ok,null,{timeout:120000});
+ const go=async(map,mode)=>pg.evaluate(async([map,mode])=>{const A=window.__paf,P=A.P();P.mode=mode;if(mode==='zomb')P.zmap=map;else P.map=map;P.set.gfx='real';P.set.q=1;A.startMatch();while(A.G.state!=='play')await new Promise(r=>setTimeout(r,20));await new Promise(r=>setTimeout(r,2500));A.G.state='menu';
+  const reach=new Set();for(const s of [A.scene,A.vmScene,A.menuScene])s.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture)reach.add(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k].value;if(v&&v.isTexture)reach.add(v)}})});
+  const orphan={};let n=0;window.__TEX.forEach((st,t)=>{if(reach.has(t))return;n++;const key=st.replace(/https?:\/\/[^/]+\/index.html:/g,'').replace(/\)/g,'').split('|').map(s=>s.trim().replace(/^at /,'').split(' (')[0]).filter(s=>s&&!/^new |three\.min|^Object\./.test(s)).slice(0,4).join('<');orphan[key]=(orphan[key]||0)+1});
+  return {map,gpu:A.renderer.info.memory.textures,tracked:window.__TEX.size,reach:reach.size,orphanN:n,orphan:Object.entries(orphan).sort((a,b)=>b[1]-a[1]).slice(0,12)}},[map,mode]);
+ for(const [m,md] of [['ville','tdm'],['ville','tdm'],['ville','tdm'],['bourg','zomb'],['bourg','zomb']])console.log(JSON.stringify(await go(m,md)));
+ await b.close();srv.close()})();

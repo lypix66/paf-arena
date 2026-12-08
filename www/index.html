@@ -3530,7 +3530,7 @@ function startMatch(){
  G.nades.forEach(n=>scene.remove(n.m));G.picks.forEach(k=>scene.remove(k.m));G.nades=[];G.picks=[];
  G.ents.forEach(e=>{if(e.model){scene.remove(e.model.g,e.model.shadow);disposeTree(e.model.g)}});G.ents=[];
  RP=P.set.gfx==='real';$('#grade').hidden=RP;G.night=!!(MAPS[G.map].night||MAPS[G.map].lamps);
- buildMap(G.map);applyShadows();setTimeout(texGC,120);
+ buildMap(G.map);applyShadows();setTimeout(texGC,120);setTimeout(warmShaders,1200);setTimeout(warmShaders,4000);
  {const vh=vmScene.children.find(o=>o.isHemisphereLight);if(RP){vh.intensity=.22;vh.color.copy(hemi.color);vmSun.intensity=1.15;vmSun.color.copy(sun.color);vmRim.intensity=G.night?.9:.6;vmRim.color.copy(G.night?lin((MAPS[G.map].night||MAPS[G.map].lamps||{lamp:0xbcd4ff}).lamp):lin(0xbcd4ff));vmScene.environment=SCENE_ENV}else{vh.intensity=.95;vh.color.setHex(0xffffff);vmSun.intensity=G.night?.45:.8;vmSun.color.setHex(G.night?0xa8b8ff:0xffffff);vmRim.intensity=G.night?.7:.45;vmScene.environment=ENV}}holes.forEach(h=>h.visible=false);
  const names=NAMES.slice().sort(()=>Math.random()-.5),cls=Object.keys(BOTCL);
  PL=makeEnt({name:P.name,team:0,isBot:false,cls:P.cls,color:0x2f7bff});G.ents.push(PL);
@@ -4743,6 +4743,9 @@ canvas.addEventListener('webglcontextrestored',()=>{try{save()}catch(_){}locatio
 window.__pafPause=()=>{try{pauseGame()}catch(_){}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})};
 window.__pafResume=()=>{if(AC&&AC.state==='suspended'&&G.state!=='pause')AC.resume().catch(()=>{});last=performance.now()};
 window.__pafTrim=()=>texGC();
+// Pré-compilation des shaders au début de la partie (objets invisibles compris : effets en réserve, flammes, impacts) :
+// sans elle, la première apparition d'un effet compile un shader en plein combat (saccade de plusieurs dizaines de ms sur mobile).
+function warmShaders(){if(GL_LOST||GLX.isContextLost()||!PL)return;try{renderer.compile(scene,camera);renderer.compile(vmScene,vmCam)}catch(e){}}
 // État thermique transmis par Android (PowerManager, API 29+). On ne contrôle pas la température :
 // on réduit seulement la charge quand le système signale une chauffe (2 = modérée, 3 = sévère et plus).
 window.__pafThermal=s=>{const o=THERM;THERM=s|0;
@@ -4789,7 +4792,7 @@ function boot(d){
  loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
  pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();BOOT_MS=performance.now();requestAnimationFrame(frame);
- window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun};
+ window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun,warmShaders};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

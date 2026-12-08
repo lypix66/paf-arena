@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const serve=require('./srv');
+(async()=>{const dir=process.argv[2],[mode,map]=(process.argv[3]||'tdm:ville_s').split(':');const srv=await serve(dir);
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-precise-memory-info']});
+ const pg=await b.newPage({viewport:{width:780,height:360},deviceScaleFactor:3,hasTouch:true,isMobile:true});await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await pg.goto('http://127.0.0.1:'+srv.address().port+'/index.html');await pg.waitForFunction(()=>window.__paf&&window.__paf.SOL&&window.__paf.SOL.ok,null,{timeout:120000});
+ await pg.evaluate(async([mode,map])=>{const A=window.__paf,P=A.P();P.mode=mode;if(mode==='zomb')P.zmap=map;else P.map=map;P.set.gfx='real';P.set.q=1;A.startMatch();while(A.G.state!=='play')await new Promise(r=>setTimeout(r,20));await new Promise(r=>setTimeout(r,5000));A.G.state='test'},[mode,map]);
+ const cdp=await pg.context().newCDPSession(pg);await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',{samplingInterval:512,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true});
+ await pg.evaluate(()=>{const A=window.__paf,R=A.renderer,PL=A.PL();PL.hp=PL.maxHp=1e9;PL.prot=1e9;const w=A.cw(PL);w.ammo=1e6;A.IN.mouseFire=true;
+  for(let i=0;i<600;i++){PL.yaw+=Math.sin(i/40)*.02;if(w.cool<=0&&!w.reload)A.tryFire(PL);A.upd(1/60);A.updCamera(1/60);A.updVM(1/60);A.updShells(1/60);A.updHUD(1/60);
+   R.setRenderTarget(A.postRT());R.clear();R.render(A.scene,A.camera);R.clearDepth();R.render(A.vmScene,A.vmCam);R.setRenderTarget(null);R.render(A.POST.sc,A.POST.cam)}A.IN.mouseFire=false});
+ const {profile}=await cdp.send('HeapProfiler.stopSampling');const agg={};let tot=0;
+ const walk=(n,path)=>{const f=n.callFrame;const name=(f.functionName||'(anon)')+':'+(f.lineNumber+1)+(f.url.includes('three')?'[three]':'');const p=path.concat(name);if(n.selfSize){tot+=n.selfSize;const k=p.slice(-3).join(' < ');agg[k]=(agg[k]||0)+n.selfSize}n.children.forEach(c=>walk(c,p))};walk(profile.head,[]);
+ console.log('total MB',(tot/1048576).toFixed(1),'per frame KB',(tot/600/1024).toFixed(1));Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,28).forEach(([k,v])=>console.log((v/600/1024).toFixed(2).padStart(7),'KB/img ',k));
+ await b.close();srv.close()})();

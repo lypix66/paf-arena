@@ -63,6 +63,16 @@ const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'ÉCHEC ') + m + (x !== und
   const id = await pg.evaluate(() => { const U = window.__paf.POST.mat.uniforms; return {ws: U.ws.value, vg: U.vg.value}; });
   ok(id.ws < 1 && id.vg > 0, 'bodycam toujours présente (distorsion et vignettage)', id);
 
+  // ---- 1b. shaders pré-compilés : pas de compilation en plein combat ----
+  await start('tdm', 'medina', 'bal', 4600);
+  const comp = await pg.evaluate(() => {
+    const A = window.__paf, R = A.renderer, PL = A.PL(), w = A.cw(PL); A.G.state = 'test'; PL.prot = 1e9; A.IN.mouseFire = true; const p0 = R.info.programs.length;
+    for (let i = 0; i < 600; i++) { PL.yaw += .01; if (w.ammo < 3) w.ammo = 30; if (w.cool <= 0 && !w.reload) A.tryFire(PL); A.upd(1 / 60); A.updCamera(1 / 60); A.updVM(1 / 60); A.updShells(1 / 60);
+      R.setRenderTarget(A.postRT()); R.render(A.scene, A.camera); R.clearDepth(); R.render(A.vmScene, A.vmCam); R.setRenderTarget(null); R.render(A.POST.sc, A.POST.cam); }
+    A.IN.mouseFire = false; A.G.state = 'play'; return {p0, p1: R.info.programs.length};
+  });
+  ok(comp.p1 - comp.p0 <= 1, 'shaders pré-compilés : au plus 1 compilation pendant 10 s de combat', comp);
+
   // ---- 2. mémoire GPU stable d'une partie à l'autre ----
   console.log('— mémoire GPU');
   // tendance sur 5 parties de suite (sans nettoyage forcé par le test) : avant correction ≈ +50 textures par partie
