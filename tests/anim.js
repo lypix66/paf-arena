@@ -201,6 +201,15 @@ async function page(b, mode, hc) {
   ok(react.lean > .05 && react.rest < .01, 'ennemi touché : recul du buste puis retour', react);
   ok(['back', 'fwd', 'side', 'knees'].includes(react.kind) && react.ang > 1.3 && react.order === 'YXZ', 'mort : chute orientée selon le tir (repère du corps)', react);
 
+
+  console.log('== Qualité basse : effets réduits');
+  const lite = await pg.evaluate(() => {
+    const {A, G, equip, step} = window.T4, V = THREE.Vector3, P = A.P(), q0 = P.set.q, cnt = () => A.parts.filter(m => m.visible).length, res = {};
+    for (const q of [2, 0]) { P.set.q = q; step(120); const c0 = cnt(); for (let i = 0; i < 6; i++) A.IMP.hit({box: {type: 'cont', min: new V(0, 0, 0)}, n: new V(1, 0, 0)}, new V(0, 1, 0), false); res['imp' + q] = cnt() - c0;
+      equip('m60'); const PL = A.PL(), w = A.cw(PL); w.ammo = 99; A.IN.mouseFire = true; for (let i = 0; i < 14; i++) { w.cool = 0; A.tryFire(PL); step(5); } A.IN.mouseFire = false; step(60); const c1 = cnt(); step(30); res['heat' + q] = A.vm.heat; res['wisp' + q] = cnt(); }
+    P.set.q = q0; return res;
+  });
+  ok(lite.imp0 < lite.imp2 && lite.imp0 > 0, 'impacts : particules réduites en qualité basse', lite);
   if (SHOTS) {
     await pg.evaluate(() => { window.T4.G.state = 'play'; });
     for (const [id, em, f] of [['ar', 1, .3], ['ar', 1, .85], ['pi', 1, .4], ['det', 0, .3], ['det', 0, .6], ['dbs', 0, .3], ['lee', 0, .1], ['m60', 0, .2]]) {
