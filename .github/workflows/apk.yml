@@ -47,6 +47,9 @@ jobs:
       - name: Test Zombies phase 6 (bunker, créatures, zones de tir, réticule caméra Horror)
         run: node tests/zomb6.js
 
+      - name: Test Hardcore phase 7 (santé, blessures, chargeurs, IA à couvert, session prolongée)
+        run: node tests/hc7.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
