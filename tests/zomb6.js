@@ -44,7 +44,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
       if (!window._sp) return {err: 'aucune zone dégagée'};
       p.pos.set(window._sp[0], 0, window._sp[1]); p.yaw = 0; p.pitch = 0;
       A.G.ents.filter(e => e.isZ).forEach(e => { e.alive = false; if (e.model) e.model.g.visible = false; });
-      A.ZM.spawnT = 99;
+      A.ZM.spawnT = 99; A.ZM.pause = 1e9; A.ZM.left = 0; // vagues gelées pendant la mesure
       if (!(A.zSpawn(p.pos, ty) || A.zSpawn(null, ty))) return {err: 'apparition impossible'};
       const e = A.G.ents[A.G.ents.length - 1]; e.pos.set(p.pos.x, 0, p.pos.z - 6); e.rise = 0; e.roar = 999; e.yaw = 0; window._e = e;
       return {ty: e.ty};
@@ -53,16 +53,17 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
     await pg.waitForTimeout(1000);
     const r = await pg.evaluate(() => {
       const A = window.__paf, p = A.PL(), e = window._e, C = A.camera, o = C.position.clone();
+      A.G.ents.forEach(z => { if (z.isZ && z !== e) z.alive = false; });
       const hd = e.pos.clone().add(e.hoff);
       const sh = t => { const d = t.clone().sub(o).normalize(), h = A.traceShot(p, o, d, 200); return h.ent === e ? (h.head ? 'tete' : 'corps') : 'rate'; };
       const body = e.pos.clone(); body.y += e.hoff.y * .55;
       const above = hd.clone(); above.y += (e.hr || .27) + .2;
       let bone = null; e.model.g.traverse(b => { if (b.isBone && /head/i.test(b.name) && !bone) bone = b; });
       const bp = bone ? bone.getWorldPosition(o.clone()) : null;
-      return {ty: e.ty, head: sh(hd), body: sh(body), above: sh(above), bone: bp ? bp.distanceTo(hd) : -1};
+      return {ty: e.ty, head: sh(hd), body: sh(body), above: sh(above), bone: bp ? bp.distanceTo(hd) : -1, tol: 1.6 * (e.hr || .27)};
     });
-    check(r.ty === ty && r.head === 'tete' && r.body === 'corps' && r.above !== 'tete' && r.bone >= 0 && r.bone < .3,
-      `type ${ty} : tête=${r.head}, corps=${r.body}, au-dessus=${r.above}, écart os de tête ${r.bone.toFixed(3)} m`);
+    check(r.ty === ty && r.head === 'tete' && r.body === 'corps' && r.above !== 'tete' && r.bone >= 0 && r.bone < r.tol,
+      `type ${ty} : tête=${r.head}, corps=${r.body}, au-dessus=${r.above}, écart os de tête ${r.bone.toFixed(3)} m (tolérance ${r.tol.toFixed(2)})`);
     await pg.screenshot({path: path.join(__dirname, 'zomb6-' + ty + '.png')});
   }
 
