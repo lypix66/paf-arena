@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                sendVersion();   // numéro de version affiché dans Réglages › À propos
                 sendThermal();   // état thermique courant dès le chargement
             }
 
@@ -109,6 +110,13 @@ public class MainActivity extends Activity {
         PowerManager.OnThermalStatusChangedListener l = status -> js("window.__pafThermal&&window.__pafThermal(" + status + ")");
         power.addThermalStatusListener(l);
         thermalListener = l;
+    }
+
+    private void sendVersion() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (v != null) js("window.__pafVer&&window.__pafVer('" + v.replaceAll("[^0-9A-Za-z._-]", "") + "')");
+        } catch (Exception ignored) { }
     }
 
     private void sendThermal() {
@@ -173,8 +181,9 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (web == null) { finish(); return; }
+        // Le jeu décide : pause en partie, retour à l'écran précédent dans les menus ; sinon on quitte.
         web.evaluateJavascript(
-                "(function(){try{var A=window.__paf;if(A&&A.G&&(A.G.state==='play'||A.G.state==='dead')){"
+                "(function(){try{if(window.__pafBack)return window.__pafBack()?1:0;var A=window.__paf;if(A&&A.G&&(A.G.state==='play'||A.G.state==='dead')){"
                         + "dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));return 1}}catch(e){}return 0})()",
                 v -> { if (!"1".equals(v)) finish(); });
     }

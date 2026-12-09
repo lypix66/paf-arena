@@ -13,17 +13,20 @@ android {
         minSdk 24
         targetSdk 35
         versionCode run
-        versionName "1.0.${run}"
+        versionName (System.getenv("PAF_VERSION") ?: "1.0.${run}")
     }
 
     // Clé de signature fixe : chaque nouvelle version s'installe par-dessus l'ancienne
     // (même signature) sans perdre la progression. Clé publique, sans valeur secrète.
     signingConfigs {
+        // Publication sur un store : fournir une clé PRIVÉE via les variables PAF_STORE_FILE, PAF_STORE_PASS,
+        // PAF_KEY_ALIAS, PAF_KEY_PASS (secrets GitHub). Sans elles, la clé de test publique ci-dessous est utilisée :
+        // elle convient aux APK de test installés à la main, jamais à une publication.
         paf {
-            storeFile file('paf.keystore')
-            storePassword 'pafarena'
-            keyAlias 'paf'
-            keyPassword 'pafarena'
+            storeFile file(System.getenv("PAF_STORE_FILE") ?: 'paf.keystore')
+            storePassword System.getenv("PAF_STORE_PASS") ?: 'pafarena'
+            keyAlias System.getenv("PAF_KEY_ALIAS") ?: 'paf'
+            keyPassword System.getenv("PAF_KEY_PASS") ?: 'pafarena'
         }
     }
 
