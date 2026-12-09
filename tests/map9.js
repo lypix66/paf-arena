@@ -93,13 +93,18 @@ const ok = (c, m, d) => { console.log((c ? '  OK    ' : '  ÉCHEC ') + m + (d !=
   await start('real');
   const T0 = await pg.evaluate(() => { const A = window.__paf; A.PL().prot = 1e9; return A.G.ents.filter(e => e.isBot).length; });
   const track = {}; let maxStill = 0;
-  for (let t = 0; t < 75; t += 1.5) {
-    await pg.waitForTimeout(1500);
+  // échantillonnage en temps de jeu simulé (G.t) : le pas est plafonné à 0,05 s, donc sur une machine lente
+  // (CI sans GPU) 75 s réelles ne font qu'une fraction de partie ; plafond de 6 min en temps réel
+  const gt0 = await pg.evaluate(() => window.__paf.G.t), wall0 = Date.now();
+  for (let t = 1.5; t <= 75; t += 1.5) {
+    if (Date.now() - wall0 > 360000) { console.log('  plafond de temps réel atteint à', t, 's de jeu'); break; }
+    await pg.waitForFunction(tt => window.__paf.G.t >= tt, gt0 + t, {timeout: 120000, polling: 100});
     const st = await pg.evaluate(() => window.__paf.G.ents.filter(e => e.isBot).map((e, i) => ({i, a: e.alive, x: e.pos.x, z: e.pos.z, y: e.pos.y, tgt: !!(e.ai && e.ai.vis)})));
     for (const s of st) { const k = track[s.i] || (track[s.i] = {x: s.x, z: s.z, still: 0, cells: new Set()}); if (s.a && !s.tgt && Math.hypot(s.x - k.x, s.z - k.z) < .15) k.still += 1.5; else k.still = 0; maxStill = Math.max(maxStill, k.still); k.x = s.x; k.z = s.z; k.cells.add(Math.round(s.x / 3) + ',' + Math.round(s.z / 3)); }
   }
   const G = await pg.evaluate(() => { const A = window.__paf, G = A.G; return {state: G.state, scores: G.scores, kills: G.ents.reduce((s, e) => s + e.kills, 0)}; });
   const cov = new Set(); Object.values(track).forEach(k => k.cells.forEach(c => cov.add(c)));
+  console.log('  temps de jeu simulé', (await pg.evaluate(() => window.__paf.G.t) - gt0).toFixed(1) + ' s en', ((Date.now() - wall0) / 1000).toFixed(0) + ' s réelles');
   console.log('  bots', T0, 'éliminations', G.kills, 'zones visitées', cov.size, 'immobilité max', maxStill + ' s');
   ok(T0 >= 4 && G.kills >= 3, 'les bots combattent (' + G.kills + ' éliminations)');
   ok(maxStill <= 9, 'aucun bot bloqué plus de 9 s sans cible', maxStill);
