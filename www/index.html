@@ -2882,6 +2882,7 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   const face=(m,sgn)=>{const k=m==='ext'?'siding':m==='brick'?'brickp':'iplaster',c=m==='ext'?SID[s]:m==='brick'?0xc8b8a8:PLC;
    if(ax===0)put(k,B,mx,yc,mz+sgn*d/4,0,0,0,w,h,d/2,c,k==='siding'?1.2:2);else put(k,B,mx+sgn*w/4,yc,mz,0,0,0,w/2,h,d,c,k==='siding'?1.2:2)};
   face(mA,-1);face(mB,1);
+  if(y1>HW-.01)for(const [m,sgn] of [[mA,-1],[mB,1]])if(m==='int'){if(ax===0)put('none',B,mx,HW-.05,mz+sgn*(d/2+.04),0,0,0,w,.1,.08,0xf2efe8);else put('none',B,mx+sgn*(w/2+.04),HW-.05,mz,0,0,0,.08,.1,d,0xf2efe8)}// corniche
   // plinthe intérieure / soubassement extérieur
   for(const [m,sgn] of [[mA,-1],[mB,1]]){if(y0>.01)continue;const ins=m==='int',hh=ins?.09:.38,c=ins?0x5a4636:0x8a8680,k=ins?'none':'concrete',o2=ins?.012:.02;
    if(ax===0)put(k,B,mx,hh/2,mz+sgn*(d/2+o2/2),0,0,0,w,hh,o2,c);else put(k,B,mx+sgn*(w/2+o2/2),hh/2,mz,0,0,0,o2,hh,d,c)}};
@@ -2892,6 +2893,10 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   if(kind==='w'){const out=inA?1:-1;o(0,y0-.03,out*.04,w+.2,.06,T+.14,tc);// appui saillant
    o(0,y0+(y1-y0)/2,0,.05,y1-y0,.05,tc);o(0,y0+(y1-y0)*.55,0,w,.05,.05,tc);// croisillon
    for(const sg of [-1,1])o(sg*(w/2+.36),(y0+y1)/2,out*(T/2+.03),.62,y1-y0+.1,.04,SHUT[s]);// volets
+   {const iv=-out,ii=ax===0?inside(x,z+iv*.5):inside(x+iv*.5,z);if(ii){const dv=iv*(T/2+.06);// côté pièce : radiateur à ailettes, rideaux plissés, tringle
+    o(0,.42,dv,1.0,.5,.05,0xe6e4de);for(let i=0;i<11;i++)o(-.45+i*.09,.42,dv+iv*.03,.035,.56,.05,0xf0eee8);o(-.52,.2,dv,.05,.05,.12,0xd0d0d0);
+    const CU=[0xc8b494,0x9aa6ae][s];for(const sg of [-1,1])for(let k=0;k<3;k++)o(sg*(w/2+.06+k*.13),1.32,dv+iv*(.02+(k%2)*.035),.15,2.2,.03,CU);
+    o(0,2.46,dv+iv*.04,w+.95,.035,.035,0x3a3632)}}
    if(zr()<.6){const n=2+Math.floor(zr()*3),ins=inA?-1:1;for(let i=0;i<n;i++)put('glass',B,x+(ax===0?(zr()-.5)*w:ins*(.3+zr()*.6)),.01,z+(ax===1?(zr()-.5)*w:ins*(.3+zr()*.6)),0,zr()*3,0,.1+zr()*.15,.006,.08+zr()*.12,0x9ab0b8)}}
   if(kind==='d'){const inn=inA?-1:1,hx=ax===0?(-w/2+.05):0,c=DOORC[s];// battant ouvert à 100° contre le mur intérieur
    if(ax===0)put('none',B,x-w/2+.03,1.05,z+inn*(T/2+.47),0,0,0,.045,2.1,.9,c);else put('none',B,x+inn*(T/2+.47),1.05,z-w/2+.03,0,0,0,.9,2.1,.045,c)}};
@@ -2946,12 +2951,15 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   if(R.chim){const [hc,hz]=R.chim,px=cx(hc),pz=cz(hz);const ch2=rise*.75+.9;put('brickp',B,px,CT+ch2/2,pz,0,0,0,.7,ch2,.7,0xb07a64,1.5);put('concrete',B,px,CT+ch2+.05,pz,0,0,0,.84,.1,.84,0x6a6660)}
  }
  // ---- escalier extérieur vers la terrasse : marches de 30 cm (montée automatique des corps), palier maçonné
- for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c),x=cx(c),z=cz(r),s=side(z);
+ // rambarde ajourée : main courante, lisse intermédiaire, poteaux tous les 75 cm (la collision reste une paroi pleine)
+ const rail=(px,pz,alongZ,len)=>{const RC=0x2a2c2e;for(const [y,t] of [[CT+1,.05],[CT+.5,.03]])put('metal',B,px,y,pz,0,0,0,alongZ?t:len,t,alongZ?len:t,RC,1);
+  const n=Math.max(2,Math.round(len/.75));for(let i=0;i<=n;i++){const u=-len/2+i*len/n;put('metal',B,px+(alongZ?0:u),CT+.5,pz+(alongZ?u:0),0,0,0,.04,1,.04,RC,1)}};
+for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c),x=cx(c),z=cz(r),s=side(z);
   if(ch==='Z'){// bloc maçonné sous le palier, relié à la terrasse
    const dir=g(r,c-1)==='#'?-1:1,xa=dir<0?x-CS+T/2:x-CS/2,xb=dir<0?x+CS/2:x+CS-T/2;box(xa,z-CS/2,xb,z+CS/2,CT,'rwall');put('brickp',B,(xa+xb)/2,CT/2,z,0,0,0,xb-xa,CT,CS,0xc8b4a4,1.6);
    put('concrete',B,(xa+xb)/2,CT+.02,z,0,0,0,xb-xa+.04,.06,CS+.04,0x8a8680,2);
-   const xr=dir<0?xb:xa;box(xr-.04,z-CS/2,xr+.04,z+CS/2,CT+1,'rwall').min.y=CT;put('metal',B,xr,CT+.5,z,0,0,0,.05,1,CS,0x2a2c2e,1);// garde-corps
-   const zr2=g(r-1,c)==='z'?z+CS/2-.04:z-CS/2+.04;box(xa,zr2-.04,xb,zr2+.04,CT+1,'rwall').min.y=CT;put('metal',B,(xa+xb)/2,CT+.5,zr2,0,0,0,xb-xa,1,.05,0x2a2c2e,1)}
+   const xr=dir<0?xb:xa;box(xr-.04,z-CS/2,xr+.04,z+CS/2,CT+1,'rwall').min.y=CT;rail(xr,z,1,CS);// garde-corps
+   const zr2=g(r-1,c)==='z'?z+CS/2-.04:z-CS/2+.04;box(xa,zr2-.04,xb,zr2+.04,CT+1,'rwall').min.y=CT;rail((xa+xb)/2,zr2,0,xb-xa)}
   if(ch==='z'){const up=g(r-1,c)==='Z'?-1:1,n=10,run=CS/n,hs=CT/n,wl=g(r-1,c-1)==='#'||g(r+1,c-1)==='#'||g(r,c-1)==='#'?-1:1,sx0=wl<0?x-CS/2:x-.3,sx1=wl<0?x+.3:x+CS/2;// monte vers le palier, côté garage
    for(let i=0;i<n;i++){const y1=hs*(i+1),zA=z+(-up)*CS/2+up*run*i,zB=zA+up*run,za=Math.min(zA,zB),zb=Math.max(zA,zB);box(sx0,za,sx1,zb,y1,'stair');
     put('concrete',B,(sx0+sx1)/2,y1/2,(za+zb)/2,0,0,0,sx1-sx0,y1,zb-za,0xa8a49c,1.5)}
@@ -2968,13 +2976,13 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   const dir=wallDir(r,c,ch==='S'?'w#':'#w')||[-1,0];
   if(ch==='S'){const f=frameAt(r,c,dir,.9);PM('sofa',f,0,0);PB(f,0,0,.92,.45,.75);FB(f,0,0,0,1.8,.75,.9,0x5a6a7a);
    const ft=frameAt(r,c,dir,.6,0);const tv=1.35;PM('ctable',ft,0,tv,0,Math.PI/2);PB(ft,0,tv,.62,.3,.4);FB(ft,0,tv,0,1.2,.4,.6,0x6a4a32);
-   const fs=frameAt(r,c,dir,.5,1.25);PM('stable',fs,0,0);PB(fs,0,0,.28,.25,.56)}
+   const fs=frameAt(r,c,dir,.5,1.25);PM('stable',fs,0,0);PB(fs,0,0,.28,.25,.56);const fr=frameAt(r,c,dir,1.7,0);put('carpet',B,fr.px-fr.dc*.75,.03,fr.pz-fr.dr*.75,0,fr.a,0,2.4,.012,1.7,RP?new THREE.Color(2.4,1.3,1.0):0xa85a48,1.5)}
   if(ch==='V'){const f=frameAt(r,c,dir,.62);PM('cabinet',f,0,0);PB(f,0,0,.6,.31,1.18);FB(f,0,0,0,1.2,1.18,.6,0x8a7a5a);PM('tv',f,0,.02,1.18);
    const f2=frameAt(r,c,dir,.3,-1.05);PM('frame',f2,0,.13,1.5)}
   if(ch==='H'){const f=frameAt(r,c,dir,.58,-.5);PM('books',f,0,0);PB(f,0,0,.69,.3,2.06);FB(f,0,0,0,1.37,2.06,.58,0x6a4a2a);
    const f2=frameAt(r,c,dir,.4,.75);PM('pshelf',f2,0,0);PB(f2,0,0,.26,.2,1.12)}
   if(ch==='B'){const f=frameAt(r,c,dir,.9,-.3);PM('bed',f,0,0);PB(f,0,0,.99,.45,.6);FB(f,0,0,0,1.98,.6,.9,0xc8c0b0);
-   const fn=frameAt(r,c,dir,.5,1.1);PM('nstand',fn,0,0);PB(fn,0,0,.26,.26,.62);const fp=frameAt(r,c,dir,.04,-.3);PM('frame',fp,0,0,1.35)}
+   const fn=frameAt(r,c,dir,.5,1.1);PM('nstand',fn,0,0);PB(fn,0,0,.26,.26,.62);const fr=frameAt(r,c,dir,1.4,-.3);put('carpet',B,fr.px-fr.dc*1.1,.03,fr.pz-fr.dr*1.1,0,fr.a,0,2.2,.012,1.3,RP?new THREE.Color(1.5,1.8,2.3):0x6a7a9a,1.5);const fp=frameAt(r,c,dir,.04,-.3);PM('frame',fp,0,0,1.35)}
   if(ch==='K'){// cuisine : plan de travail sur toute la case, gazinière, placards hauts, hotte
    const f=frameAt(r,c,dir,.64);PB(f,0,0,CS/2,.32,.92);
    for(const u of [-1.05,-.35,.35,1.05])if(Math.abs(u-.35)>.01){const xk=f.px+f.ca*u,zk=f.pz-f.sa*u;put('none',B,xk,.45,zk,0,f.a,0,.7,.88,.6,0xe8e4da);put('tiles',B,xk,.91,zk,0,f.a,0,.72,.04,.64,0x3a3a3c,.6);
@@ -2985,18 +2993,30 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
    const xs=f.px-f.ca*1.05,zs=f.pz+f.sa*1.05;put('metal',B,xs,.93,zs,0,f.a,0,.5,.02,.38,0xa8acb0,1)}
   if(ch==='C'){const f=frameAt(r,c,dir,.45,-.7);PM('tchest',f,0,0);PB(f,0,0,.36,.21,.65);const f2=frameAt(r,c,dir,.5,.6);PM('shelf',f2,0,0,0,0,.09);PB(f2,0,0,.55,.26,1.95);
    const f3=frameAt(r,c,dir,.6,-.7);ph.push({m:'tyre',x:f3.px-f3.dc*.9,z:f3.pz-f3.dr*.9,a:zr()*6})}}
+ // ---- mobilier d'appoint le long des murs pleins des pièces (bande de 1,4 m) : jamais près d'une porte, un seul meuble par case
+ for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c);if(!'ikr'.includes(ch))continue;
+  let nearDoor=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if('dG'.includes(g(r+a,c+b)))nearDoor=true;if(nearDoor||zr()<.35)continue;
+  const ds=D4.filter(([dr,dc])=>g(r+dr,c+dc)==='#'&&r+dr>0&&c+dc>0&&r+dr<rows-1&&c+dc<cols-1);if(!ds.length)continue;
+  const dir=ds[Math.floor(zr()*ds.length)],u=(zr()-.5)*1.1,fl=fOf(r,c),k=zr();
+  if(fl==='itiles'){const f=frameAt(r,c,dir,.62,u);PM('cabinet',f,0,0);PB(f,0,0,.6,.31,1.18);FB(f,0,0,0,1.2,1.18,.6,0x8a7a5a)}
+  else if(fl==='carpet'){if(k<.5){const f=frameAt(r,c,dir,.4,u);PM('pshelf',f,0,0);PB(f,0,0,.26,.2,1.12)}else{const f=frameAt(r,c,dir,.5,u);PM('nstand',f,0,0);PB(f,0,0,.26,.26,.62);const f2=frameAt(r,c,dir,.04,u);PM('frame',f2,0,0,1.45)}}
+  else{if(k<.4){const f=frameAt(r,c,dir,.58,u);PM('books',f,0,0);PB(f,0,0,.69,.3,2.06);FB(f,0,0,0,1.37,2.06,.58,0x6a4a2a)}
+   else if(k<.75){const f=frameAt(r,c,dir,.62,u);PM('cabinet',f,0,0);PB(f,0,0,.6,.31,1.18);FB(f,0,0,0,1.2,1.18,.6,0x8a7a5a);const f2=frameAt(r,c,dir,.04,u);PM('frame',f2,0,0,1.6)}
+   else{const f=frameAt(r,c,dir,.5,u);PM('stable',f,0,0);PB(f,0,0,.28,.25,.56);const f2=frameAt(r,c,dir,.04,u);PM('frame',f2,0,0,1.5)}}}
  // ---- extérieur : route, trottoirs, allées, haies, clôtures, arbres, véhicules, mobilier de jardin
  const road=(r,c)=>g(r,c)===',';
  for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c),x=cx(c),z=cz(r),s=side(z);
-  if(road(r,c)||'vUb'.includes(ch)&&(road(r,c-1)||road(r,c+1))){put('road',B,x,.008,z,0,0,0,CS,.016,CS,0xffffff,4);if(road(r,c))continue}
+  const onRd='vUb'.includes(ch)&&(road(r,c-1)||road(r,c+1));// véhicule / barrière posés sur la chaussée : ni trottoir ni bordure sous eux
+  if(road(r,c)||onRd){put('road',B,x,.008,z,0,0,0,CS,.016,CS,0xffffff,4);if(road(r,c))continue}
   if(ch===':'){put('walk',B,x,.02,z,0,0,0,CS,.04,CS,0xd8d4cc,2);}
   if(isIn(r,c)||isW(r,c))continue;
   // trottoir + bordure le long de la chaussée
-  for(const [dr,dc] of D4)if(road(r+dr,c+dc)){const sw=1.7;if(dr)put('walk',B,x,.06,z+dr*(CS/2-sw/2),0,0,0,CS,.12,sw,0xcfcac0,2);else put('walk',B,x+dc*(CS/2-sw/2),.06,z,0,0,0,sw,.12,CS,0xcfcac0,2);
+  if(!onRd)for(const [dr,dc] of D4)if(road(r+dr,c+dc)){const sw=1.7;if(dr)put('walk',B,x,.06,z+dr*(CS/2-sw/2),0,0,0,CS,.12,sw,0xcfcac0,2);else put('walk',B,x+dc*(CS/2-sw/2),.06,z,0,0,0,sw,.12,CS,0xcfcac0,2);
    if(dr)put('concrete',B,x,.08,z+dr*(CS/2-.06),0,0,0,CS,.16,.14,0xb8b4aa,1);else put('concrete',B,x+dc*(CS/2-.06),.08,z,0,0,0,.14,.16,CS,0xb8b4aa,1)}
   const ori=(set,fb)=>set.includes(g(r,c-1))||set.includes(g(r,c+1))?0:set.includes(g(r-1,c))||set.includes(g(r+1,c))?1:fb;
   if(ch==='h'){const o=ori('h',zr()<.5?0:1),L=CS*.94,hh=1.15;if(o)box(x-.5,z-L/2,x+.5,z+L/2,hh,'hedge');else box(x-L/2,z-.5,x+L/2,z+.5,hh,'hedge');
-   put('hedge',B,x,hh/2,z,0,o?Math.PI/2:0,0,L,hh,1,0x6a8a4a,1.2);for(let i=0;i<4;i++)put('hedge',K.SP||B,x+(o?0:(i-1.5)*.7),hh-.05+zr()*.12,z+(o?(i-1.5)*.7:0),0,0,0,.9,.4,.9,0x5a7a3e,1)}
+   put('hedge',blobGeo(4,.07,6,1+(r+c)%3,1),x,hh/2,z,0,o?Math.PI/2:0,0,L+.08,hh,1.02,0x648645,1.2);// haie taillée : arêtes arrondies, surface feuillue irrégulière
+   for(let i=0;i<3;i++)put('hedge',blobGeo(2,.25,2,i+1),x+(o?(zr()-.5)*.3:(i-1)*.95),hh-.1+zr()*.08,z+(o?(i-1)*.95:(zr()-.5)*.3),0,zr()*3,0,.95,.36,.8,0x5a7a3e,1)}
   if(ch==='f'){const o=ori('f#',0),L=CS;if(o)box(x-.08,z-L/2,x+.08,z+L/2,1.05,'fence');else box(x-L/2,z-.08,x+L/2,z+.08,1.05,'fence');
    const n=13;for(let i=0;i<n;i++){const u=(i-(n-1)/2)*(L/n);put('siding',B,x+(o?0:u),.5,z+(o?u:0),0,0,0,o?.04:.12,1,o?.12:.04,0xece8e0,.6)}
    for(const y of [.3,.8])put('siding',B,x,y,z+(o?0:.06),0,0,0,o?.05:L,.08,o?L:.05,0xe4e0d8,.8)}
@@ -3014,7 +3034,7 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   if(ch==='c'){box(x-.9,z-.6,x+.9,z+.6,1.3,'crate').m='wood';ph.push({m:'crate2',x:x-.4,z,a:(zr()-.5)*.3,s:1.5});ph.push({m:'crate2',x:x+.45,z,a:(zr()-.5)*.3,s:1.5});ph.push({m:'crate2',x,z,y:.67,a:(zr()-.5)*.6,s:1.5})}
   if(ch==='m'){box(x-.6,z-.4,x+.6,z+.4,1.1,'crate').m='metal';ph.push({m:'can',x:x-.3,z,a:zr()*6});ph.push({m:'can',x:x+.35,z:z+.05,a:zr()*6});ph.push({m:'bag',x:x+.2,z:z+.6,a:zr()*6})}
   // détails de jardin sans collision : touffes, tuyaux, nains, regards
-  if(ch==='.'&&zr()<.18)for(let i=0;i<3;i++)put('hedge',K.SP||B,x+(zr()-.5)*2.4,.08,z+(zr()-.5)*2.4,0,zr()*3,0,.4+zr()*.4,.2,.4+zr()*.4,0x4a6a32,1)}
+  if(ch==='.'&&zr()<.18)for(let i=0;i<3;i++)put('hedge',blobGeo(2,.3,2,i+2,1),x+(zr()-.5)*2.4,.08,z+(zr()-.5)*2.4,0,zr()*3,0,.4+zr()*.4,.2,.4+zr()*.4,0x4a6a32,1)}
  // marquage au sol de la chaussée (axe central en pointillés + bords)
  for(let r=1;r<rows-1;r++){let any=false;for(let c=1;c<cols-1;c++)if(road(r,c))any=true;if(!any)continue;
   const mid=road(r-1,1)&&road(r+1,1);for(let c=1;c<cols-1;c++){const x=cx(c),z=cz(r);if(!road(r,c)&&!'vUb'.includes(g(r,c)))continue;
@@ -3030,18 +3050,74 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   for(let i=0;i<=n;i++){const u=-len/2+i*len/n,x=ax2?px:px+u,z=ax2?pz+u:pz;put('metal',K.CY||B,x,1.3,z,0,0,0,.08,2.6,.08,0x6a6e70,1)}
   put('fence',B,px,1.25,pz,0,0,0,ax2?.03:len,2.3,ax2?len:.03,0xffffff,1);
   for(const y of [2.65,2.8])put('metal',B,px,y,pz,0,0,0,ax2?.02:len,.02,ax2?len:.02,0x4a4c4e,1)}
+ resGrass(grid,rows,cols,cx,cz,zr,grp,isW,isIn,road);
  resBackdrop(W,H,zr,put,B,K)}
-// arbre feuillu procédural : tronc, branches maîtresses, houppier en grappes
-function leafTree(x,z){const K=leafTree.K,r=leafTree.r;const h=3+r()*1.2,lean=(r()-.5)*.12,la=r()*TAU;
- K.put('bark',K.CY6||BOXG,x,h/2,z,lean,la,0,.36,h,.36,0x6a5c50,1);
- for(let i=0;i<7;i++){const a=r()*TAU,d=.4+r()*1.3,y=h+.2+r()*1.8,s=1.4+r()*1.1;K.put('leaf',K.SP||BOXG,x+Math.cos(a)*d,y,z+Math.sin(a)*d,r(),r()*3,r(),s,s*.8,s,[0x5a7a3a,0x4e6e34,0x6a8a44][i%3],1.1)}}
-// camion fourgon (cabine + caisse) : deux boîtes de collision
-function resTruck(x,z,flip){const K=leafTree.K,box=leafTree.box,B=BOXG,o=(k,lx,y,lz,w,h,d,c,uv)=>K.put(k,B,x+lx*flip,y,z+lz,0,0,0,w,h,d,c,uv);
+// volumes organiques partagés (haies taillées, houppiers) : superellipsoïde bruitée, normales analytiques lissées (aucune arête vive)
+// p : 2 = sphère, 4 = boîte arrondie ; amp : amplitude du bruit ; det : finesse de l'icosaèdre ; flat : fond aplati (posé au sol)
+const BLOBG={};
+function blobGeo(p,amp,det,seed,flat){const k=[p,amp,det,seed,flat].join('_');if(BLOBG[k])return BLOBG[k];
+ const g=new THREE.IcosahedronGeometry(.5,det),P=g.attributes.position,N=g.attributes.normal,v=new V3(),n=new V3(),q=seed*1.7;
+ const nz=(x,y,z)=>.55*Math.sin(x*7.1+q)*Math.sin(y*6.3+q*2.1)*Math.sin(z*7.7+q*.7)+.3*Math.sin(x*15.3+y*3.1+q*3)*Math.sin(z*13.7-y*5.2+q)+.15*Math.sin(x*29+z*23+y*19+q*5);
+ for(let i=0;i<P.count;i++){v.set(P.getX(i),P.getY(i),P.getZ(i)).normalize();const ax=Math.abs(v.x),ay=Math.abs(v.y),az=Math.abs(v.z);
+  const r=1/Math.pow(Math.pow(ax,p)+Math.pow(ay,p)+Math.pow(az,p),1/p);n.set(Math.sign(v.x)*Math.pow(ax*r,p-1),Math.sign(v.y)*Math.pow(ay*r,p-1),Math.sign(v.z)*Math.pow(az*r,p-1)).normalize();
+  const d=1+amp*nz(v.x,v.y,v.z);v.multiplyScalar(.5*r*d);if(flat&&v.y<-.42){v.y=-.5;n.set(0,-1,0)}P.setXYZ(i,v.x,v.y,v.z);N.setXYZ(i,n.x,n.y,n.z)}
+ return BLOBG[k]=g}
+// herbe : touffes à brins dessinés (une texture), deux cartes croisées par touffe, une seule InstancedMesh ; sans collision ni ombre portée
+function resGrass(grid,rows,cols,cx,cz,zr,grp,isW,isIn,road){const g=(r,c)=>(grid[r]||'')[c]||'#',free='.tPqhfo',L=[];
+ for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c);if(!free.includes(ch)||isIn(r,c)||isW(r,c)||road(r,c))continue;
+  const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isW(r+a,c+b)||'#fh'.includes(g(r+a,c+b))),n=(edge?18:9)+Math.floor(zr()*6);
+  for(let i=0;i<n;i++)L.push([cx(c)+(zr()-.5)*2.8,cz(r)+(zr()-.5)*2.8,zr()])}
+ if(!L.length)return;
+ const t=ctex(128,128,(q,w,h)=>{q.clearRect(0,0,w,h);for(let i=0;i<46;i++){const x=6+Math.random()*116,hh=50+Math.random()*76,lean=(Math.random()-.5)*34,bw=2.5+Math.random()*3;
+   const sh=70+Math.random()*60,dry=Math.random();q.fillStyle=dry<.45?`rgb(${sh*1.25|0},${sh*1.15|0},${sh*.62|0})`:`rgb(${sh*.82|0},${sh*1.02|0},${sh*.5|0})`;q.beginPath();q.moveTo(x-bw,h);q.quadraticCurveTo(x+lean*.3,h-hh*.6,x+lean,h-hh);q.quadraticCurveTo(x+lean*.3+1,h-hh*.6,x+bw,h);q.fill()}},false);
+ if(RP)t.encoding=THREE.sRGBEncoding;
+ const pg=new THREE.PlaneGeometry(1,1);pg.translate(0,.5,0);const p2=pg.clone().rotateY(Math.PI/2),geo=new THREE.BufferGeometry();
+ for(const a of ['position','normal','uv'])geo.setAttribute(a,new THREE.Float32BufferAttribute([...pg.attributes[a].array,...p2.attributes[a].array],a==='uv'?2:3));
+ geo.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);// normales vers le haut : éclairage homogène des brins
+ const nn=geo.attributes.normal;for(let i=0;i<nn.count;i++)nn.setXYZ(i,0,1,0);
+ const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:RP?new THREE.Color(.62,.6,.5):0xd8d4c0});
+ const im=new THREE.InstancedMesh(geo,m,L.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new V3(),Pp=new V3(),E=new THREE.Euler();
+ L.forEach(([x,z,k],i)=>{const s=.22+k*.3;E.set((zr()-.5)*.2,zr()*TAU,0);Q.setFromEuler(E);M4.compose(Pp.set(x,0,z),Q,S.set(s*1.3,s,s*1.3));im.setMatrixAt(i,M4)});
+ im.frustumCulled=false;im.receiveShadow=true;im.castShadow=false;grp.add(im)}
+// tronc conique partagé (plus large à la base)
+const TRUNKG=new THREE.CylinderGeometry(.32,.5,1,9);
+// arbre feuillu procédural : tronc conique, empattement, branches maîtresses, houppier en grappes organiques (aucune sphère lisse)
+function leafTree(x,z){const K=leafTree.K,r=leafTree.r;const h=3+r()*1.2,lean=(r()-.5)*.12,la=r()*TAU,R0=.19+r()*.06;
+ K.put('bark',TRUNKG,x,h/2,z,lean,la,0,R0*2,h,R0*2,0x6a5c50,1);K.put('bark',TRUNKG,x,.15,z,0,la,0,R0*3.4,.3,R0*3.4,0x5a4c42,1);
+ const nb=3+Math.floor(r()*2),tips=[];for(let i=0;i<nb;i++){const a=la+i/nb*TAU+(r()-.5)*.6,b=.55+r()*.4,l=1+r()*.9,y0=h*(.62+r()*.3),dx=Math.sin(b)*Math.cos(a),dy=Math.cos(b),dz=Math.sin(b)*Math.sin(a);
+  const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),new V3(dx,dy,dz)),'YXZ');
+  K.put('bark',TRUNKG,x+dx*l/2,y0+dy*l/2,z+dz*l/2,e.x,e.y,e.z,R0*.9,l,R0*.9,0x64564a,1);
+  tips.push([x+dx*l,y0+dy*l,z+dz*l])}
+ const C=[0x56763a,0x4a6a32,0x62843f,0x5a7c36];tips.push([x,h+.5,z]);
+ for(let i=0;i<10;i++){const t=tips[i%tips.length],s=1.15+r()*.9,ox=(r()-.5)*1.1,oz=(r()-.5)*1.1,oy=(r()-.2)*.8;
+  K.put('leaf',blobGeo(2,.22,3,(i%4)+1),t[0]+ox,t[1]+oy+.2,t[2]+oz,r()*.4,r()*TAU,r()*.4,s*1.15,s*.82,s*1.05,C[i%4],1.1)}}
+// camion fourgon (cabine + caisse) : deux boîtes de collision ; cabine profilée (capot, pare-brise incliné, arêtes arrondies),
+// roues avec jantes, pare-chocs, calandre, phares, rétroviseurs, réservoir, caisse à raidisseurs et portes arrière
+const CABG=(()=>{const sh=new THREE.Shape();sh.moveTo(1.5,.42);sh.lineTo(3.5,.42);sh.quadraticCurveTo(3.6,.42,3.6,.6);sh.lineTo(3.6,1.08);sh.quadraticCurveTo(3.58,1.16,3.4,1.18);
+ sh.lineTo(3.0,1.24);sh.lineTo(2.72,2.12);sh.quadraticCurveTo(2.66,2.26,2.5,2.27);sh.lineTo(1.5,2.27);sh.lineTo(1.5,.42);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:2.2,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2,curveSegments:6});g.translate(0,0,-1.1);return g})();
+function resTruck(x,z,flip){const K=leafTree.K,box=leafTree.box,B=BOXG,CY=K.CY||B,ry=flip<0?Math.PI:0,o=(k,lx,y,lz,w,h,d,c,uv,geo,rx,rz)=>K.put(k,geo||B,x+lx*flip,y,z+lz,rx||0,ry,rz||0,w,h,d,c,uv);
  box(x-3.6,z-1.2,x+3.6,z+1.2,3.3,'car').m='metal';
- o('metal',-.9,1.95,0,5.2,2.7,2.4,0xd8d6d0,2);o('none',-.9,.45,0,5.4,.3,2.3,0x2a2a2a);// caisse + longeron
- o('metal',2.45,1.25,0,1.9,1.6,2.3,0x9a3a2a,1.2);o('metal',2.9,.55,0,2.3,.7,2.35,0x8a3226,1.2);o('glass',3.42,1.55,0,.06,.8,2.0,0x1a2228);
- for(const sg of [-1,1]){o('glass',2.55,1.55,sg*1.16,1.2,.7,.04,0x1a2228);for(const lx of [-2.6,-1.4,2.8])K.put('none',K.CY||B,x+lx*flip,.48,z+sg*1.05,0,0,Math.PI/2,.96,.3,.96,0x161616)}
- o('none',-3.52,1.9,0,.06,2.5,2.3,0xb8b6b0);o('none',3.62,.55,0,.08,.3,2.2,0x3a3a3a)}
+ const BODY=0xdcdad4,CAB=0x6e2a22,DK=0x1e1e1e;
+ // caisse : panneaux + raidisseurs verticaux + cadre, châssis, porte arrière à deux battants
+ o('metal',-.95,2.0,0,5.1,2.6,2.36,BODY,2);
+ for(let i=0;i<=8;i++){const lx=-3.45+i*.625;for(const sg of [-1,1])o('metal',lx,2.0,sg*1.19,.07,2.6,.04,0xc4c2bc,1)}
+ for(const y of [.72,3.28])o('metal',-.95,y,0,5.14,.08,2.42,0xb0aea8,1);
+ o('none',-3.52,2.0,0,.05,2.5,2.3,0xc8c6c0);o('none',-3.56,2.0,0,.02,2.5,.03,0x4a4a4a);for(const sg of [-1,1])for(const y of [1.2,2.8])o('metal',-3.56,y,sg*.55,.04,.08,.18,0x6a6a6a,1);
+ o('none',-.4,.55,0,6.4,.2,1.0,DK);for(const sg of [-1,1])o('none',-.4,.62,sg*.6,6.4,.18,.08,0x2a2a2a);
+ // cabine profilée
+ K.put('none',CABG,x,0,z,0,ry,0,1,1,1,CAB,1.2);
+ for(const sg of [-1,1]){o('glass',2.1,1.72,sg*1.17,.95,.62,.03,0x1a2228);o('none',1.55,1.25,sg*1.18,.04,1.7,.03,0x5a2018);// vitre latérale, joint de porte
+  o('none',2.25,1.15,sg*1.18,.25,.04,.03,0x2a2a2a);// poignée
+  o('none',2.95,1.95,sg*1.36,.06,.32,.18,0x1a1a1a);o('none',2.92,1.95,sg*1.25,.2,.03,.03,0x1a1a1a)}// rétroviseurs
+ const ws=Math.atan2(.28,.88);o('glass',2.88,1.7,0,.04,.86,2.0,0x1a2228,1,B,0,ws);// pare-brise incliné
+ o('none',3.63,.82,0,.05,.42,1.5,0x2a2a2a);for(let i=0;i<5;i++)o('metal',3.66,.66+i*.085,0,.02,.025,1.46,0x8a8a8a,1);// calandre
+ for(const sg of [-1,1]){o('glow',3.64,.88,sg*.92,.03,.16,.3,0xfff4d8);o('none',3.64,.66,sg*.95,.03,.08,.2,0xd08020)}// phares, clignotants
+ o('none',3.66,.38,0,.12,.2,2.36,0x2a2a2a);o('none',-3.55,.5,0,.1,.18,2.3,0x2a2a2a);for(const sg of [-1,1])o('glow',-3.6,.6,sg*1.0,.03,.12,.2,0xc02018);// pare-chocs, feux
+ o('metal',.9,.65,1.0,.42,1.0,.42,0x8a8c8e,1,CY,0,Math.PI/2);// réservoir
+ // roues : pneu + jante + moyeu ; garde-boue
+ for(const sg of [-1,1])for(const lx of [-2.6,-1.5,2.75]){o('none',lx,.48,sg*1.04,.96,.3,.96,0x161616,1,CY,Math.PI/2);o('metal',lx,.48,sg*1.2,.48,.03,.48,0x6a6a6a,1,CY,Math.PI/2);o('none',lx,.48,sg*1.22,.18,.03,.18,0x3a3a3a,1,CY,Math.PI/2)}
+ for(const sg of [-1,1])o('none',-3.3,.5,sg*1.05,.04,.5,.4,0x1a1a1a)}
 // arrière-plan : collines désertiques, poteaux électriques, château d'eau, tour d'observation (aucun lieu réel)
 function resBackdrop(W,H,zr,put,B,K){const R=Math.max(W,H)*.5;
  for(let i=0;i<26;i++){const a=i/26*TAU+zr()*.2,d=R+60+zr()*90,s=30+zr()*50;put('dirt',K.SP||B,Math.cos(a)*d,-s*.18,Math.sin(a)*d*.9,0,zr()*3,0,s*2.2,s*(.35+zr()*.3),s*1.6,0xc8a888,8)}

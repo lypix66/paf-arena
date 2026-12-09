@@ -80,3 +80,25 @@ Les textures sont téléchargées en 1k, puis converties en JPG.
 | Kenney.nl, Quaternius, KayKit (Kay Lousberg), Sketchfab, itch.io, 3dvalley | **Inaccessibles** depuis l'environnement de développement (connexion refusée par le pare-feu réseau) | Non téléchargées. Kenney, Quaternius et KayKit sont en CC0 et restent de bons candidats si l'accès réseau est ouvert. |
 | github.com/petroulacl/fps-buildings-env-kit, github.com/Touhid-HZ/shooter-asset-library | API GitHub inaccessible (403) | **Licence non vérifiée, donc non intégrées.** |
 | Remakes de cartes célèbres (Nuketown, Shipment, Rust, Dust II…) | Non téléchargés | Droits incompatibles : géométrie et identité appartiennent à leurs éditeurs. Consultés uniquement comme principes de conception (symétrie, rue centrale, maisons traversantes). |
+
+## Phase 10 : sources réexaminées pour les cartes
+
+Pour cette phase, aucun nouveau fichier tiers n'a été intégré dans les cartes. Les améliorations du Site d'essai sont des créations procédurales originales : végétation, camion, rambardes, finitions intérieures. S'y ajoutent les objets Poly Haven déjà présents, réutilisés.
+
+| Source | Accès | Licence vérifiée | Décision |
+|---|---|---|---|
+| github.com/petroulacl/fps-buildings-env-kit : packs Kenney (City Kit Suburban, Modular Buildings, Tiny Town, City Kit Roads, Desert Shooter) | Clone git accessible | **CC0 1.0** : fichiers `License.txt` d'origine de Kenney présents dans chaque pack | **Non intégrés.** Style jouet (couleurs unies, toits verts, proportions arrondies), incompatible avec la direction réaliste en PBR de PAF ARENA. Licence sûre : utilisables pour un futur mode stylisé. |
+| Même dépôt : `environment/vegetation/polypizza-stylized-nature-gltf` (attribué à Quaternius) | Clone git accessible | **Non vérifiée.** Le CC0 n'est affirmé que dans le README du dépôt tiers. Aucun fichier de licence, et les fichiers viennent d'une redistribution (poly.pizza). | **Rejeté** : droits incertains. Style low-poly de toute façon. |
+| Même dépôt : textures ambientCG, HDRI Poly Haven | Clone git accessible | CC0 (politique des deux sites) | Non nécessaires : les mêmes familles de matériaux Poly Haven sont déjà intégrées. |
+| Poly Haven, catalogue de modèles (API) | Accessible | CC0 | Végétation examinée : `shrub_02` à `04`, `fir_sapling`, `tree_stump_01`, `fern_02`. **Non intégrée** : 17 000 à 2,3 millions de triangles par plante, feuillage à transparence par carte, trop lourd pour un S24 à 60 i/s. Aucun véhicule en dehors de `covered_car`, déjà présent. |
+| Kenney.nl, 3dassets.dev, Sketchfab, itch.io, Quaternius.com | Refusés par le pare-feu réseau (403 / pas de réponse) | — | Non téléchargés. |
+| github.com/JaronKBragg | Dépôt introuvable ou privé (authentification demandée) | — | Non téléchargé. |
+
+### Créations procédurales originales ajoutées (Site d'essai)
+
+- **Haies taillées et houppiers** : volumes organiques (superellipsoïde bruitée, normales lissées), à la place des boîtes et des sphères lisses.
+- **Arbres** : tronc conique avec empattement et branches maîtresses orientées.
+- **Herbe sèche en touffes** : texture de brins dessinée dans le code, cartes croisées, une seule `InstancedMesh`.
+- **Camion fourgon** : cabine profilée avec capot et pare-brise incliné, roues à jantes, calandre, phares, rétroviseurs, réservoir, caisse à raidisseurs.
+- **Rambardes ajourées** des toits-terrasses.
+- **Intérieurs** : corniches, radiateurs à ailettes, rideaux plissés et tringles, tapis, mobilier d'appoint Poly Haven (déjà présent) le long des murs pleins.
