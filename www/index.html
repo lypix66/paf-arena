@@ -2186,17 +2186,17 @@ const WRIG={
  ak:{L:.88,mz:[-.5,.085],top:{t:'ak',z:[.23,.0]},thr:.035,mag:'part',butt:1,ej:[.1,.105]},
  rak:{L:.88,mz:[-.5,.036],top:{t:'pic',z:[.13,-.09]},thr:.05,mag:'part',butt:1,lock:['under'],ej:[.08,.07],base:{optic:'Viseur holographique d\'origine',under:'Module tactique intégré'}},
  sn:{L:1.15,mz:[-.5,.023],butt:1,lock:['optic','muzzle','under'],ej:[.1,.04],base:{optic:'Lunette d\'origine',muzzle:'Silencieux intégré',under:'Bipied et lampe intégrés'}},
- pi:{L:.23,mz:[-.476,.15],top:{t:'slide',z:[.16,-.02]},bot:{t:'pdc',z:[-.27,-.44]},mag:'part',lock:['muzzle'],ej:[.05,.19],base:{muzzle:'Compensateur intégré'}},
+ pi:{L:.23,mz:[-.476,.15],top:{t:'slide',z:[.16,-.02]},bot:{t:'pdc',z:[-.27,-.44]},mag:'part',lock:['muzzle'],no:['mag:ext'],ej:[.05,.19],base:{muzzle:'Compensateur intégré',mag:'Chargeur long d\'origine'}},
  de:{L:.27,mz:[-.5,.02],top:{t:'pic',z:[-.1,-.42]},ej:[.1,.06]},
  det:{L:.17,mz:[-.5,.035]},
  webley:{L:.28,mz:[-.5,.023]},
  scorp:{L:.29,mz:[-.35,-.113],thr:0,ej:[-.08,-.03]},
  sten:{L:.76,mz:[-.5,.052],mx:.126,thr:0,ej:[-.1,.07]},
- smgb:{L:.46,mz:[-.5,-.056],thr:0,mag:[-.05,-.15,-.3],lock:['optic'],ej:[-.15,.0],base:{optic:'Lunette d\'origine'}},
+ smgb:{L:.46,mz:[-.5,-.056],thr:0,mag:[.072,-.005,-.32],lock:['optic'],ej:[-.15,.0],base:{optic:'Lunette d\'origine'}},
  dbs:{L:.66,mz:[-.5,.056]},
  m60:{L:1.1,mz:[-.5,.023],butt:1,ej:[.05,.03]},
- hunt:{L:.97,mz:[-.5,.07],top:{t:'base',z:[.13,-.01]},butt:1,ej:[.07,.085]},
- lee:{L:1.13,mz:[-.5,.072],top:{t:'base',z:[.13,.0]},butt:1,cut:[[-.05,.012,-.012,.016]],ej:[.12,.085]}};
+ hunt:{L:.97,mz:[-.5,.07],top:{t:'base',z:[.14,.02]},butt:1,ej:[.07,.085]},
+ lee:{L:1.13,mz:[-.5,.072],top:{t:'base',z:[.165,.06]},butt:1,cut:[[-.02,.062,-.012,.012]],ej:[.12,.085]}};
 /* métadonnées des accessoires (m) : montage accepté, empreinte, hauteur d'axe optique au-dessus du rail, dimensions */
 const AMETA={
  optic:{rds:{on:['pic','ak','slide'],len:.05,axis:.03,w:.032},holo:{on:['pic','ak'],len:.088,axis:.034,w:.05},x3:{on:['pic','ak','base'],len:.2,axis:.042,w:.046}},
@@ -2205,7 +2205,7 @@ const AMETA={
  under:{vgrip:{on:['pic'],len:.04,h:.095},agrip:{on:['pic'],len:.08,h:.035},laser:{on:['pic','pdc'],len:.055,h:.03}},
  mag:{ext:{add:.05},fast:{add:.012}},
  stock:{pad:{t:.02},light:{t:.008}}};
-function attOk(id,s,o){if(o==='base')return true;const S=WRIG[id],M=AMETA[s]&&AMETA[s][o];if(!S||!M)return false;if(S.lock&&S.lock.includes(s))return false;
+function attOk(id,s,o){if(o==='base')return true;const S=WRIG[id],M=AMETA[s]&&AMETA[s][o];if(!S||!M)return false;if(S.lock&&S.lock.includes(s))return false;if(S.no&&S.no.includes(s+':'+o))return false;
  const pis=WD[id].kind==='pistol';
  if(s==='optic')return !!(S.top&&M.on.includes(S.top.t));
  if(s==='muzzle')return S.thr!=null&&!(M.rifle&&pis);
@@ -2314,7 +2314,8 @@ function attBuild(g,id,a){
   if(t.t==='ak'){// embase latérale type « queue d'aronde » : plaque sur le flanc gauche + pont au-dessus du couvercle de culasse + rail
    const zm=(zr+zf)/2,h=.02;aV(G,.005,.034,.07,.0015,T.m,-.0215,yb-.012,zm);aV(G,.006,h+.008,.05,.0015,T.m,-.019,yb+h/2-.004,zm);aV(G,.036,.006,.07,.002,T.m,-.002,yb+h-.003,zm);aRail(G,Math.max(.07,len+.01),T.m,0,yb+h+.0035,zm);yb+=h+.0035;zc=zm}
   else if(t.t==='base'){// embases vissées sur le boîtier
-   for(const dz of [-.045,.045])aV(G,.02,.006,.022,.0015,T.m,0,yb+.003,zc+dz);yb+=.006}
+   // chaque embase sonde la surface sous sa propre emprise et descend jusqu'au boîtier (pas de pièce en l'air)
+   for(const dz of [-.045,.045]){const ys=M.probe(true,zc+dz-.011,zc+dz+.011),y0=ys!=null?Math.min(ys,yb):yb,h=yb+.006-y0+.001;aV(G,.02,h,.022,.0015,T.m,0,y0-.001+h/2,zc+dz)}yb+=.006}
   else if(t.t==='slide'){aV(G,.022,.004,len+.006,.001,T.m,0,yb+.002,zc);yb+=.004}
   const O=sub(0,yb,zc),mH=yb-t.y;O.name='opt';
   if(o==='rds'){// micro point rouge (boîtier tube, protège-tourelles, clamp)
@@ -2367,11 +2368,11 @@ function attBuild(g,id,a){
    for(const m of ms){const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count,mw=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);
     for(let k=0;k<n;k+=1){const i=I?I.getX(k):k;if(!src){const zs=Pp.getZ(i),ys=Pp.getY(i);if(zs>S.mag[0]||zs<S.mag[1]||ys>S.mag[2]+.12)continue}v.fromBufferAttribute(Pp,i).applyMatrix4(mw);pts.push(v.x,v.y,v.z)}}
    if(pts.length>9){if(!mat){const mm=g.children.find(m=>m.isMesh);mat=mm&&mm.material}let y0=9,y1=-9;for(let k=1;k<pts.length;k+=3){y0=Math.min(y0,pts[k]);y1=Math.max(y1,pts[k])}
-    const sl=(a0,a1)=>{let x=0,y=0,z=0,n=0,x0=9,x1=-9,z0=9,z1=-9;for(let k=0;k<pts.length;k+=3){const yy=pts[k+1];if(yy<y0+(y1-y0)*a0||yy>y0+(y1-y0)*a1)continue;x+=pts[k];y+=yy;z+=pts[k+2];n++;x0=Math.min(x0,pts[k]);x1=Math.max(x1,pts[k]);z0=Math.min(z0,pts[k+2]);z1=Math.max(z1,pts[k+2])}return n?{c:new V3(x/n,y/n,z/n),w:x1-x0,d:z1-z0}:null};
+    const sl=(a0,a1)=>{let x=0,y=0,z=0,n=0,x0=9,x1=-9,z0=9,z1=-9;for(let k=0;k<pts.length;k+=3){const yy=pts[k+1];if(yy<y0+(y1-y0)*a0||yy>y0+(y1-y0)*a1)continue;x+=pts[k];y+=yy;z+=pts[k+2];n++;x0=Math.min(x0,pts[k]);x1=Math.max(x1,pts[k]);z0=Math.min(z0,pts[k+2]);z1=Math.max(z1,pts[k+2])}return n?{c:new V3((x0+x1)/2,y/n,(z0+z1)/2),w:x1-x0,d:z1-z0}:null};
     // fond réel du chargeur : on ignore les petites pièces isolées sous la semelle (fragments du modèle source)
     {const mid=sl(.3,.6);if(mid)for(let yy=y0;yy<y0+(y1-y0)*.3;yy+=.004){let z0=9,z1=-9;for(let k=1;k<pts.length;k+=3)if(pts[k]>=yy&&pts[k]<yy+.006){z0=Math.min(z0,pts[k+1]);z1=Math.max(z1,pts[k+1])}if(z1-z0>=mid.d*.6){y0=yy;break}}}
-    const b=sl(0,.1),m2=sl(.3,.45)||sl(.5,.75)||sl(.8,1);if(b&&m2){const d=b.c.clone().sub(m2.c).normalize(),add=(pis?.6:1)*AMETA.mag[a.mag].add,an=Math.atan2(-d.z,-d.y);
-     const E=new THREE.Group(),tt=Math.max(0,(b.c.y-y0)/Math.max(.25,-d.y))-.003;E.position.copy(b.c).addScaledVector(d,tt);E.rotation.x=an;G.add(E);
+    const b=sl(0,.1),m2=sl(.3,.45)||sl(.5,.75)||sl(.8,1);if(b&&m2){const d=b.c.clone().sub(m2.c).normalize();if(-d.y<.8)d.set(0,-1,0);const add=(pis?.6:1)*AMETA.mag[a.mag].add,an=Math.atan2(-d.z,-d.y);
+     const E=new THREE.Group(),tt=Math.max(0,(b.c.y-y0)/-d.y)-.003;E.position.copy(b.c).addScaledVector(d,tt);E.rotation.x=an;G.add(E);
      if(a.mag==='ext'){aV(E,Math.max(.014,b.w*.94),add,Math.max(.02,b.d*.9),.002,matAvg(mat)||T.p,0,-add/2,0);aV(E,b.w*1.06,.007,b.d*1.06,.002,T.p,0,-add-.0035,0)}
      else{aV(E,b.w*.9,.005,b.d*.95,.0015,T.p,0,-.0025,0);const tab=aV(E,.012,.012,.006,.001,T.t,0,-.009,b.d*.35);tab.rotation.x=.4}
      if(par){g.updateMatrixWorld(true);par.attach(E)}}}}}
