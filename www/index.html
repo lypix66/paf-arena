@@ -2027,6 +2027,13 @@ function buildSoldierReal(col,wid,skin='usine',showcase=false,look=null){
 const HDT={};
 /* ---- modèles 3D importés (models/*.txt = géométrie base64, *_c/_n/_m.jpg = textures) ---- */
 const XM={},XM_P={},XM_BASE='models/';
+// redressement à l'import : certains modèles sources sont livrés inclinés (AR : rail et canon en pente de ~5°).
+// On corrige l'orientation de la géométrie elle-même, puis on renormalise la longueur à 1 : tout le reste (gabarit, points
+// d'attache, mains, visée) travaille alors dans un repère où l'axe du canon est horizontal.
+const XROT={ar15:-.089};
+function xmLevel(key,geo){const a=XROT[key];if(!a)return geo;const b=new THREE.Box3();
+ for(const k in geo){geo[k].rotateX(a);geo[k].computeBoundingBox();b.union(geo[k].boundingBox)}
+ const sc=1/(b.max.z-b.min.z),cz=(b.max.z+b.min.z)/2;for(const k in geo){geo[k].translate(0,0,-cz);geo[k].scale(sc,sc,sc);geo[k].computeBoundingBox();geo[k].computeBoundingSphere()}return geo}
 function xmParse(buf){const dv=new DataView(buf),jl=dv.getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),h=Math.ceil((jl+4)/4)*4,out={};
  for(const p of meta.parts){const N=p.n,qp=new Int16Array(buf,h+p.op,N*3),qn=new Int8Array(buf,h+p.on,N*3),idx=p.i32?new Uint32Array(buf,h+p.oi,p.ni):new Uint16Array(buf,h+p.oi,p.ni);
   const pos=new Float32Array(N*3),nr=new Float32Array(N*3);for(let i=0;i<N*3;i++){const j=i%3;pos[i]=p.pmin[j]+(qp[i]+32768)/65535*p.pd[j];nr[i]=qn[i]/127}
@@ -2039,7 +2046,7 @@ const xmFetch=url=>fetch(url).then(r=>r.ok?r.text():null).then(t=>{if(!t)return 
 function xmTex(url,srgb){return new Promise(res=>{new THREE.TextureLoader().load(url,t=>{if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;res(t)},undefined,()=>res(null))})}
 // o.tex : {partie: clé de texture}, o.col : {partie: [r,g,b]} pour les parties sans texture, o.n/o.e : normales / émissif
 function xmLoad(key,o={}){if(XM_P[key])return XM_P[key];
- return XM_P[key]=(async()=>{const buf=await xmFetch(XM_BASE+key+'.txt');if(!buf)return null;const geo=xmParse(buf),mats={},tcache={};
+ return XM_P[key]=(async()=>{const buf=await xmFetch(XM_BASE+key+'.txt');if(!buf)return null;const geo=xmLevel(key,xmParse(buf)),mats={},tcache={};
   const texSet=tk=>tcache[tk]||(tcache[tk]=Promise.all([xmTex(XM_BASE+tk+'_c.jpg',1),o.n===0?null:xmTex(XM_BASE+tk+'_n.jpg'),xmTex(XM_BASE+tk+'_m.jpg'),o.e?xmTex(XM_BASE+tk+'_e.jpg',1):null]));
   for(const part in geo){const tk=(o.tex&&o.tex[part])||(o.tex?null:key);
    if(tk){const [c,n,m,e]=await texSet(tk);const mat=new THREE.MeshStandardMaterial({map:c,normalMap:n,aoMap:m,roughnessMap:m,metalnessMap:m,roughness:1,metalness:1,envMapIntensity:o.env||1});if(e){mat.emissive=new THREE.Color(0xffffff);mat.emissiveMap=e;mat.emissiveIntensity=o.ei||1.5}const tn=o.tint&&o.tint[part];if(tn)mat.color.setRGB(tn[0],tn[1],tn[2]);mats[part]=mat}
@@ -2047,7 +2054,7 @@ function xmLoad(key,o={}){if(XM_P[key])return XM_P[key];
   return XM[key]={geo,mats,mat:mats[Object.keys(mats)[0]]}})()}
 // version allégée (couleurs par sommet) pour les armes des bots
 const XL={},XL_P={};
-function xlLoad(key){return XL_P[key]||(XL_P[key]=xmFetch(XM_BASE+key+'_lod.txt').then(b=>{if(!b)return null;const l=xmParse(b).lod,s=new THREE.BufferGeometry();
+function xlLoad(key){return XL_P[key]||(XL_P[key]=xmFetch(XM_BASE+key+'_lod.txt').then(b=>{if(!b)return null;const l=xmLevel(key,xmParse(b)).lod,s=new THREE.BufferGeometry();
  for(const a of ['position','normal'])s.setAttribute(a,l.attributes[a]);s.setIndex(l.index);s.setAttribute('color',new THREE.BufferAttribute(l.attributes.color.array.map(v=>Math.pow(v,1/2.2)),3));return XL[key]={l,s}}))}
 /* ---- arsenal : uniquement des armes à modèle 3D importé ---- */
 const XMW={
@@ -2093,10 +2100,11 @@ function xmMat(X,sk){const o=xmMats(X,sk);return o[Object.keys(o)[0]]}
 function xWeapon(id,sk){
  const W=XMW[id],X=XM[W.k],F=xfit(id),t=new THREE.Group(),U=t.userData;Object.assign(U,JSON.parse(JSON.stringify(F.ud)));
  const mz=new THREE.Object3D();t.add(mz);U.muzzle=mz;U.mag=null;U.pump=null;U.xm=1;
- const gb=new THREE.Box3();for(const k in X.geo)gb.union(X.geo[k].boundingBox);X.fl=X.fl||Object.values(X.geo);const fr=xFront(X.fl,gb),{s,px,py,pz}=xPlace(W,F,gb,fr),mats=xmMats(X,sk);
- for(const k in X.geo){const m=new THREE.Mesh(X.geo[k],mats[k]);m.scale.setScalar(s);m.position.set(px,py,pz);m.castShadow=true;t.add(m);if(k==='mag')U.mag=m}
- mz.position.set(px+fr.x*s,py+(W.my!=null?W.my:fr.y)*s,pz+gb.min.z*s-.01);
- if(W.hr)U.hands.r=W.hr;if(W.hl)U.hands.l=W.hl;if(W.sightY!=null)U.sightY=W.sightY;if(W.adsZ!=null)U.adsZ=W.adsZ;U.adsRx=W.adsRx||0;
+ const gb=new THREE.Box3();for(const k in X.geo)gb.union(X.geo[k].boundingBox);X.fl=X.fl||Object.values(X.geo);const R=xRig(id,gb,X.fl,'hi'),mats=xmMats(X,sk);
+ for(const k in X.geo){const m=new THREE.Mesh(X.geo[k],mats[k]);m.userData.src=X.geo[k];m.scale.setScalar(R.s);m.position.copy(R.p);m.castShadow=true;t.add(m);if(k==='mag')U.mag=m}
+ U.rigR=R.old?null:R;U.rigFl=X.fl;
+ if(R.old){const fr=xFront(X.fl,gb);mz.position.set(R.p.x+fr.x*R.s,R.p.y+(W.my!=null?W.my:fr.y)*R.s,R.p.z+gb.min.z*R.s-.01)}else{const q=R.T(R.m);mz.position.set(q.x,q.y,q.z-.004);U.hands=R.hands}
+ if(W.hr)U.hands.r=W.hr;if(W.hl)U.hands.l=W.hl;if(W.sightY!=null)U.sightY=R.sightY!=null?R.sightY:W.sightY;if(R.sOpt)U.sOpt=R.sOpt;if(W.adsZ!=null)U.adsZ=W.adsZ;U.adsRx=W.adsRx||0;
  return t}
 function vWeapon(id,sk,ot){const W=XMW[id];if(W&&XM[W.k])return xWeapon(id,sk);if(W)xmLoadW(id).then(x=>x&&xmReady(id));return buildWeapon(id,sk,ot)}
 /* ================= ARMURERIE : accessoires (modèles procéduraux + effets sur l'arme) ================= */
@@ -2157,104 +2165,225 @@ function adsSolve(g,id,a){const U=g.userData,d=WD[id];if(!d||(!U.sR&&U.sightY==n
   for(let k=0;k<n;k++){const i=I?I.getX(k):k;v.fromBufferAttribute(Pp,i).applyMatrix4(M);const y=s*(v.y*c-v.z*sn)-sy,z=s*(v.y*sn+v.z*c)-sz,x=s*v.x-sx;
    if(x*x+y*y<rr*rr&&z+pf.clr>need)need=z+pf.clr}});
  E=Math.min(Math.max(E,need),Math.max(E,pf.max));U.adsZ=-E-sz;U.adsE=E;U.adsK=pf.k;U.adsNeed=need}
-// réglages par arme : zones du modèle à retirer quand on remplace un accessoire intégré, emplacements interdits, ancrages forcés [z,y]
-const GA={
- ar:{o:[-.03,-.002],rm:{optic:[[-.22,.16,-.001,1]],under:[[-.61,-.35,-1,-.034]]},base:{optic:'Viseur reflex d\'origine',under:'Poignée d\'origine'}},
- smgb:{o:[-.12,.03],rm:{optic:[[-.33,-.015,.034,1]]},base:{optic:'Lunette d\'origine'},mb:[0,-.329,.035,.022]},
- sn:{no:['optic','muzzle','barrel'],base:{optic:'Lunette d\'origine'}},
- dbs:{no:['muzzle','barrel','mag.ext']},m4:{o:[-.09,.069],rm:{optic:[[.03,.095,.07,1],[-.40,-.345,.062,1]]},mb:[-.072,-.168,.05,.024]},sten:{no:['mag.ext']},de:{no:['mag.ext']},lee:{no:['mag.ext']},
- det:{no:['muzzle','optic','mag.ext']},webley:{no:['muzzle','optic','mag.ext']},
- m60:{no:['mag.ext']},hunt:{no:['mag.ext']},
- scorp:{no:['mag.ext']},
-};
-function attOk(id,s,o){if(o==='base')return true;const k=WD[id].kind,no=(GA[id]&&GA[id].no)||[];if(no.includes(s)||no.includes(s+'.'+o))return false;
- if(k==='pistol'&&(s==='barrel'||s==='stock'||(s==='under'&&o!=='laser')||(s==='optic'&&o!=='rds')))return false;
- if(k==='shotgun'&&s==='optic'&&o==='x3')return false;return true}
+/* ================= ASSEMBLAGE NORMALISÉ DES ARMES (phase 10) =================
+ Repère racine de chaque arme : axe du canon sur x = 0, bouche vers -z, haut +y, unités = mètres réels.
+ WRIG[id] : relevé fait une fois sur le modèle source (unités du modèle normalisé, longueur 1, bouche vers -z) :
+  L     longueur hors tout réelle (m) : l'échelle en découle (avant : calquée sur l'ancien modèle procédural)
+  mz    [z,y] bouche sur l'axe du canon ; mx : x de l'axe quand le modèle est décalé (Sten)
+  top   {t,z:[arrière,avant]} montage supérieur : 'pic' rail existant, 'ak' embase latérale générée,
+        'base' embases + colliers générés (fusils sans rail), 'slide' plaque de culasse (pistolet)
+  bot   {t,z:[arrière,avant]} montage inférieur : 'pic' rail existant, 'pdc' rail de pistolet
+  thr   bouche filetée : longueur du cache-flamme d'origine (retiré quand on visse un accessoire) ; absent = non filetée
+  brl   canon interchangeable ; mag : 'part' (pièce séparée) ou [zArr,zAv,yBas] ; butt : talon plat (plaque de couche)
+  lock  emplacements occupés par une pièce intégrée (lunette, silencieux, module) ;
+  rm    {slot:[[z0,z1,y0,y1]]} zones du modèle retirées quand l'emplacement reçoit un accessoire ; cut : zones toujours retirées
+  base  noms des pièces d'origine ; ej : [z,y] fenêtre d'éjection */
+const WRIG={
+ ar:{L:.89,mz:[-.5,.071],top:{t:'pic',z:[.22,-.02]},bot:{t:'pic',z:[-.02,-.24]},thr:.055,brl:1,mag:'part',butt:1,ej:[.13,.065],
+  rm:{optic:[[-.005,.5,.1025,1],[-.12,-.005,.108,1]],under:[[-.45,-.245,-1,.043]]},base:{optic:'Viseur reflex d\'origine',under:'Poignée d\'origine'}},
+ m4:{L:.84,mz:[-.5,.022],top:{t:'pic',z:[.17,-.21]},bot:{t:'pic',z:[-.03,-.21]},thr:.045,brl:1,mag:[.175,.005,-.21],butt:1,ej:[.06,.035],
+  rm:{optic:[[.175,.24,.06,1]]}},
+ ak:{L:.88,mz:[-.5,.085],top:{t:'ak',z:[.23,.0]},thr:.035,mag:'part',butt:1,ej:[.1,.105]},
+ rak:{L:.88,mz:[-.5,.036],top:{t:'pic',z:[.13,-.09]},thr:.05,mag:'part',butt:1,lock:['under'],ej:[.08,.07],base:{optic:'Viseur holographique d\'origine',under:'Module tactique intégré'}},
+ sn:{L:1.15,mz:[-.5,.023],butt:1,lock:['optic','muzzle','under'],ej:[.1,.04],base:{optic:'Lunette d\'origine',muzzle:'Silencieux intégré',under:'Bipied et lampe intégrés'}},
+ pi:{L:.23,mz:[-.476,.15],top:{t:'slide',z:[.16,-.02]},bot:{t:'pdc',z:[-.27,-.44]},mag:'part',lock:['muzzle'],ej:[.05,.19],base:{muzzle:'Compensateur intégré'}},
+ de:{L:.27,mz:[-.5,.02],top:{t:'pic',z:[-.1,-.42]},ej:[.1,.06]},
+ det:{L:.17,mz:[-.5,.035]},
+ webley:{L:.28,mz:[-.5,.023]},
+ scorp:{L:.29,mz:[-.35,-.113],thr:0,ej:[-.08,-.03]},
+ sten:{L:.76,mz:[-.5,.052],mx:.126,thr:0,ej:[-.1,.07]},
+ smgb:{L:.46,mz:[-.5,-.056],thr:0,mag:[-.05,-.15,-.3],lock:['optic'],ej:[-.15,.0],base:{optic:'Lunette d\'origine'}},
+ dbs:{L:.66,mz:[-.5,.056]},
+ m60:{L:1.1,mz:[-.5,.023],butt:1,ej:[.05,.03]},
+ hunt:{L:.97,mz:[-.5,.07],top:{t:'base',z:[.13,-.01]},butt:1,ej:[.07,.085]},
+ lee:{L:1.13,mz:[-.5,.072],top:{t:'base',z:[.13,.0]},butt:1,cut:[[-.05,.012,-.012,.016]],ej:[.12,.085]}};
+/* métadonnées des accessoires (m) : montage accepté, empreinte, hauteur d'axe optique au-dessus du rail, dimensions */
+const AMETA={
+ optic:{rds:{on:['pic','ak','slide'],len:.05,axis:.03,w:.032},holo:{on:['pic','ak'],len:.088,axis:.034,w:.05},x3:{on:['pic','ak','base'],len:.2,axis:.042,w:.046}},
+ muzzle:{comp:{len:.056,thr:1},supp:{len:.17,thr:1},brake:{len:.058,thr:1,rifle:1}},
+ barrel:{long:{len:.1},heavy:{len:.075}},
+ under:{vgrip:{on:['pic'],len:.04,h:.095},agrip:{on:['pic'],len:.08,h:.035},laser:{on:['pic','pdc'],len:.055,h:.03}},
+ mag:{ext:{add:.05},fast:{add:.012}},
+ stock:{pad:{t:.02},light:{t:.008}}};
+function attOk(id,s,o){if(o==='base')return true;const S=WRIG[id],M=AMETA[s]&&AMETA[s][o];if(!S||!M)return false;if(S.lock&&S.lock.includes(s))return false;
+ const pis=WD[id].kind==='pistol';
+ if(s==='optic')return !!(S.top&&M.on.includes(S.top.t));
+ if(s==='muzzle')return S.thr!=null&&!(M.rifle&&pis);
+ if(s==='barrel')return !!S.brl;
+ if(s==='under')return !!(S.bot&&M.on.includes(S.bot.t));
+ if(s==='mag')return !!S.mag;
+ if(s==='stock')return !!S.butt;return false}
 function attOf(id){const a=(P.att&&P.att[id])||{},o={};for(const s of ATT_SLOTS){const v=a[s];o[s]=v&&ATT[s].o[v]&&attOk(id,s,v)&&wLvl(id)>=(ATT[s].o[v].lvl||1)?v:'base'}return o}
 const attKey=a=>a?ATT_SLOTS.map(s=>a[s]).join('.'):'';
 const retOf=w=>{const o=w.att&&w.att.optic;if(o==='rds'||o==='holo')return o;if(o==='base'||!o){if(w.id==='ar')return 'rds';if(w.id==='rak')return 'holo'}return null};
-const attName=(id,s,o)=>o==='base'&&GA[id]&&GA[id].base&&GA[id].base[s]||ATT[s].o[o].n;
+const attName=(id,s,o)=>o==='base'&&WRIG[id]&&WRIG[id].base&&WRIG[id].base[s]||ATT[s].o[o].n;
 function attDef(id,a){const d=Object.assign({},WD[id]);let rec=1,spr=1,rng=1,spd=1,adsT=0,rel=1,mag=1,ads=1;
  for(const s of ATT_SLOTS){const m=ATT[s].o[a[s]]&&ATT[s].o[a[s]].m;if(!m)continue;rec*=m.rec||1;spr*=m.spr||1;rng*=m.rng||1;spd*=m.spd||1;adsT+=m.adsT||0;rel*=m.rel||1;mag*=m.mag||1;ads*=m.ads||1;if(m.scope)d.scope=1;if(m.sup)d.sup=1}
  d.recoil*=rec;d.spread*=spr;d.ads*=ads;d.range*=rng;d.fall=[d.fall[0]*rng,d.fall[1]*rng,d.fall[2]];d.speed*=spd;d.adsTime=Math.max(.06,d.adsTime+adsT);d.rel*=rel;
  if(mag!==1){d.mag=Math.round(d.mag*mag);d.res=Math.round(d.res*mag)}
  if(a.optic==='x3')d.adsFov=Math.min(d.adsFov,.42);return d}
-// ancrages calculés par lancer de rayons sur le modèle (haut du boîtier, dessous du garde-main, talon, bas du chargeur)
-const GAC={},_grc=new THREE.Raycaster();
-function gaHit(ms,o,d){_grc.set(o,d);_grc.far=3;const h=_grc.intersectObjects(ms,false);return h.length?h[0].point:null}
-function gaAnch(id,g){const k=id+'|'+(g.userData.rmk||'');if(GAC[k])return GAC[k];
- g.updateMatrixWorld(true);const ms=g.children.filter(o=>o.isMesh),bb=new THREE.Box3();ms.forEach(m=>bb.expandByObject(m));
- const C=GA[id]||{},pis=WD[id].kind==='pistol',M=g.userData.muzzle.position.clone();if(C.mz){M.z=C.mz[0];M.y=C.mz[1]}
- const R=bb.max.z,L=R-M.z,top=z=>{let y=null;for(const x of [-.007,0,.007]){const p=gaHit(ms,new V3(x,1,z),new V3(0,-1,0));if(p&&(y==null||p.y>y))y=p.y}return y},bot=z=>{const p=gaHit(ms,new V3(0,-1,z),new V3(0,1,0));return p?p.y:null};
- const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
- const oz=C.o?C.o[0]:M.z+L*(pis?.7:.6),oy=C.o?C.o[1]:med([-.024,-.012,0,.012,.024].map(d=>top(oz+d)));
- const uz=C.u?C.u[0]:M.z+L*(pis?.1:.2),uy=C.u?C.u[1]:med([-.01,0,.01].map(d=>bot(uz+d)));
- let y0=1,y1=-1;for(let y=bb.min.y;y<=bb.max.y;y+=.004){const p=gaHit(ms,new V3(0,y,R+1),new V3(0,0,-1));if(p&&p.z>R-.03){y0=Math.min(y0,y);y1=Math.max(y1,y)}}
- let mb=C.mb||null;if(!mb&&g.userData.mag){const b=new THREE.Box3().setFromObject(g.userData.mag);mb=[(b.min.z+b.max.z)/2,b.min.y,b.max.z-b.min.z,b.max.x-b.min.x,b.min.z,b.max.z]}
- return GAC[k]={M,oz,oy:oy==null?bb.max.y:oy,uz,uy:uy==null?bb.min.y:uy,st:y1>y0&&!pis?[R,(y0+y1)/2,y1-y0]:null,mb}}
-// retire les triangles d'un accessoire intégré (lunette, poignée) quand on le remplace
-function gaStrip(g,id,a){const C=GA[id];if(!C||!C.rm)return;const on=Object.keys(C.rm).filter(s=>a[s]&&a[s]!=='base');if(!on.length)return;
- const key=on.join(','),regs=on.flatMap(s=>C.rm[s]);g.userData.rmk=key;
- for(const m of g.children){if(!m.isMesh||!m.geometry.index)continue;const src=m.geometry,cache=src.__rm||(src.__rm={});
-  if(!cache[key]){const Pp=src.attributes.position,I=src.index.array,out=[],s=m.scale.x,p=m.position;
-   for(let i=0;i<I.length;i+=3){let y=0,z=0;for(let j=0;j<3;j++){y+=Pp.getY(I[i+j]);z+=Pp.getZ(I[i+j])}y=y/3*s+p.y;z=z/3*s+p.z;if(!regs.some(r=>z>r[0]&&z<r[1]&&y>r[2]&&y<r[3]))out.push(I[i],I[i+1],I[i+2])}
+/* ---- placement : échelle réelle, axe du canon recentré, main droite conservée à sa place à l'écran ----
+ T(v) = s·(v - m) + Q, avec m la bouche (source) ; Q choisi pour que la poignée tenue reste où elle était. */
+const XRIG={};
+function xRig(id,gb,fl,tag){const k=id+'|'+tag;if(XRIG[k])return XRIG[k];const W=XMW[id],S=WRIG[id],F=xfit(id);
+ const fr=xFront(fl,gb),o=xPlace(W,F,gb,fr),H=(F.ud.hands)||{r:[0,-.09,.11],l:[-.02,-.055,-.27]};
+ if(!S)return XRIG[k]={s:o.s,p:new V3(o.px,o.py,o.pz),old:1};
+ const src=q=>new V3((q[0]-o.px)/o.s,(q[1]-o.py)/o.s,(q[2]-o.pz)/o.s);
+ // axe du canon : x moyen des sommets proches de la bouche
+ let mx=S.mx,n=0;if(mx==null){mx=0;for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++)if(Pp.getZ(i)<S.mz[0]+.015&&Math.abs(Pp.getY(i)-S.mz[1])<.03){mx+=Pp.getX(i);n++}}mx=n?mx/n:0}
+ const m=new V3(mx,S.mz[1],S.mz[0]),s=S.L/(gb.max.z-gb.min.z),hr=src(H.r),Q=new V3(0,H.r[1],H.r[2]).sub(hr.clone().sub(m).multiplyScalar(s));Q.x=0;
+ const T=v=>v.clone().sub(m).multiplyScalar(s).add(Q),hl=T(src(H.l)),R={s,m,Q,T,src,S,
+  p:Q.clone().sub(m.clone().multiplyScalar(s)),hands:Object.assign({},H,{r:[H.r[0],H.r[1],H.r[2]],l:[hl.x,hl.y,hl.z]})};
+ if(W.sightY!=null){const q=T(src([0,W.sightY,0]));R.sightY=q.y;R.sOpt=q}
+ return XRIG[k]=R}
+function rigHands(id){const R=XRIG[id+'|hi']||XRIG[id+'|lo'];return R&&R.hands}
+// sondes sur le modèle source (bande centrale autour de l'axe), hors zones retirées
+function rigSurf(fl,S,z0,z1,up,band,skip){const lo=Math.min(z0,z1),hi=Math.max(z0,z1),cx=S.mx||0;let v=up?-9:9;
+ for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const z=Pp.getZ(i),x=Pp.getX(i),y=Pp.getY(i);if(z<lo||z>hi||Math.abs(x-cx)>(band||.01))continue;if(skip&&skip(y,z))continue;if(up?y>v:y<v)v=y}}
+ return Math.abs(v)>8?null:v}
+// rayon extérieur du canon (source) juste derrière la bouche (ou le cache-flamme)
+function rigBore(fl,S,z){const cx=S.mx||0,d=[];for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const pz=Pp.getZ(i);if(pz<z||pz>z+.012)continue;const dy=Pp.getY(i)-S.mz[1];if(dy>.002)continue;const r=Math.hypot(Pp.getX(i)-cx,dy);if(r<.03)d.push(r)}}
+ d.sort((a,b)=>a-b);return d.length?d[Math.floor(d.length*.7)]:.01}
+/* ---- retrait des pièces remplacées (triangles du modèle source dans une zone) ---- */
+function rigRegions(id,a){const S=WRIG[id];if(!S)return [];const R=(S.cut||[]).slice();
+ for(const s in (S.rm||{}))if(a[s]&&a[s]!=='base')R.push(...S.rm[s]);
+ if(S.thr>0&&(a.muzzle!=='base'||a.barrel!=='base'))R.push([-1,S.mz[0]+S.thr,S.mz[1]-.045,S.mz[1]+.045,(S.mx||0)-.045,(S.mx||0)+.045]);
+ return R}
+function rigStrip(g,id,a){const regs=rigRegions(id,a);if(!regs.length)return;const key=JSON.stringify(regs);
+ for(const m of g.children){if(!m.isMesh||!m.geometry.index||!m.userData.src)continue;const src=m.userData.src,cache=src.__rm||(src.__rm={});
+  if(!cache[key]){const Pp=src.attributes.position,I=src.index.array,out=[];
+   for(let i=0;i<I.length;i+=3){let x=0,y=0,z=0;for(let j=0;j<3;j++){x+=Pp.getX(I[i+j]);y+=Pp.getY(I[i+j]);z+=Pp.getZ(I[i+j])}x/=3;y/=3;z/=3;
+    if(!regs.some(r=>z>r[0]&&z<r[1]&&y>r[2]&&y<r[3]&&(r[4]==null||(x>r[4]&&x<r[5]))))out.push(I[i],I[i+1],I[i+2])}
    const ng=new THREE.BufferGeometry();for(const n in src.attributes)ng.setAttribute(n,src.attributes[n]);ng.setIndex(out);ng.boundingBox=src.boundingBox;ng.boundingSphere=src.boundingSphere;cache[key]=ng}
-  m.geometry=cache[key]}}
-let ATM=null;function atMats(){if(ATM)return ATM;const c=(h,m,r)=>new THREE.MeshStandardMaterial({color:h,metalness:m,roughness:r,envMapIntensity:.9});
- return ATM={m:c(0x1d1e22,.75,.36),p:c(0x2a2b2f,.08,.66),r:c(0x0e0e0e,0,.95),t:c(0x9c8a62,.08,.7),
-  g:new THREE.MeshStandardMaterial({color:0x9fd8ff,metalness:.2,roughness:.05,transparent:true,opacity:.1,depthWrite:false,envMapIntensity:1}),
+  m.geometry=cache[key]}
+ g.userData.rmk=key}
+/* ---- matériaux des accessoires : PBR cohérents avec les armes (aluminium anodisé, polymère, caoutchouc) ---- */
+// teinte moyenne d'un matériau texturé (atlas) : les pièces ajoutées n'ont pas d'UV cohérentes avec l'atlas du modèle
+const MAVG={};function matAvg(mt){if(!mt||!mt.map||!mt.map.image)return mt;if(MAVG[mt.uuid])return MAVG[mt.uuid];
+ const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');let r=0,g=0,b=0;
+ try{x.drawImage(mt.map.image,0,0,8,8);const d=x.getImageData(0,0,8,8).data;for(let i=0;i<256;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}}catch(e){return mt}
+ const col=new THREE.Color(r/64/255,g/64/255,b/64/255).convertSRGBToLinear();if(mt.color)col.multiply(mt.color);
+ return MAVG[mt.uuid]=new THREE.MeshStandardMaterial({color:col,roughness:.65,metalness:.15})}
+let ATM=null;function atMats(){if(ATM)return ATM;
+ const noise=(sz,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d'),im=x.createImageData(sz,sz);let s=seed;
+  for(let i=0;i<sz*sz;i++){s=(s*16807)%2147483647;const v=base+((s/2147483647)-.5)*amp;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=Math.max(0,Math.min(255,v));im.data[i*4+3]=255}
+  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t};
+ const rA=noise(128,120,60,7),rP=noise(128,175,50,11),rR=noise(64,235,30,5);
+ const c=(h,m,r,map)=>new THREE.MeshStandardMaterial({color:h,metalness:m,roughness:1,roughnessMap:map,envMapIntensity:1});
+ return ATM={m:c(0x1c1d20,.72,1,rA),m2:c(0x2b2c2f,.65,1,rA),p:c(0x232427,.05,1,rP),r:c(0x111112,0,1,rR),t:c(0x5d5547,.05,1,rP),
+  g:new THREE.MeshStandardMaterial({color:0x8fc8ee,metalness:.3,roughness:.04,transparent:true,opacity:.14,depthWrite:false,envMapIntensity:1.2}),
   red:new THREE.MeshBasicMaterial({color:0xff2414}),holo:new THREE.MeshBasicMaterial({color:0xff5a2a,side:THREE.DoubleSide}),
   beam:new THREE.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false})}}
 const aB=(G,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
 const aC=(G,rb,rf,len,m,x,y,z,seg)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rb,rf,len,seg||20),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
 const aD=(G,r,m,x,y,z,back)=>{const o=new THREE.Mesh(new THREE.CircleGeometry(r,24),m);o.position.set(x,y,z);if(back)o.rotation.y=Math.PI;G.add(o);return o};
+// révolution autour de l'axe z (profil [[r,z]...], z vers l'arrière) : suppresseurs, lunettes, poignées
+const AGC={};
+function aLathe(prof,seg){const k='L'+seg+JSON.stringify(prof);if(AGC[k])return AGC[k];const g=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),seg||24);g.rotateX(Math.PI/2);g.computeVertexNormals();return AGC[k]=g}
+const aL=(G,prof,m,x,y,z,seg)=>{const o=new THREE.Mesh(aLathe(prof,seg),m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
+// boîte à arêtes chanfreinées (profil extrudé le long de z)
+function aBev(w,h,d,c){const k='V'+[w,h,d,c].join(',');if(AGC[k])return AGC[k];const s=new THREE.Shape(),x=w/2,y=h/2;c=Math.min(c,x*.45,y*.45);
+ s.moveTo(-x+c,-y);s.lineTo(x-c,-y);s.lineTo(x,-y+c);s.lineTo(x,y-c);s.lineTo(x-c,y);s.lineTo(-x+c,y);s.lineTo(-x,y-c);s.lineTo(-x,-y+c);s.lineTo(-x+c,-y);
+ const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return AGC[k]=g}
+const aV=(G,w,h,d,c,m,x,y,z)=>{const o=new THREE.Mesh(aBev(w,h,d,c),m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
+// rail Picatinny (MIL-STD-1913) : semelle + 1 dent tous les 10 mm ; dessus du rail en y = 0
+function aRail(G,len,m,x,y,z){const R=new THREE.Group();R.position.set(x,y,z);G.add(R);aV(R,.0156,.0066,len,.0012,m,0,-.0062,0);
+ const nt=Math.max(1,Math.floor(len/.01));for(let i=0;i<nt;i++)aV(R,.0212,.003,.0052,.0011,m,0,-.0015,-len/2+(i+.5)*len/nt);return R}
+/* ---- montage : chaque accessoire est posé sur un point d'attache calculé à partir du relevé de l'arme ---- */
+function rigMounts(g,id,a){const U=g.userData,R=U.rigR,S=WRIG[id];if(!R||!S)return null;const fl=U.rigFl,T=R.T,s=R.s,regs=rigRegions(id,a);
+ const skip=(y,z)=>regs.some(r=>z>r[0]&&z<r[1]&&y>r[2]&&y<r[3]);const M={};
+ // sonde locale : surface réelle du rail sous l'emprise exacte de l'accessoire (le rail n'est pas plat sur toute sa longueur)
+ M.probe=(up,za,zb)=>{const sz=z=>(z-R.Q.z)/s+R.m.z,y=rigSurf(fl,S,sz(za),sz(zb),up,.012,skip);return y==null?null:T(new V3(S.mx||0,y,0)).y};
+ if(S.top){const [zr,zf]=S.top.z,y=rigSurf(fl,S,zr,zf,true,.012,skip);if(y!=null){const A=T(new V3(S.mx||0,y,zr)),B=T(new V3(S.mx||0,y,zf));M.top={t:S.top.t,y:A.y,z0:A.z,z1:B.z}}}
+ if(S.bot){const [zr,zf]=S.bot.z,y=rigSurf(fl,S,zr,zf,false,.012,skip);if(y!=null){const A=T(new V3(S.mx||0,y,zr)),B=T(new V3(S.mx||0,y,zf));M.bot={t:S.bot.t,y:A.y,z0:A.z,z1:B.z}}}
+ const zt=S.mz[0]+(S.thr>0&&(a.muzzle!=='base'||a.barrel!=='base')?S.thr:0),rb=rigBore(fl,S,zt+.002);M.mz=T(new V3(S.mx||0,S.mz[1],zt));M.rb=Math.max(.0055,rb*s);
+ if(S.butt){let zb=-9,y0=9,y1=-9,xw=0;for(const gg of fl){const Pp=gg.attributes.position;for(let i=0;i<Pp.count;i++)zb=Math.max(zb,Pp.getZ(i))}
+  for(const gg of fl){const Pp=gg.attributes.position;for(let i=0;i<Pp.count;i++)if(Pp.getZ(i)>zb-.035){y0=Math.min(y0,Pp.getY(i));y1=Math.max(y1,Pp.getY(i));xw=Math.max(xw,Math.abs(Pp.getX(i)-(S.mx||0)))}}
+  const A=T(new V3(0,(y0+y1)/2,zb));M.butt={z:A.z,y:A.y,h:(y1-y0)*s,w:Math.max(.03,xw*2*s)}}
+ if(S.ej){const e=T(new V3(S.mx||0,S.ej[1],S.ej[0]));M.ej=new V3(.02,e.y,e.z)}
+ return M}
 function attBuild(g,id,a){
- const U=g.userData,A=gaAnch(id,g),T=atMats(),pis=WD[id].kind==='pistol',G=new THREE.Group();G.name='att';g.add(G);
- const sub=(z,y,s)=>{const o=new THREE.Group();o.position.set(0,y,z);o.scale.setScalar(s);G.add(o);return o};
- // optique
- const o=a.optic,O=sub(A.oz,A.oy,pis?.8:1),os=pis?.8:1,PF=adsProf(id,o);O.name='opt';if(GA[id]&&GA[id].or)O.rotation.x=GA[id].or;
- if(o==='rds'){aB(O,.024,.005,.046,T.m,0,.0025,0);aB(O,.026,.005,.02,T.m,0,.0075,.014);
-  for(const sx of [-1,1])aB(O,.0035,.026,.026,T.m,sx*.0135,.018,-.008);aB(O,.031,.0035,.028,T.m,0,.0315,-.008);
-  aD(O,.0115,T.g,0,.018,-.02);aD(O,.0011,T.red,0,.018,-.019);O.userData.sp=[.018,-.02]}
- else if(o==='holo'){aB(O,.03,.008,.064,T.m,0,.004,0);aB(O,.03,.006,.024,T.m,0,.011,.019);
-  for(const sx of [-1,1])aB(O,.004,.032,.03,T.m,sx*.015,.024,-.014);aB(O,.034,.005,.034,T.m,0,.042,-.014);aB(O,.02,.008,.012,T.m,0,.012,-.026);
-  const gl=new THREE.Mesh(new THREE.PlaneGeometry(.026,.026),T.g);gl.position.set(0,.026,-.027);O.add(gl);
-  const rg=new THREE.Mesh(new THREE.RingGeometry(.0042,.0051,40),T.holo);rg.position.set(0,.026,-.026);O.add(rg);aD(O,.0007,T.holo,0,.026,-.026);O.userData.sp=[.026,-.026]}
- else if(o==='x3'){const ty=.031;aB(O,.022,.012,.075,T.m,0,.006,0);for(const dz of [-.026,.026]){aC(O,.0172,.0172,.009,T.m,0,ty,dz);aB(O,.012,.016,.009,T.m,0,.017,dz)}
-  aC(O,.0135,.0135,.1,T.m,0,ty,0);aC(O,.0135,.021,.032,T.m,0,ty,-.066);aC(O,.022,.022,.012,T.m,0,ty,-.088);aC(O,.017,.0135,.026,T.m,0,ty,.063);aC(O,.0175,.0175,.01,T.r,0,ty,.08);
-  const t1=aC(O,.0065,.0065,.012,T.m,0,ty+.019,0);t1.rotation.x=0;const t2=aC(O,.0065,.0065,.012,T.m,.019,ty,0);t2.rotation.set(0,0,Math.PI/2);
-  aD(O,.019,LENS_M,0,ty,-.0945,1);aD(O,.0155,LENS_M,0,ty,.0855);O.userData.sp=[ty,0]}
- // rehausse : le centre de l'optique doit passer au-dessus des organes de visée restants (sinon on vise dans le guidon)
- if(O.userData.sp){let need=PF.lift||0;const c=A.oy+O.userData.sp[0]*os;if(U.sF&&U.sR){const R=U.sR,F=U.sF,yl=R.y+(F.y-R.y)*(A.oz-R.z)/(F.z-R.z);need=Math.max(need,yl+.003-c)}
-  if(PF.rc!=null){const cx=U.sR?U.sR.x:U.muzzle.position.x,v=new V3(),Em=(PF.eye||.36)/.85,Cm=PF.clr/.85;let top=-1e9;for(const m of g.children){if(!m.isMesh||!m.geometry)continue;m.updateMatrix();const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count;for(let k=0;k<n;k++){v.fromBufferAttribute(Pp,I?I.getX(k):k).applyMatrix4(m.matrix);const de=Em-(v.z-A.oz);if(v.z>A.oz+.012&&de>0&&Math.abs(v.x-cx)<.02){const t=v.y+(de<Cm?ADS_CONE*Cm:PF.rc);if(t>top)top=t}}}if(top>-1e8)need=Math.max(need,Math.min(PF.lmax,top-c))}
-  if(need>.002){O.position.y+=need;aB(G,.02*os,need,.04*os,T.m,0,A.oy+need/2,A.oz);aB(G,.024*os,.003,.05*os,T.m,0,A.oy+need-.0015,A.oz)}}
- if(O.userData.sp){const m=new THREE.Object3D();m.position.set(0,O.userData.sp[0],O.userData.sp[1]);O.add(m);O.updateMatrix();m.updateMatrix();const sp=m.position.clone().applyMatrix4(O.matrix);U.sightY=sp.y;U.adsRx=0;U.sR=sp;U.sTh=-O.rotation.x}
- // canon puis bouche, à partir de la bouche d'origine
- const mz=A.M.clone(),ms=pis?.7:1,M0=mz.z;if(!(GA[id]&&GA[id].mz))mz.z+=.009;
- const part=(len,f)=>{const S=sub(mz.z,mz.y,ms);f(S);mz.z-=len*ms};
- if(a.barrel==='long')part(.1,S=>{aC(S,.0085,.0085,.1,T.m,0,0,-.05,14);aC(S,.0125,.0125,.014,T.m,0,0,-.014);aC(S,.0105,.0105,.008,T.m,0,0,-.094)});
- else if(a.barrel==='heavy')part(.075,S=>{aC(S,.0125,.0125,.075,T.m,0,0,-.0375,10);for(let k=0;k<3;k++)aC(S,.0138,.0138,.006,T.m,0,0,-.008-k*.028)});
- if(a.muzzle==='supp'){part(.165,S=>{aC(S,.011,.011,.012,T.m,0,0,-.006);aC(S,.019,.019,.15,T.m,0,0,-.085,24);aC(S,.0165,.019,.008,T.m,0,0,-.164);aD(S,.006,T.r,0,0,-.1651,1)});U.sup=1}
- else if(a.muzzle==='comp')part(.05,S=>{aC(S,.0115,.0115,.05,T.m,0,0,-.025,16);for(let k=0;k<3;k++)aB(S,.006,.004,.007,T.r,0,.0105,-.012-k*.012)});
- else if(a.muzzle==='brake')part(.046,S=>{aB(S,.03,.021,.046,T.m,0,0,-.023);for(let k=0;k<3;k++)aB(S,.032,.005,.0065,T.r,0,0,-.01-k*.013)});
- if(mz.z<M0)U.muzzle.position.copy(mz);else if(GA[id]&&GA[id].mz)U.muzzle.position.copy(mz);
- // sous le canon
- const un=a.under,Ug=sub(A.uz,A.uy,pis?.75:1);
- if(un==='vgrip'){aB(Ug,.02,.01,.034,T.m,0,-.005,0);const gr=aC(Ug,.0115,.0128,.078,T.p,0,-.047,-.003,16);gr.rotation.x=.12;const cp=aC(Ug,.0138,.0138,.007,T.m,0,-.087,-.008,16);cp.rotation.x=.12}
- else if(un==='agrip'){const m=new THREE.Mesh(extr([[.014,0],[-.062,0],[-.046,-.032],[-.002,-.014]],.02,.002),T.p2||(T.p2=Object.assign(T.p.clone(),{side:THREE.DoubleSide})));m.position.set(0,-.001,0);m.castShadow=true;Ug.add(m)}
- else if(un==='laser'){aB(Ug,.014,.007,.03,T.m,0,-.003,0);aB(Ug,.02,.018,.046,T.p,0,-.015,-.004);aD(Ug,.0045,T.red,0,-.015,-.0275,1);
-  const bm=aC(Ug,.0008,.0008,6,T.beam,0,-.015,-3.03,6);bm.castShadow=false;bm.raycast=()=>{}}
- // chargeur
- if(A.mb&&a.mag!=='base'){let [z,y,dz,dx]=A.mb,e;if(U.mag&&a.mag==='fast'){U.mag.updateMatrixWorld(true);const ms=[U.mag];let lo=null;for(let t=0;t<=1;t+=.1){const zz=A.mb[4]+(A.mb[5]-A.mb[4])*t,p=gaHit(ms,new V3(0,-1,zz),new V3(0,1,0));if(p&&(!lo||p.y<lo.y))lo=p}if(lo){z=lo.z;y=lo.y}}
-  if(a.mag==='ext'&&U.mag){const m=U.mag,s0=m.scale.x,gb=m.geometry.boundingBox,k=1.4;m.scale.y=s0*k;m.position.y+=s0*gb.max.y*(1-k)}
-  else{e=a.mag==='ext'?aB(G,Math.max(.018,(dx||.026)*.9),.05,Math.max(.03,dz*.8),T.p,0,y-.022,z):aB(G,.018,.007,.034,T.t,0,y-.003,z);if(U.mag){g.updateMatrixWorld(true);U.mag.attach(e)}}}
- // crosse
- if(A.st&&a.stock!=='base'){const [R,yc,h]=A.st;if(a.stock==='pad')aB(G,.034,h*.92,.018,T.r,0,yc,R+.007);else{aB(G,.03,h*.8,.007,T.t,0,yc,R+.002);aB(G,.012,h*.5,.006,T.r,0,yc,R+.007)}}
+ const U=g.userData,S0=WRIG[id]||{},M=rigMounts(g,id,a),T=atMats(),pis=WD[id].kind==='pistol',G=new THREE.Group();G.name='att';g.add(G);U.rig=M;if(!M)return G;
+ if(M.ej)U.rigEj=M.ej;
+ const sub=(x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);G.add(o);return o};
+ /* --- optique : posée sur le rail (existant ou généré), jamais sur une surface nue --- */
+ const o=a.optic,PF=adsProf(id,o),OM=AMETA.optic[o];
+ if(OM&&M.top){const t=M.top,len=OM.len,zr=t.z0,zf=t.z1,L=zr-zf;let yb=t.y,zc;
+  // position le long du rail : point rouge et holo vers l'arrière (dégagement de l'œil), lunette centrée
+  zc=o==='x3'?Math.min(zr-len*.35,(zr+zf)/2):Math.max(zf+len/2,zr-len/2-.012);
+  if(t.t==='ak'){// embase latérale type « queue d'aronde » : plaque sur le flanc gauche + pont au-dessus du couvercle de culasse + rail
+   const zm=(zr+zf)/2,h=.02;aV(G,.005,.034,.07,.0015,T.m,-.0215,yb-.012,zm);aV(G,.006,h+.008,.05,.0015,T.m,-.019,yb+h/2-.004,zm);aV(G,.036,.006,.07,.002,T.m,-.002,yb+h-.003,zm);aRail(G,Math.max(.07,len+.01),T.m,0,yb+h+.0035,zm);yb+=h+.0035;zc=zm}
+  else if(t.t==='base'){// embases vissées sur le boîtier
+   for(const dz of [-.045,.045])aV(G,.02,.006,.022,.0015,T.m,0,yb+.003,zc+dz);yb+=.006}
+  else if(t.t==='slide'){aV(G,.022,.004,len+.006,.001,T.m,0,yb+.002,zc);yb+=.004}
+  const O=sub(0,yb,zc),mH=yb-t.y;O.name='opt';
+  if(o==='rds'){// micro point rouge (boîtier tube, protège-tourelles, clamp)
+   aV(O,.03,.007,.044,.0015,T.m,0,.0035,0);aV(O,.008,.006,.03,.001,T.m,.017,.0035,.002);
+   aL(O,[[0,-.024],[.0135,-.024],[.0145,-.02],[.0145,.02],[.013,.024],[0,.024]],T.m,0,.026,0,28);
+   aV(O,.009,.012,.011,.002,T.m,0,.043,.004);aV(O,.012,.009,.011,.002,T.m,.0165,.026,.004);
+   aD(O,.0115,T.g,0,.026,-.0242);aD(O,.0011,T.red,0,.026,-.0236);O.userData.sp=[.026,-.024]}
+  else if(o==='holo'){// viseur holographique : boîtier batterie + capot à fenêtre
+   aV(O,.044,.012,.088,.002,T.m,0,.006,0);aV(O,.03,.012,.03,.002,T.m2,0,.018,.026);
+   for(const sx of [-1,1])aV(O,.004,.034,.05,.001,T.m,sx*.019,.03,-.016);aV(O,.042,.005,.05,.0015,T.m,0,.0475,-.016);
+   aV(O,.012,.006,.012,.001,T.p,.012,.018,.036);
+   const gl=new THREE.Mesh(new THREE.PlaneGeometry(.032,.028),T.g);gl.position.set(0,.03,-.04);O.add(gl);
+   const rg=new THREE.Mesh(new THREE.RingGeometry(.0042,.0051,40),T.holo);rg.position.set(0,.03,-.039);O.add(rg);aD(O,.0007,T.holo,0,.03,-.039);O.userData.sp=[.03,-.04]}
+  else if(o==='x3'){// lunette 3x : tube 30 mm, cloche d'objectif, tourelles, colliers sur rail ou embases
+   const ty=.042;for(const dz of [-.04,.04]){aV(O,.026,ty-.012,.016,.002,T.m,0,(ty-.012)/2,dz);aL(O,[[.0182,-.008],[.0182,.008]],T.m,0,ty,dz,28);aV(O,.006,.008,.012,.001,T.m,.02,ty-.004,dz)}
+   aL(O,[[0,-.1],[.0205,-.1],[.022,-.096],[.022,-.07],[.0155,-.05],[.0152,.045],[.0175,.06],[.0185,.09],[.0175,.1],[0,.1]],T.m,0,ty,0,32);
+   aL(O,[[.0175,.088],[.019,.092],[.019,.1],[.016,.104]],T.r,0,ty,0,28);
+   const t1=aC(O,.0075,.0075,.014,T.m,0,ty+.019,0,16);t1.rotation.x=0;const t2=aC(O,.0075,.0075,.014,T.m,.019,ty,0,16);t2.rotation.set(0,0,Math.PI/2);
+   aD(O,.0195,LENS_M,0,ty,-.1,1);aD(O,.016,LENS_M,0,ty,.1);O.userData.sp=[ty,0]}
+  // rehausse : le centre de l'optique doit passer au-dessus des organes de visée restants (même calcul qu'avant,
+  // rendue par une vraie rehausse à rail au lieu d'un bloc)
+  if(O.userData.sp){let need=Math.max(0,(PF.lift||0)-mH);const c=O.position.y+O.userData.sp[0];if(U.sF&&U.sR&&!(S0.rm&&S0.rm.optic)){const Rr=U.sR,F=U.sF,yl=Rr.y+(F.y-Rr.y)*(zc-Rr.z)/(F.z-Rr.z);need=Math.max(need,yl+.003-c)}
+   if(PF.rc!=null){const cx=0,v=new V3(),Em=(PF.eye||.36)/.85,Cm=PF.clr/.85;let top=-1e9;for(const m of g.children){if(!m.isMesh||!m.geometry)continue;m.updateMatrix();const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count;for(let k=0;k<n;k++){v.fromBufferAttribute(Pp,I?I.getX(k):k).applyMatrix4(m.matrix);const de=Em-(v.z-zc);if(v.z>zc+.012&&de>0&&Math.abs(v.x-cx)<.02){const tt=v.y+(de<Cm?ADS_CONE*Cm:PF.rc);if(tt>top)top=tt}}}if(top>-1e8)need=Math.max(need,Math.min(PF.lmax,top-c))}
+   if(need>.002){O.position.y+=need;aV(G,.024,need,len*.7,.0015,T.m,0,yb+need/2,zc);aRail(G,len*.7,T.m,0,yb+need,zc)}}
+  if(O.userData.sp){const mk=new THREE.Object3D();mk.position.set(0,O.userData.sp[0],O.userData.sp[1]);O.add(mk);O.updateMatrix();mk.updateMatrix();const sp=mk.position.clone().applyMatrix4(O.matrix);U.sightY=sp.y;U.adsRx=0;U.sR=sp;U.sTh=0}}
+ /* --- canon puis bouche : vissés sur l'axe, au rayon réel du canon --- */
+ const rb=M.rb,mz=M.mz.clone(),M0=mz.z,eng=.006;
+ const part=(L,f)=>{const S=sub(0,mz.y,mz.z+eng);f(S);mz.z+=eng-L};
+ if(a.barrel==='long')part(.1,S=>{aL(S,[[0,-.1],[rb,-.1],[rb,.006],[0,.006]],T.m2,0,0,0,18);aL(S,[[rb*1.5,-.012],[rb*1.5,0]],T.m2,0,0,-.03,18)});
+ else if(a.barrel==='heavy')part(.075,S=>{aL(S,[[0,-.075],[rb*1.3,-.075],[rb*1.3,.006],[0,.006]],T.m2,0,0,0,10);for(let k=0;k<6;k++){const f=aV(S,.0025,.0025,.06,.0005,T.r,0,0,-.04);const an=k/6*Math.PI*2;f.position.set(Math.cos(an)*rb*1.28,Math.sin(an)*rb*1.28,-.04);f.rotation.z=an}});
+ if(a.barrel!=='base'&&a.muzzle==='base')part(.045,S=>{aL(S,[[0,-.045],[rb*1.25,-.045],[rb*1.25,.006],[0,.006]],T.m,0,0,0,12);for(let k=0;k<5;k++){const sl=aV(S,.003,.004,.028,.0005,T.r,0,0,-.022);const an=(k/5+.1)*Math.PI*2;sl.position.set(Math.cos(an)*rb*1.2,Math.sin(an)*rb*1.2,-.022);sl.rotation.z=an}});
+ if(a.muzzle==='supp'){const R2=pis?.0165:Math.min(.0225,Math.max(.019,rb*1.9)),L=pis?.14:.17;part(L,S=>{aL(S,[[0,-L],[R2*.55,-L],[R2*.95,-L+.004],[R2,-L+.012],[R2,-.022],[R2*.9,-.012],[rb*1.25,-.004],[rb*1.25,.006],[0,.006]],T.m,0,0,0,32);aD(S,R2*.3,T.r,0,0,-L-.0002,1);aL(S,[[R2*1.01,-.03],[R2*1.01,-.018]],T.r,0,0,0,32)});U.sup=1}
+ else if(a.muzzle==='comp'){const R2=Math.max(.0105,Math.min(rb,.011)*1.3);part(.05,S=>{aL(S,[[0,-.05],[R2,-.05],[R2,.006],[0,.006]],T.m,0,0,0,16);for(let k=0;k<3;k++)for(const sx of [-1,1]){const p=aV(S,.006,.0035,.008,.0008,T.r,sx*R2*.55,R2*.82,-.012-k*.013);p.rotation.z=-sx*.6}})}
+ else if(a.muzzle==='brake'){const R2=Math.max(.012,Math.min(rb,.011)*1.45);part(.052,S=>{aV(S,R2*2.2,R2*1.6,.052,.003,T.m,0,0,-.026);for(let k=0;k<3;k++)aV(S,R2*2.25,R2*.9,.007,.001,T.r,0,0,-.01-k*.014)})}
+ if(mz.z<M0-.001)U.muzzle.position.copy(mz);
+ /* --- sous le canon : sur le rail inférieur, jamais sous un canon nu --- */
+ const un=a.under,UM=AMETA.under[un];
+ if(UM&&M.bot){const b=M.bot,zc=un==='laser'&&b.t==='pdc'?b.z1+UM.len/2+.004:Math.min(b.z0-UM.len/2-.01,b.z1+UM.len/2+.02+(un==='vgrip'?.03:0)),by=M.probe(false,zc-UM.len/2,zc+UM.len/2),Ug=sub(0,by!=null?by:b.y,zc),pl=b.t==='pdc'?.8:1;Ug.scale.setScalar(pl);
+  aV(Ug,.026,.008,UM.len,.0015,T.m,0,-.004,0);// collier de serrage sur le rail
+  if(un==='vgrip'){aL(Ug,[[.0125,0],[.0135,.012],[.0128,.03],[.0138,.05],[.013,.07],[.0145,.082],[0,.086]].map(p=>[p[0],p[1]]),T.p,0,0,0,20).rotation.set(Math.PI/2-.12,0,0);
+   Ug.children[Ug.children.length-1].position.set(0,-.006,0)}
+  else if(un==='agrip'){const m=new THREE.Mesh(extr([[.035,0],[-.035,0],[-.022,-.03],[.012,-.012]],.022,.002),T.p2||(T.p2=Object.assign(T.p.clone(),{side:THREE.DoubleSide})));m.position.set(0,-.006,.0);m.castShadow=true;Ug.add(m)}
+  else if(un==='laser'){aV(Ug,.024,.022,.05,.003,T.p,0,-.019,0);aV(Ug,.008,.008,.012,.001,T.m,.009,-.012,.012);aD(Ug,.0045,T.red,0,-.019,-.0252,1);aD(Ug,.0065,T.g,-.0,-.024,-.0251,1);
+   const bm=aC(Ug,.0008,.0008,6,T.beam,0,-.019,-3.03,6);bm.castShadow=false;bm.raycast=()=>{}}}
+ /* --- chargeur : prolongé dans l'axe de son propre corps (plus d'étirement), matériau du chargeur --- */
+ if(a.mag!=='base'){const S=WRIG[id];let src=null,mat=null,par=null;
+  if(S.mag==='part'&&U.mag){U.mag.updateMatrixWorld(true);src=[U.mag];mat=U.mag.material;par=U.mag}
+  if(src||Array.isArray(S.mag)){g.updateMatrixWorld(true);const pts=[],v=new V3(),inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
+   const ms=src||g.children.filter(m=>m.isMesh&&m.userData.src);
+   for(const m of ms){const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count,mw=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);
+    for(let k=0;k<n;k+=1){const i=I?I.getX(k):k;if(!src){const zs=Pp.getZ(i),ys=Pp.getY(i);if(zs>S.mag[0]||zs<S.mag[1]||ys>S.mag[2]+.12)continue}v.fromBufferAttribute(Pp,i).applyMatrix4(mw);pts.push(v.x,v.y,v.z)}}
+   if(pts.length>9){if(!mat){const mm=g.children.find(m=>m.isMesh);mat=mm&&mm.material}let y0=9,y1=-9;for(let k=1;k<pts.length;k+=3){y0=Math.min(y0,pts[k]);y1=Math.max(y1,pts[k])}
+    const sl=(a0,a1)=>{let x=0,y=0,z=0,n=0,x0=9,x1=-9,z0=9,z1=-9;for(let k=0;k<pts.length;k+=3){const yy=pts[k+1];if(yy<y0+(y1-y0)*a0||yy>y0+(y1-y0)*a1)continue;x+=pts[k];y+=yy;z+=pts[k+2];n++;x0=Math.min(x0,pts[k]);x1=Math.max(x1,pts[k]);z0=Math.min(z0,pts[k+2]);z1=Math.max(z1,pts[k+2])}return n?{c:new V3(x/n,y/n,z/n),w:x1-x0,d:z1-z0}:null};
+    // fond réel du chargeur : on ignore les petites pièces isolées sous la semelle (fragments du modèle source)
+    {const mid=sl(.3,.6);if(mid)for(let yy=y0;yy<y0+(y1-y0)*.3;yy+=.004){let z0=9,z1=-9;for(let k=1;k<pts.length;k+=3)if(pts[k]>=yy&&pts[k]<yy+.006){z0=Math.min(z0,pts[k+1]);z1=Math.max(z1,pts[k+1])}if(z1-z0>=mid.d*.6){y0=yy;break}}}
+    const b=sl(0,.1),m2=sl(.3,.45)||sl(.5,.75)||sl(.8,1);if(b&&m2){const d=b.c.clone().sub(m2.c).normalize(),add=(pis?.6:1)*AMETA.mag[a.mag].add,an=Math.atan2(-d.z,-d.y);
+     const E=new THREE.Group(),tt=Math.max(0,(b.c.y-y0)/Math.max(.25,-d.y))-.003;E.position.copy(b.c).addScaledVector(d,tt);E.rotation.x=an;G.add(E);
+     if(a.mag==='ext'){aV(E,Math.max(.014,b.w*.94),add,Math.max(.02,b.d*.9),.002,matAvg(mat)||T.p,0,-add/2,0);aV(E,b.w*1.06,.007,b.d*1.06,.002,T.p,0,-add-.0035,0)}
+     else{aV(E,b.w*.9,.005,b.d*.95,.0015,T.p,0,-.0025,0);const tab=aV(E,.012,.012,.006,.001,T.t,0,-.009,b.d*.35);tab.rotation.x=.4}
+     if(par){g.updateMatrixWorld(true);par.attach(E)}}}}}
+ /* --- crosse : plaque de couche à la taille du talon mesuré --- */
+ if(M.butt&&a.stock!=='base'){const b=M.butt,th=AMETA.stock[a.stock].t;
+  if(a.stock==='pad'){aV(G,b.w*.98,b.h*.97,th,.004,T.r,0,b.y,b.z+th/2-.002);for(let k=0;k<4;k++)aV(G,b.w*1.0,.0025,.004,.0006,T.r,0,b.y-b.h*.3+k*b.h*.2,b.z+th-.001)}
+  else{aV(G,b.w*.96,b.h*.92,th,.002,T.p,0,b.y,b.z+th/2-.001);aV(G,b.w*.5,b.h*.4,.004,.001,T.t,0,b.y,b.z+th+.001)}}
  return G}
 // ligne de mire automatique : profil du dessus de l'arme (bande centrale), enveloppe convexe supérieure,
 // premier grand segment depuis la bouche = guidon -> cran arrière. Rien ne peut alors dépasser de la ligne de visée.
 function sightSolve(g,id){const U=g.userData,W=XMW[id]||{};
- if(W.opt){U.sR=new V3(0,U.sightY,0);U.sTh=U.adsRx||0;return}
+ if(W.opt){U.sR=U.sOpt?new V3(0,U.sOpt.y,U.sOpt.z):new V3(0,U.sightY,0);U.sTh=U.adsRx||0;return}
  g.updateMatrixWorld(true);const cx=U.muzzle.position.x,pts=[],v=new V3();let z0=1e9,z1=-1e9;
  for(const m of g.children){if(!m.isMesh||!m.geometry)continue;const P=m.geometry.attributes.position,I=m.geometry.index;m.updateMatrix();
   const n=I?I.count:P.count;for(let k=0;k<n;k++){const i=I?I.getX(k):k;v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(m.matrix);if(Math.abs(v.x-cx)>.016)continue;pts.push(v.z,v.y,v.x);if(v.z<z0)z0=v.z;if(v.z>z1)z1=v.z}}
@@ -2269,7 +2398,7 @@ function sightSolve(g,id){const U=g.userData,W=XMW[id]||{};
  // x de la mire : moyenne des sommets du sommet du guidon et du cran (évite un décalage latéral)
  const xAt=q=>{let sx=0,n=0;for(let k=0;k<pts.length;k+=3)if(Math.abs(pts[k]-q[0])<L/N&&pts[k+1]>q[1]-.004){sx+=pts[k+2];n++}return n?sx/n:cx};
  U.sR=new V3((xAt(F)+xAt(R))/2,R[1]+.0008,R[0]);U.sF=new V3(0,F[1],F[0]);U.sTh=th+(W.adsRx||0)}
-function attApply(g,id,a){if(!g.userData.xm)return g;a=Object.assign({},...ATT_SLOTS.map(s=>({[s]:'base'})),a||{});if(id==='ar'&&a.optic==='base')a.optic='rds';gaStrip(g,id,a);sightSolve(g,id);attBuild(g,id,a);return g}
+function attApply(g,id,a){if(!g.userData.xm)return g;a=Object.assign({},...ATT_SLOTS.map(s=>({[s]:'base'})),a||{});if(id==='ar'&&a.optic==='base')a.optic='rds';rigStrip(g,id,a);sightSolve(g,id);attBuild(g,id,a);return g}
 function gunsmithBuild(id,sk,a){return attApply(vWeapon(id,sk),id,a||attOf(id))}
 // arme tenue par les soldats (bots, vitrine) : version allégée, ou complète en vitrine
 const LOD_M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.35});
@@ -2277,8 +2406,8 @@ function tWeapon(id,sk,ot){const W=XMW[id];if(!W)return buildWeapon(id,sk,ot);
  if(ot>=.018&&XM[W.k])return xWeapon(id,sk);
  const L=XL[W.k];if(!L){xlLoad(W.k);return buildWeapon(id,sk,ot)}
  const F=xfit(id),t=new THREE.Group(),mz=new THREE.Object3D();t.add(mz);t.userData={muzzle:mz,mag:null,pump:null};
- const g=RP?L.l:L.s;g.computeBoundingBox();const gb=g.boundingBox;g.__fl=g.__fl||[g];const fr=xFront(g.__fl,gb),{s,px,py,pz}=xPlace(W,F,gb,fr),m=new THREE.Mesh(g,LOD_M);
- m.scale.setScalar(s);m.position.set(px,py,pz);m.castShadow=true;t.add(m);mz.position.set(px+fr.x*s,py+fr.y*s,pz+gb.min.z*s-.01);return t}
+ const g=RP?L.l:L.s;g.computeBoundingBox();const gb=g.boundingBox;g.__fl=g.__fl||[g];const R=xRig(id,gb,g.__fl,'lo'),m=new THREE.Mesh(g,LOD_M);
+ m.scale.setScalar(R.s);m.position.copy(R.p);m.castShadow=true;t.add(m);if(R.old){const fr=xFront(g.__fl,gb);mz.position.set(R.p.x+fr.x*R.s,R.p.y+fr.y*R.s,R.p.z+gb.min.z*R.s-.01)}else mz.position.copy(R.T(R.m));return t}
 /* ---- soldat importé : squelette réduit (24 os), skinning GPU, animation procédurale (IK bras et jambes) ---- */
 const SOL={P:null,ok:false,geo:null,B:null,inv:null,I:{},tex:null,base:{}};
 function solParse(buf){const dv=new DataView(buf),jl=dv.getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),h=Math.ceil((jl+4)/4)*4,out={};
@@ -2390,7 +2519,7 @@ function buildSoldierX(col,wid,skin='usine',showcase=false,look=null){
  const {mesh,bones}=solMesh(mat);body.add(mesh);if(showcase)mesh.geometry=SOL.ul||SOL.hd||mesh.geometry;
  const gl=tWeapon(wid,skin,showcase?.018:0),gun=new THREE.Group();gun.add(gl);gun.matrixAutoUpdate=false;body.add(gun);
  const mz=new THREE.Object3D();mz.position.copy(gl.userData.muzzle.position);gun.add(mz);gun.userData={muzzle:mz,lod:gl,full:null,wid,skin,showcase};
- const F=XMW[wid]?xfit(wid).ud:gl.userData,hands=(F&&F.hands)||{r:[0,-.085,.1],l:[-.02,-.05,-.31]};
+ const F=XMW[wid]?xfit(wid).ud:gl.userData,hands=(XMW[wid]&&rigHands(wid))||(F&&F.hands)||{r:[0,-.085,.1],l:[-.02,-.05,-.31]};
  const fl=new THREE.Mesh(PLANE_G,FLASH_M);fl.scale.setScalar(.5);mz.add(fl);fl.visible=false;
  const sh=new THREE.Mesh(PLANE_G,SHADOW_M);sh.scale.setScalar(1.1);sh.rotation.x=-Math.PI/2;sh.position.y=.02;
  const S=Object.assign(solState(),{bones,gun,hands});solPose(S,{});
@@ -3554,7 +3683,7 @@ function setViewWeapon(){{const w=PL&&PL.weapons&&PL.weapons[PL.wi];if(w&&GS.wid
 const SS=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},MAG_D=new V3(0,-1,.22),_t=new V3();
 function animRig(gun,hL){const U=gun.userData;U.lh=hL;U.lhP=hL.position.clone();U.lhR=hL.rotation.clone();if(U.rh){U.rhP=U.rh.position.clone();U.rhR=U.rh.rotation.clone()}
  if(U.mag){U.magP=U.mag.position.clone();U.magR=U.mag.rotation.clone();gun.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(U.mag),c=bb.getCenter(new V3());c.y=bb.min.y;U.magBot=gun.worldToLocal(c)}
- {const sy=U.sR?U.sR.y:(U.sightY!=null?U.sightY:.06),sz=U.sR?U.sR.z:-.05;U.ej=new V3(.022,sy-.032,U.magBot?U.magBot.z+.01:sz-.08)}}
+ {const sy=U.sR?U.sR.y:(U.sightY!=null?U.sightY:.06),sz=U.sR?U.sR.z:-.05;U.ej=U.rigEj?U.rigEj.clone():new V3(.022,sy-.032,U.magBot?U.magBot.z+.01:sz-.08)}}
 function inspectW(){if(!PL||!PL.alive)return;const w=cw(PL);if(w.reload>0||PL.swT>0||PL.adsT>.1)return;vm.insp=2.6}
 /* ===== PHASE 4 : ANIMATIONS DES ARMES =====
  Tout est visuel : trajectoire, recul de visée (RCL), centre optique et durées de jeu (rechargement, changement d'arme)
@@ -5094,7 +5223,7 @@ RENDER.pGun=()=>{
  $('#gsAtt').hidden=G0.tab!=='att';$('#gsCamo').hidden=G0.tab!=='camo';
  $('#gsSlots').innerHTML=ATT_SLOTS.map(s=>{const opts=Object.keys(ATT[s].o).filter(o=>attOk(id,s,o)),off=opts.length<2,on=G0.slot===s&&!off;
   let h=`<button class="gslot${on?' on':''}${off?' off':''}${cur[s]!=='base'?' mod':''}" data-s="${s}"><svg viewBox="0 0 24 24">${GSI[s]}</svg><span><i>${ATT[s].n}</i><b>${off?'Indisponible':esc(attName(id,s,cur[s]))}</b></span><em>${on?'−':'+'}</em></button>`;
-  if(on)h+=`<div class="gopts">${opts.map(o=>{const d=ATT[s].o[o],lk=wLvl(id)<(d.lvl||1);return `<button class="gopt${cur[s]===o?' on':''}${view[s]===o&&cur[s]!==o?' pv':''}${lk?' lock':''}" data-o="${o}"${lk?` data-lock="ARME NIV ${d.lvl}"`:''}><b>${esc(attName(id,s,o))}</b><small>${esc(o==='base'?(GA[id]&&GA[id].base&&GA[id].base[s]?'Accessoire de série':d.d):d.d)}</small></button>`}).join('')}</div>`;
+  if(on)h+=`<div class="gopts">${opts.map(o=>{const d=ATT[s].o[o],lk=wLvl(id)<(d.lvl||1);return `<button class="gopt${cur[s]===o?' on':''}${view[s]===o&&cur[s]!==o?' pv':''}${lk?' lock':''}" data-o="${o}"${lk?` data-lock="ARME NIV ${d.lvl}"`:''}><b>${esc(attName(id,s,o))}</b><small>${esc(o==='base'?(WRIG[id]&&WRIG[id].base&&WRIG[id].base[s]?'Accessoire de série':d.d):d.d)}</small></button>`}).join('')}</div>`;
   return h}).join('');
  $$('#gsSlots .gslot').forEach(b=>b.onclick=()=>{if(b.classList.contains('off'))return;SFX.click();const s=b.dataset.s;G0.slot=G0.slot===s?null:s;G0.pv=null;RENDER.pGun();refreshShowroom()});
  $$('#gsSlots .gopt').forEach(b=>b.onclick=()=>{const s=G0.slot,o=b.dataset.o,d=ATT[s].o[o];
@@ -5437,7 +5566,7 @@ function boot(d){
  loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
  pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();BOOT_MS=performance.now();requestAnimationFrame(frame);
- window.__paf={moveBody,rayWorld,los,astar,cellOf,isWalk,MAPS,RES_WALK,buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,ZPK,ZCAM,zStats,zLampK,traceShot,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,save,loadP,readSave,recMatch,endMatch,toMenu,zEnd,HCD,HCS,hcD,hcSync,hcSkill,hcProg,hcFindCover,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun,warmShaders};
+ window.__paf={moveBody,rayWorld,los,astar,cellOf,isWalk,MAPS,RES_WALK,buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,ZPK,ZCAM,zStats,zLampK,traceShot,zSpawn,scene,mkW,xmLoadW,WRIG,AMETA,xRig,rigMounts,XRIG,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,save,loadP,readSave,recMatch,endMatch,toMenu,zEnd,HCD,HCS,hcD,hcSync,hcSkill,hcProg,hcFindCover,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun,warmShaders};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
