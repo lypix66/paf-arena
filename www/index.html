@@ -3073,9 +3073,9 @@ function resGrass(grid,rows,cols,cx,cz,zr,grp,isW,isIn,road){const g=(r,c)=>(gri
  if(RP)t.encoding=THREE.sRGBEncoding;
  const pg=new THREE.PlaneGeometry(1,1);pg.translate(0,.5,0);const p2=pg.clone().rotateY(Math.PI/2),geo=new THREE.BufferGeometry();
  for(const a of ['position','normal','uv'])geo.setAttribute(a,new THREE.Float32BufferAttribute([...pg.attributes[a].array,...p2.attributes[a].array],a==='uv'?2:3));
- geo.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);// normales vers le haut : éclairage homogène des brins
+ geo.setIndex([0,2,1,2,3,1,4,6,5,6,7,5,0,1,2,2,1,3,4,5,6,6,5,7]);// deux sens d'enroulement, normales vers le haut : les deux faces des brins sont éclairées pareil
  const nn=geo.attributes.normal;for(let i=0;i<nn.count;i++)nn.setXYZ(i,0,1,0);
- const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:RP?new THREE.Color(.62,.6,.5):0xd8d4c0});
+ const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,roughness:1,color:RP?new THREE.Color(.62,.6,.5):0xd8d4c0});
  const im=new THREE.InstancedMesh(geo,m,L.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new V3(),Pp=new V3(),E=new THREE.Euler();
  L.forEach(([x,z,k],i)=>{const s=.22+k*.3;E.set((zr()-.5)*.2,zr()*TAU,0);Q.setFromEuler(E);M4.compose(Pp.set(x,0,z),Q,S.set(s*1.3,s,s*1.3));im.setMatrixAt(i,M4)});
  im.frustumCulled=false;im.receiveShadow=true;im.castShadow=false;grp.add(im)}
