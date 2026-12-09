@@ -3140,7 +3140,14 @@ function astar(s,g){
    const ni=nr*C+nc;if(cl[ni])continue;const ng=gs[cur]+(dr&&dc?1.41:1);if(ng<gs[ni]){gs[ni]=ng;fs[ni]=ng+h(ni);from[ni]=cur;open.push(ni)}}}
  if(from[gi]<0&&gi!==si)return null;const path=[];let i=gi;while(i!==si&&i>=0){path.push(new V3(MAP.cx(i%C),0,MAP.cz(i/C|0)));i=from[i]}return path.reverse();
 }
-function pathTo(a,b){const s=nearestWalk(...cellOf(a.x,a.z)),g=nearestWalk(...cellOf(b.x,b.z));if(!s||!g)return null;return astar(s,g)}
+// murs fins (carte résidentielle) : un corps peut se trouver dans une case « mur » ; la case de départ / d'arrivée
+// est alors la case praticable la plus proche réellement atteignable en ligne droite (pas celle derrière la cloison)
+const _nwA=new THREE.Vector3(),_nwB=new THREE.Vector3();
+function walkFrom(p){const[c,r]=cellOf(p.x,p.z);if(isWalk(c,r)||MAP.def.deco!=='res')return nearestWalk(c,r);
+ let best=null,bd=1e9;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const cc=c+dc,rr=r+dr;if(!isWalk(cc,rr))continue;
+  const x=(cc-MAP.cols/2+.5)*CS,z=(rr-MAP.rows/2+.5)*CS,d=Math.hypot(x-p.x,z-p.z);if(d<bd&&los(_nwA.set(p.x,(p.y||0)+.9,p.z),_nwB.set(x,(p.y||0)+.9,z))){bd=d;best=[cc,rr]}}
+ return best||nearestWalk(c,r)}
+function pathTo(a,b){const s=walkFrom(a),g=walkFrom(b);if(!s||!g)return null;return astar(s,g)}
 
 /* ================= PHYSICS / RAYS (grille spatiale) ================= */
 const GRAV=22,JUMP=8,RAD=.38,BASE=6.2;
