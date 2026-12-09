@@ -2498,7 +2498,7 @@ const PHM={car:{k:'ph_covered_car',n:2,s:.82},can:{k:'ph_metal_trash_can',n:3,s:
  sofa:{k:'ph_sofa_02',n:1,s:1},ctable:{k:'ph_modern_coffee_table_01',n:1,s:1},stable:{k:'ph_side_table_01',n:1,s:1},cabinet:{k:'ph_painted_wooden_cabinet',n:1,s:1},tv:{k:'ph_television_01',n:1,s:1},
  frame:{k:'ph_hanging_picture_frame_01',n:3,s:1},books:{k:'ph_wooden_bookshelf_worn',n:1,s:1},pshelf:{k:'ph_painted_wooden_shelves',n:1,s:1},bed:{k:'ph_vintage_day_bed',n:1,s:1},nstand:{k:'ph_painted_wooden_nightstand',n:1,s:1},
  stove:{k:'ph_electric_stove',n:2,s:1},tchest:{k:'ph_metal_tool_chest',n:1,s:1},picnic:{k:'ph_wooden_picnic_table',n:2,s:1},pset:{k:'ph_outdoor_table_chair_set_01',n:2,s:1},aircon:{k:'ph_exterior_aircon_unit',n:4,s:1},
- slight:{k:'ph_security_light',n:3,s:1},clamp:{k:'ph_modern_ceiling_lamp_01',n:3,s:1},dtable:{k:'ph_dining_table',n:1,s:1},chair:{k:'ph_painted_wooden_chair_01',n:1,s:1},mcrate:{k:'ph_wooden_military_crate',n:1,s:1.1}};
+ slight:{k:'ph_security_light',n:3,s:1},clamp:{k:'ph_modern_ceiling_lamp_01',n:3,s:1},mcrate:{k:'ph_wooden_military_crate',n:1,s:1.1}};
 // cache les accessoires (et leurs collisions) autour d'un point : dégage les stations du mode zombie
 function clutHide(p,R){if(!MAP||!MAP.clut)return;const Z=new THREE.Matrix4().makeScale(0,0,0);for(const g of MAP.clut){if(g.hid||Math.hypot(g.x-p.x,g.z-p.z)>R)continue;g.hid=1;if(g.b)g.b.dead=true;
  for(const it of g.items){it.hid=1;for(const [im,i] of it.ims||[]){im.setMatrixAt(i,Z);im.instanceMatrix.needsUpdate=true}}}}
@@ -2724,7 +2724,7 @@ const RES_WALK='.12dGikrg,:SKBHVC';
 // cap propre à chaque modèle (radians) pour que sa face avant regarde la pièce
 const RFA={frame:Math.PI};
 function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H=rows*CS,g=(r,c)=>(grid[r]||'')[c]||'#';
- const T=.24,HW=2.8,CT=3.02,WL='#wdG',isW=(r,c)=>WL.includes(g(r,c)),IN='ikrgSTKBHVC',isIn=(r,c)=>IN.includes(g(r,c))&&r>0&&c>0&&r<rows-1&&c<cols-1;
+ const T=.24,HW=2.8,CT=3.02,WL='#wdG',isW=(r,c)=>WL.includes(g(r,c)),IN='ikrgSKBHVC',isIn=(r,c)=>IN.includes(g(r,c))&&r>0&&c>0&&r<rows-1&&c<cols-1;
  const B=BOXG,put=K.put,ph=K.ph;leafTree.K=K;leafTree.r=zr;leafTree.box=box;
  // matériau de sol d'une case intérieure (les meubles prennent le sol de la pièce)
  const FL={i:'woodfl',r:'carpet',k:'itiles',g:'iconc'},FC={woodfl:0xffffff,carpet:RP?new THREE.Color(2.4,2.3,2.15):0xb8b0a4,itiles:0xf2f0ea,iconc:0xb4b0a8};
@@ -2823,10 +2823,7 @@ function resBuild(o){const {def,grid,rows,cols,cx,cz,K,grp,zr,box}=o,W=cols*CS,H
   const x=f.px+f.ca*u-f.dc*v,z=f.pz-f.sa*u-f.dr*v,horiz=Math.abs(f.sa)>.5;const ww=horiz?hd:hw,dd=horiz?hw:hd;const b=box(x-ww,z-dd,x+ww,z+dd,h,'crate');b.m='wood';return b};
  const PM=(m,f,u,v,y,da,s)=>{ph.push({m,x:f.px+f.ca*u-f.dc*v,z:f.pz-f.sa*u-f.dr*v,y:y||0,a:f.a+(RFA[m]||0)+(da||0),s:s||1})};
  const FB=(f,u,v,y,w,h,d,c)=>{if(!RP)put('none',B,f.px+f.ca*u-f.dc*v,y+h/2,f.pz-f.sa*u-f.dr*v,0,f.a,0,w,h,d,c)};
- for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c);if(!'SKBHVCT'.includes(ch))continue;const x=cx(c),z=cz(r);
-  if(ch==='T'){// table à manger au centre de la case, chaises autour
-   box(x-1.13,z-.7,x+1.13,z+.7,.88,'crate').m='wood';ph.push({m:'dtable',x,z,a:0});if(!RP)put('none',B,x,.44,z,0,0,0,2.26,.88,1.4,0x7a5a3a);
-   for(const [u,v,a] of [[-.6,-1,0],[.6,-1,0],[-.6,1,Math.PI],[.6,1,Math.PI]])ph.push({m:'chair',x:x+u,z:z+v,a:a+(zr()-.5)*.4});continue}
+ for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const ch=g(r,c);if(!'SKBHVC'.includes(ch))continue;const x=cx(c),z=cz(r);
   const dir=wallDir(r,c,ch==='S'?'w#':'#w')||[-1,0];
   if(ch==='S'){const f=frameAt(r,c,dir,.9);PM('sofa',f,0,0);PB(f,0,0,.92,.45,.75);FB(f,0,0,0,1.8,.75,.9,0x5a6a7a);
    const ft=frameAt(r,c,dir,.6,0);const tv=1.35;PM('ctable',ft,0,tv,0,Math.PI/2);PB(ft,0,tv,.62,.3,.4);FB(ft,0,tv,0,1.2,.4,.6,0x6a4a32);
