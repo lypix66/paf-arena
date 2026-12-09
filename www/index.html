@@ -8,8 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* VOICE occasion: arcade cartoon shooter, fast and nervy
    IDEA cartoon menus (chunky stickers) + a tactical mobile-shooter HUD in play
@@ -89,6 +88,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .help{font-size:13px;color:#5a5470;line-height:1.45;margin-top:10px}
 .help kbd{font:800 12px Nunito,sans-serif;border:2px solid var(--ink);border-radius:6px;padding:0 5px;color:var(--ink);background:#fff}
 .back{margin-top:12px;font-size:18px}
+.hist>div{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.hist>div em{font-style:normal;opacity:.75;font-size:12px}.hist small{opacity:.65}
+.about{font-size:12.5px;line-height:1.5;opacity:.85}.about b{opacity:1}
 @media (orientation:portrait){
  .panel{position:fixed;left:0;right:0;bottom:0;margin:0;width:auto;max-height:56%;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:calc(18px + var(--sb))}
 }
@@ -652,6 +653,8 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div class="road" id="road"></div>
   <p class="sub small">Gagne des points de rang (PR) en remportant des parties. En difficulté Difficile, tu en gagnes 40 % de plus. Les défaites en retirent.</p>
   <h3>Statistiques</h3><div class="stats" id="carStats"></div>
+  <h3>Par mode</h3><div id="carModes" class="hist"></div>
+  <h3>Dernières parties</h3><div id="carHist" class="hist"></div>
   <h3>Prochains déblocages</h3><div id="unl"></div>
  </section>
  <section id="pSet" class="panel" hidden>
@@ -685,10 +688,14 @@ th{color:var(--mu);text-transform:uppercase;letter-spacing:.08em}td{border-top:1
   <div id="setAssist"></div>
   <div class="tog"><span>Afficher les FPS</span><button class="sw2" id="tFps" aria-label="Afficher les FPS"></button></div>
   <div class="setr"><label>Banc d'essai</label><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="benchB">Complet ≈ 3 min</button><button class="chip" id="benchQ">Rapide ≈ 1 min</button><button class="chip" id="benchL">Dernier résultat</button></span></div>
+  <h3>À propos</h3>
+  <div class="about"><p><b>PAF ARENA</b> · version <span id="aboutVer">web</span></p>
+  <p><b>Confidentialité :</b> jeu solo entièrement hors ligne. Aucun compte, aucune publicité, aucune donnée personnelle collectée ni envoyée. Ta progression et tes réglages restent sur ton appareil (avec une copie de secours automatique).</p>
+  <p>Crédits et licences : voir « Crédits » ci-dessous.</p></div>
   <div class="setr"><label>Sauvegarde</label><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="savExp">Exporter</button><button class="chip" id="savImp">Importer</button></span></div>
   <div id="savBox" hidden style="margin:0 0 10px"><div class="help" id="savHelp" style="margin:0 0 6px"></div><textarea id="savTxt" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;font:12px/1.3 ui-monospace,monospace;border-radius:10px;border:2px solid rgba(0,0,0,.15);padding:8px;resize:vertical"></textarea><button class="big" id="savGo" hidden style="margin-top:6px">Charger cette sauvegarde</button></div>
   <div class="help"><b>Mobile :</b> pouce gauche pour bouger (pousse vers le haut jusqu'à l'icône pour sprinter), glisse à droite pour viser. Pendant un sprint, le bouton s'accroupir déclenche une glissade. Touche une arme en bas pour la prendre.<br><b>Clavier :</b> <kbd>ZQSD</kbd>/<kbd>WASD</kbd>, souris, clic gauche tirer, clic droit viser, <kbd>Maj</kbd> sprint, <kbd>C</kbd> s'accroupir / glisser, <kbd>Espace</kbd> sauter, <kbd>R</kbd> recharger, <kbd>G</kbd> létale, <kbd>E</kbd> tactique, <kbd>1</kbd>/<kbd>2</kbd> armes, <kbd>4</kbd> radar, <kbd>Tab</kbd> scores, <kbd>Échap</kbd> pause.</div>
-  <details class="help" style="margin:0 0 10px"><summary><b>Crédits</b></summary>Armes 3D (OpenGameArt) : Kutejnikov (CC-BY 4.0), Drummyfish (CC-BY 4.0), MedicineStorm (CC-BY 4.0), Julius (CC-BY 3.0 / CC0), Snabisch (CC-BY 3.0 / CC0), mold, Umplix, BigWhyaaa (CC0). Zombie : AnyRPG (CC0). Décors et textures : Poly Haven (CC0). Sons : Free Firearm Sound Library, OpenGameArt, Kenney (CC0).</details>
+  <details class="help" style="margin:0 0 10px"><summary><b>Crédits</b></summary>Armes 3D (OpenGameArt) : Kutejnikov (CC-BY 4.0), Drummyfish (CC-BY 4.0), MedicineStorm (CC-BY 4.0), Julius (CC-BY 3.0 / CC0), Snabisch (CC-BY 3.0 / CC0), mold, Umplix, BigWhyaaa (CC0). Zombies : AnyRPG « Male City Zombie » (CC0), Eldritch Grim « Giant Mutant » et « Darsh » (CC0), animations Quaternius Universal Animation Library (CC0). Décors et textures : Poly Haven (CC0), textures du bunker originales. Sons : Free Firearm Sound Library, OpenGameArt, Kenney (CC0). Moteur 3D : three.js (licence MIT). Polices : Lilita One, Nunito, Rajdhani, Barlow Condensed (SIL Open Font License 1.1).</details>
  </section>
 </div>
 
@@ -1128,15 +1135,17 @@ MAPS.bunker={name:'Bunker Lazare',desc:'Laboratoire souterrain : bloc médical, 
 for(const k of ['entrepot','village','docks'])MAPS[k].size='Moyenne';
 
 /* ================= PROFILE ================= */
-const KEY='pafarena.v1';
+const KEY='pafarena.v1',KEYB=KEY+'.bak',SAVE_V=2;let SAVE_ERR=0,SAVE_RESTORED=false;
+// lecture tolérante : JSON invalide ou profil incomplet => null
+function readSave(k){try{const s=localStorage.getItem(k);if(!s)return null;const o=JSON.parse(s);return o&&typeof o==='object'&&typeof o.coins==='number'?o:null}catch(e){return null}}
 const DEF_LOAD=()=>{const o={};for(const k in CL)o[k]=Object.assign({n:''},CL[k].d);return o};
 const DEF={hc:false,name:'Joueur',coins:300,xp:0,lvl:1,rp:0,owned:['usine','o:recrue','h:casque','t:recrue'],equip:{},att:{},wxp:null,cls:'assaut',map:'ville',mode:'tdm',diff:'normal',
  load:DEF_LOAD(),look:{o:'recrue',h:'casque',v:0,s:0,t:'recrue',b:0},pass:{xp:0,claimed:[]},daily:{day:'',list:[]},login:{day:-1,streak:0},shopSeen:'',
- set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:false,lay:'two',layBase:'two',joyW:.42,lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true,camfx:65,breath:true,mblur:false,optic:true,bcam:75,dist:60,grain:40,adsK:30,bprof:'real'},st:{k:0,d:0,w:0,m:0,hs:0,best:0}};
+ set:{sens:1,snSens:.75,fov:85,vol:.7,q:isTouch?1:2,auto:false,assist:1,snipe:true,qs:false,fps:false,hud:1,fireL:false,lay:'two',layBase:'two',joyW:.42,lays:{},hudA:.85,vib:true,gfx:'real',fovH:92,tags:true,camfx:65,breath:true,mblur:false,optic:true,bcam:75,dist:60,grain:40,adsK:30,bprof:'real'},st:{k:0,d:0,w:0,m:0,hs:0,best:0},hist:[],sv:2};
 let P=JSON.parse(JSON.stringify(DEF));
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
 function loadP(d){
- let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ let s=readSave(KEY);if(!s){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}s=readSave(KEYB);if(s&&raw){SAVE_RESTORED=true;setTimeout(()=>toast('Sauvegarde abîmée : progression restaurée depuis la copie de secours'),1500)}}   // profil abîmé : copie de secours
  const src=(d&&d.coins!=null)?d:s;
  P=JSON.parse(JSON.stringify(DEF));
  if(src&&typeof src==='object'){
@@ -1154,9 +1163,17 @@ function loadP(d){
  const lk=P.look;if(!OUT[lk.o])lk.o='recrue';if(!HEADS[lk.h])lk.h='casque';if(!TITLES[lk.t])lk.t='recrue';
  lk.v=clamp(lk.v|0,0,VIS.length-1);lk.s=clamp(lk.s|0,0,4);lk.b=clamp(lk.b|0,0,BANNERS.length-1);
  P.name=cleanName(P.name)||'Joueur';
+ if(!Array.isArray(P.hist))P.hist=[];if(!P.st.md||typeof P.st.md!=='object')P.st.md={};
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function save(){P.sv=SAVE_V;let j;try{j=JSON.stringify(P)}catch(e){return false}
+ try{const old=localStorage.getItem(KEY);if(old&&old!==j&&readSave(KEY))localStorage.setItem(KEYB,old);localStorage.setItem(KEY,j);SAVE_ERR=0;return true}
+ catch(e){if(!SAVE_ERR++&&typeof toast==='function')toast('Sauvegarde impossible : stockage plein ou indisponible');return false}}
 const needXp=l=>600+l*250;
+const MKEY={tdm:'Équipe',ffa:'Chacun pour soi',gun:'Course aux armes',zomb:'Zombies'};
+function recMatch(o){const key=o.mode==='zomb'?'zomb':(o.hc?'hc_':'')+o.mode;if(!P.st.md||typeof P.st.md!=='object')P.st.md={};
+ const m=P.st.md[key]||(P.st.md[key]={m:0,w:0,k:0,d:0,best:0});m.m++;if(o.win)m.w++;m.k+=o.k|0;m.d+=o.d|0;if(o.best!=null)m.best=Math.max(m.best,o.best|0);
+ if(!Array.isArray(P.hist))P.hist=[];P.hist.unshift({t:Date.now(),key,map:o.map,r:o.r,k:o.k|0,d:o.d|0,xp:o.xp|0,acc:o.acc|0});if(P.hist.length>15)P.hist.length=15}
+const mLabel=k=>(k.startsWith('hc_')?'Hardcore · ':'')+(MKEY[k.replace('hc_','')]||k);
 const eq=id=>P.equip[id]||'usine';
 const owned=k=>P.owned.includes(k);
 const dayN=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -3823,6 +3840,7 @@ function endMatch(){
  const pxp=300+PL.kills*60+(win>0?400:0);P.pass.xp+=pxp;
  chal('match');if(win>0)chal('win');
  P.st.k+=PL.kills;P.st.d+=PL.deaths;P.st.m++;if(win>0)P.st.w++;P.st.hs+=G.stats.heads;
+ recMatch({mode:G.mode,hc:G.hc,map:G.map,win:win>0,best:PL.streak,r:win>0?'Victoire':win===0?'Égalité':'Défaite',k:PL.kills,d:PL.deaths,xp,acc:G.stats.shots?Math.round(G.stats.hits/G.stats.shots*100):0});
  const nr=rankOf(P.rp);if(nr.i>=2&&!owned('t:elite'))P.owned.push('t:elite');if(nr.i>=5&&!owned('t:legende'))P.owned.push('t:legende');
  save();
  const t=$('#endTitle');t.textContent=win>0?'Victoire !':win===0?'Égalité':'Défaite';t.className='disp '+(win>0?'win':'lose');
@@ -4405,7 +4423,7 @@ function zEnd(win){
  const w=ZM.wave,k=ZM.kills,tt=G.t,acc=G.stats.shots?Math.round(G.stats.hits/G.stats.shots*100):0,rec=w>(P.st.zb||0);P.st.zb=Math.max(P.st.zb||0,w);
  const coins=Math.round(k*6+w*30+(win?400:0)),xp=k*45+w*150+(win?1500:0),oldLvl=P.lvl,oldTier=passTier();
  P.coins+=coins;P.xp+=xp;let up=false;while(P.xp>=needXp(P.lvl)){P.xp-=needXp(P.lvl);P.lvl++;up=true;P.coins+=100}
- const pxp=200+k*30+(win?600:0);P.pass.xp+=pxp;chal('match');if(win)chal('win');P.st.k+=k;P.st.d+=win?0:1;P.st.m++;if(win)P.st.w++;P.st.hs+=G.stats.heads;save();
+ const pxp=200+k*30+(win?600:0);P.pass.xp+=pxp;chal('match');if(win)chal('win');P.st.k+=k;P.st.d+=win?0:1;P.st.m++;if(win)P.st.w++;P.st.hs+=G.stats.heads;recMatch({mode:'zomb',map:G.map,win,best:w,r:(win?'Extrait':'Tombé')+' · vague '+w,k,d:win?0:1,xp,acc});save();
  const t=$('#endTitle');t.textContent=win?'Extraction réussie':'Signal perdu';t.className='disp '+(win?'win':'lose');
  const dur=`${Math.floor(tt/60)} min ${String(Math.floor(tt%60)).padStart(2,'0')} s`;
  $('#endSub').textContent=(win?`Extrait à la vague ${w} · ${dur}`:`Tombé à la vague ${w} · ${dur}`)+(rec?' · Nouveau record !':` · Record : vague ${P.st.zb}`)+(up?` · Niveau ${P.lvl} atteint !`:'');
@@ -4940,6 +4958,9 @@ RENDER.pCar=()=>{
  $('#road').innerHTML=RANKS.map((x,i)=>`<div class="${r.i>=i?'on':''}"><span class="rk" style="--rc:${x[1]}">${i===5?'★':'I'}</span>${x[0]}</div>`).join('');
  const s=P.st,kd=s.d?(s.k/s.d).toFixed(2):s.k.toFixed(2);
  $('#carStats').innerHTML=[[s.m,'Parties'],[s.w,'Victoires'],[(s.m?Math.round(s.w/s.m*100):0)+'%','Taux de victoire'],[s.k,'Éliminations'],[kd,'Ratio É/M'],[s.hs,'Tirs à la tête'],[s.best,'Meilleure série'],[P.lvl,'Niveau']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
+ {const md=P.st.md||{},ks=Object.keys(md).sort();
+  $('#carModes').innerHTML=ks.length?ks.map(k=>{const m=md[k],kd=m.d?(m.k/m.d).toFixed(2):String(m.k);return `<div><span>${esc(mLabel(k))}</span><em>${m.m} partie${m.m>1?'s':''} · ${k==='zomb'?'record vague '+m.best:m.w+' victoire'+(m.w>1?'s':'')+' · É/M '+kd}</em></div>`}).join(''):'<p class="sub">Joue une partie pour voir tes statistiques par mode.</p>';
+  $('#carHist').innerHTML=(P.hist||[]).length?P.hist.map(h=>{const d=new Date(h.t);return `<div><span>${esc(h.r)} <small>· ${esc(mLabel(h.key))} · ${esc(MAPS[h.map]?MAPS[h.map].name:h.map||'')}</small></span><em>${h.k}/${h.d} · ${h.acc}% · +${h.xp} XP · ${d.getDate()}/${d.getMonth()+1}</em></div>`}).join(''):'<p class="sub">Aucune partie terminée pour l\'instant.</p>'}
  $('#unl').innerHTML=unlockList().filter(u=>u.lvl>P.lvl).slice(0,6).map(u=>`<div class="ul"><span>${esc(u.name)} <small>· ${esc(u.kind)}</small></span><em>Niv ${u.lvl}</em></div>`).join('')||'<p class="sub">Tout est débloqué. Bravo !</p>';
 };
 
@@ -5140,9 +5161,17 @@ let GL_LOST=false;const GLX=renderer.getContext();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_LOST=true;try{pauseGame()}catch(_){}try{toast('Affichage graphique perdu : rechargement…')}catch(_){}},false);
 canvas.addEventListener('webglcontextrestored',()=>{try{save()}catch(_){}location.reload()},false);
 // Appels de l'activité Android (MainActivity)
-window.__pafPause=()=>{try{pauseGame()}catch(_){}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})};
+window.__pafPause=()=>{try{pauseGame()}catch(_){}save();if(AC&&AC.state==='running')AC.suspend().catch(()=>{})};
 window.__pafResume=()=>{if(AC&&AC.state==='suspended'&&G.state!=='pause')AC.resume().catch(()=>{});last=performance.now()};
 window.__pafTrim=()=>texGC();
+// bouton Retour d'Android : pause en partie, reprise depuis la pause, retour à l'accueil depuis un écran de menu ; false => quitter
+window.__pafBack=()=>{const s=G.state;
+ if(s==='play'||s==='dead'){pauseGame();return true}
+ if(s==='pause'){SFX.click();setState(PL.alive?'play':'dead');return true}
+ if(s==='end'){toMenu();return true}
+ if(s==='menu'){if(MENU.panel==='pGun'){nav('pLoad');return true}if(MENU.panel!=='pHome'){nav('pHome');return true}}
+ return false};
+window.__pafVer=v=>{const e=document.getElementById('aboutVer');if(e)e.textContent=String(v).slice(0,24)};
 // Pré-compilation des shaders au début de la partie (objets invisibles compris : effets en réserve, flammes, impacts) :
 // sans elle, la première apparition d'un effet compile un shader en plein combat (saccade de plusieurs dizaines de ms sur mobile).
 function warmShaders(){if(GL_LOST||GLX.isContextLost()||!PL)return;try{renderer.compile(scene,camera);renderer.compile(vmScene,vmCam)}catch(e){}}
@@ -5192,7 +5221,7 @@ function boot(d){
  loadP(d);hudMig();
  window.claude?.hot?.snapshot?.(()=>P);
  pr=prCap();resize();H.fps.hidden=!P.set.fps;ensureDaily();applyHud();nav('pHome');$('#loading').remove();BOOT_MS=performance.now();requestAnimationFrame(frame);
- window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,ZPK,ZCAM,zStats,zLampK,traceShot,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,HCD,HCS,hcD,hcSync,hcSkill,hcProg,hcFindCover,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun,warmShaders};
+ window.__paf={buildModel:typeof buildModel!=="undefined"?buildModel:null,vmCam,vm,mkW,attOf,gunsmithBuild,attDef,ATT,GA,gaAnch,xWeapon,XMW,xfit,vWeapon,GS,GSK,GRK,gShot,gReload,gsStop,audioInit,SFX,WD,ZMB,ZPK,ZCAM,zStats,zLampK,traceShot,zSpawn,scene,mkW,xmLoadW,ZS:typeof ZS!=='undefined'?ZS:null,XM,G,P:()=>P,startMatch,MAP:()=>MAP,pathTo,act,renderer,IN,setViewWeapon,vmScene,menuScene,refreshShowroom,MENU:()=>MENU,showroom:()=>showroom,ENV,vm,ZM,damage,SOL,save,loadP,readSave,recMatch,endMatch,toMenu,zEnd,HCD,HCS,hcD,hcSync,hcSkill,hcProg,hcFindCover,PL:()=>PL,camera,RCL,IMP,CAMF,POST,updCamera,_pcR,tryFire,cw,curSpread,applyHud,HUDL,LAYS,hudHit,hudEdit,hudLog:on=>{HUDLOG=on?[]:null;return HUDLOG},lookN:()=>lookIds.size,joyOn:()=>joyId!==null,wan,relPose,ejectShell,fxShot,FXL,shells,swapW,startReload,updVM,inspectW,upd:dt=>update(dt),isEnemy,updShells,parts,adsSolve,adsProf,OPTP,ADSP,attOk,aimDir,eyePos,BENCH,GPT,GPX,applyGP,texGC,TEXL,MAPS,BLOOM,bloomPass,postRT,updHUD,fpsCapNow,capGate,cap0:()=>{CAPN=0},therm:()=>THERM,save,nav,RENDER,prCap,SHADOW_M,sun,warmShaders};
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

@@ -50,6 +50,9 @@ jobs:
       - name: Test Hardcore phase 7 (santé, blessures, chargeurs, IA à couvert, session prolongée)
         run: node tests/hc7.js
 
+      - name: Test version candidate (hors ligne, sauvegardes, retour Android, toutes cartes et armes, sessions longues)
+        run: node tests/rc8.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,7 +74,21 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: Polices embarquées (jeu hors ligne)
+        run: python3 tools/fonts.py www/fonts
+
+      - name: Clé de signature privée (si configurée dans les secrets)
+        env:
+          KS: ${{ secrets.PAF_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"; echo "PAF_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"; echo "clé privée utilisée"; else echo "clé de test publique (APK de test uniquement)"; fi
+
       - name: Compiler l'APK
+        env:
+          PAF_STORE_PASS: ${{ secrets.PAF_STORE_PASS }}
+          PAF_KEY_ALIAS: ${{ secrets.PAF_KEY_ALIAS }}
+          PAF_KEY_PASS: ${{ secrets.PAF_KEY_PASS }}
+          PAF_VERSION: ${{ vars.PAF_VERSION }}
         run: gradle -p android assembleRelease --no-daemon --stacktrace
 
       - name: Renommer
