@@ -59,6 +59,9 @@ jobs:
       - name: Assemblage des armes (compatibilité, échelles, accessoires fixés, axe du canon)
         run: node tests/arms10.js
 
+      - name: Pipeline graphique (chaque paramètre de profil agit sur le rendu)
+        run: node tests/gfx11.js
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
