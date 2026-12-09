@@ -793,11 +793,11 @@ const V3=THREE.Vector3;
 /* ================= PHASE 5 : profils graphiques, mémoire GPU, adaptation Android ================= */
 // Profils graphiques : chaque profil règle réellement le rendu (résolution, ombres, bloom, lampes, textures, effets).
 const GPT={
- perf:{q:0,n:'Performance',sh:false,smap:1024,soft:false,sR:26,sEvery:2,bloom:false,lamps:3,hd:false,ca:false,
+ perf:{q:0,n:'Performance',sh:false,smap:1024,soft:false,sR:26,sEvery:2,bloom:false,lamps:3,hd:false,ca:false,aa:'fxaa',ao:false,grade:.5,tm:0,
   h:"Priorité aux FPS : résolution réduite, ombres simplifiées (taches sous les personnages et occlusion du sol, sans ombres portées en temps réel), sans bloom, 3 lampes, textures standard, effets de tir allégés. La bodycam garde sa distorsion, son vignettage et ses mouvements."},
- bal:{q:1,n:'Équilibré',smap:1024,soft:true,sR:36,sEvery:2,bloom:true,lamps:6,hd:true,ca:true,
+ bal:{q:1,n:'Équilibré',smap:1024,soft:true,sR:36,sEvery:2,bloom:true,lamps:6,hd:true,ca:true,aa:'msaa',ao:true,grade:1,tm:1,
   h:"Bon compromis : ombres douces 1024 (rafraîchies une image sur deux), bloom, 6 lampes, textures HD des soldats, bodycam complète (aberration, flou de mouvement si activé)."},
- real:{q:2,n:'Réaliste',smap:2048,soft:true,sR:36,sEvery:1,bloom:true,lamps:8,hd:true,ca:true,
+ real:{q:2,n:'Réaliste',smap:2048,soft:true,sR:36,sEvery:1,bloom:true,lamps:8,hd:true,ca:true,aa:'msaa',ao:true,grade:1,tm:1,
   h:"Qualité maximale : pleine résolution, ombres 2048, 8 lampes, tous les effets bodycam. Plus gourmand : peut faire chauffer le téléphone sur de longues sessions."}};
 const GPX=()=>GPT[P.set.gp]||GPT.bal;
 let BOOT_MS=0,THERM=0,SUNX=1e9,SUNZ=1e9,SUNMV=true,CAPN=0;
@@ -818,7 +818,11 @@ function texGC(){const R=new Set(),add=v=>{if(v&&v.isTexture)R.add(v)};
  for(const s of [scene,vmScene,menuScene,POST.sc,BLOOM.sc]){s.traverse(vis);add(s.background);add(s.environment)}
  let n=0;TEXL.forEach(t=>{if(R.has(t))return;const i=t.image;
   if(i&&(i.data||i instanceof HTMLCanvasElement||i instanceof HTMLImageElement||(self.ImageBitmap&&i instanceof ImageBitmap))){t.dispose();n++}});return n}
-function applyGP(ui){const X=GPX();P.set.q=X.q;pr=prCap();renderer.setPixelRatio(pr);if(X.hd&&SOL.ok)solLoadHD();if(ui&&PL&&G.state!=='menu')applyShadows()}
+function applyGP(ui){const X=GPX();P.set.q=X.q;pr=prCap();renderer.setPixelRatio(pr);if(typeof POST!=='undefined'&&POST.mat){if(POST.rt){POST.rt.dispose();POST.rt=null;POST.w=0}POST.mat.uniforms.gk.value=X.grade;POST.mat.uniforms.tmo.value=X.tm}
+ if(typeof scene!=='undefined')aoSync(X);if(X.hd&&SOL.ok)solLoadHD();if(ui&&PL&&G.state!=='menu')applyShadows()}
+// occlusion PBR (canal R des cartes _m) : bascule à chaud selon le profil ; uv2 = uv quand la géométrie n'en a pas (exigence r128)
+function aoSync(X){scene.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.aoT)return;const g=o.geometry;
+ if(g&&g.attributes.uv&&!g.attributes.uv2)g.setAttribute('uv2',g.attributes.uv);if(!!m.aoMap!==!!X.ao){m.aoMap=X.ao?m.userData.aoT:null;m.needsUpdate=true}})}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',isTouch);
@@ -1938,12 +1942,23 @@ function applyRealLight(def,pal){
 }
 // ---- post-traitement : rendu HDR -> ACES + gamma + anti-crénelage + vignette ----
 const POST=(()=>{const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),sc=new THREE.Scene();
- const mat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},bs:{value:0},res:{value:new THREE.Vector2(1,1)},exp:{value:1},fx:{value:1},zb:{value:0},zt:{value:0},zh:{value:0},raw:{value:0},ws:{value:1},vg:{value:0},gr:{value:0},bc:{value:0},ca:{value:0},ae:{value:1},mb:{value:new THREE.Vector2(0,0)}},depthTest:false,depthWrite:false,
+ const mat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},bs:{value:0},res:{value:new THREE.Vector2(1,1)},exp:{value:1},fx:{value:1},tmo:{value:0},gk:{value:0},zb:{value:0},zt:{value:0},zh:{value:0},raw:{value:0},ws:{value:1},vg:{value:0},gr:{value:0},bc:{value:0},ca:{value:0},ae:{value:1},mb:{value:new THREE.Vector2(0,0)}},depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`uniform sampler2D tD,tB;uniform vec2 res;uniform float exp,fx,bs,zb,zt,zh,raw,ws,vg,gr,bc,ca,ae;uniform vec2 mb;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tD,tB;uniform vec2 res;uniform float exp,fx,bs,zb,zt,zh,raw,ws,vg,gr,bc,ca,ae,tmo,gk;uniform vec2 mb;varying vec2 vUv;
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 T(vec2 p){return texture2D(tD,p).rgb;}
-vec3 aces(vec3 x){x*=exp*ae;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+// opérateurs de tone mapping : 0 ACES (ajustement de Narkowicz, historique), 1 Khronos PBR Neutral, 2 AgX
+vec3 acesN(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 pbrNeutral(vec3 c){float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float pk=max(c.r,max(c.g,c.b));if(pk<.76)return c;
+ float d=.24,np=1.-d*d/(pk+d-.76);c*=np/pk;float g=1.-1./(.15*(pk-np)+1.);return mix(c,vec3(np),g);}
+vec3 agx(vec3 v){v=mat3(.842479,.0423282,.0423757,.0784336,.878469,.0784336,.0792237,.0791661,.879143)*v;v=clamp(log2(max(v,1e-10)),-12.47393,4.026069);v=(v+12.47393)/16.500;
+ vec3 x2=v*v,x4=x2*x2;v=15.5*x4*x2-40.14*x4*v+31.96*x4-6.868*x2*v+.4298*x2+.1191*v-.00232;
+ v=mat3(1.19688,-.0528969,-.0529716,-.0980209,1.15190,-.0980435,-.0990297,-.0989612,1.15107)*v;return clamp(pow(max(v,0.),vec3(2.2)),0.,1.);}
+vec3 aces(vec3 x){x*=exp*ae;return tmo<.5?acesN(x):tmo<1.5?pbrNeutral(x*1.55):agx(x*1.35);}
+// étalonnage : courbe en S douce, ombres légèrement refroidies, hautes lumières réchauffées, saturation préservée (gk = force)
+vec3 grade(vec3 c){if(gk<=0.)return c;float l=dot(c,vec3(.2126,.7152,.0722));vec3 s=c*c*(3.-2.*c);vec3 g=mix(c,s,.22*gk);
+ g*=mix(vec3(1.),mix(vec3(.985,1.,1.025),vec3(1.025,1.005,.97),smoothstep(.15,.75,l)),gk);
+ float l2=dot(g,vec3(.2126,.7152,.0722));return clamp(mix(vec3(l2),g,1.+.06*gk),0.,1.);}
 vec3 fxaa(vec2 uv){vec2 px=1./res;vec3 nw=T(uv+vec2(-1.,-1.)*px),ne=T(uv+vec2(1.,-1.)*px),sw=T(uv+vec2(-1.,1.)*px),se=T(uv+vec2(1.,1.)*px),m=T(uv);
  vec3 L=vec3(.299,.587,.114);float a=dot(nw,L),b=dot(ne,L),c=dot(sw,L),d=dot(se,L),e=dot(m,L);float mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
  vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));float rd=max((a+b+c+d)*.03125,.0078);float rc=1./(min(abs(dir.x),abs(dir.y))+rd);dir=clamp(dir*rc,-8.,8.)*px;
@@ -1953,7 +1968,7 @@ void main(){
  if(ws<.999)uv=.5+d*(ws+(1.-ws)*r2);
  vec3 c=fx>.5?fxaa(uv):T(uv);if(ca>0.){vec2 o=(uv-.5)*ca*r2;c.r=T(uv+o).r;c.b=T(uv-o).b;}
  if(mb.x!=0.||mb.y!=0.){float w=smoothstep(.06,.5,r2);vec3 m=(T(uv+mb)+T(uv-mb)+T(uv+mb*.5)+T(uv-mb*.5))*.25;c=mix(c,m,w*.85);}
- if(bs>0.)c+=texture2D(tB,uv).rgb*bs;if(raw<.5){c=aces(c);c=pow(c,vec3(1./2.2));}
+ if(bs>0.)c+=texture2D(tB,uv).rgb*bs;if(raw<.5){c=aces(c);c=pow(c,vec3(1./2.2));c=grade(c);}
  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.06-.16*bc);c=(c-.5)*(1.05+.12*bc)+.5;c*=mix(vec3(1.),vec3(.97,1.01,1.03),bc);
  c*=1.-.63*dot(d,d)-vg*r2*r2;
  if(gr>0.){float n=hs(floor(vUv*res)+fract(zt*7.31)*91.7)-.5;c+=n*gr*(1.-.6*l);}
@@ -1976,8 +1991,12 @@ function postRT(){
  if(POST.rt&&POST.w===w&&POST.h===h)return POST.rt;if(POST.rt)POST.rt.dispose();
  const gl2=renderer.capabilities.isWebGL2,hf=gl2&&(renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'));
  const o={type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:false};
- const msaa=gl2&&!isTouch&&P.set.q>0;
+ let msaa=gl2&&GPX().aa==='msaa'&&!POST.noMS;
  POST.rt=msaa?new THREE.WebGLMultisampleRenderTarget(w,h,Object.assign(o,{samples:4})):new THREE.WebGLRenderTarget(w,h,o);
+ if(msaa){// vérification réelle : certains pilotes refusent le multi-échantillonnage en demi-flottant -> FXAA
+  const gl=renderer.getContext();renderer.setRenderTarget(POST.rt);const st=gl.checkFramebufferStatus(gl.FRAMEBUFFER);renderer.setRenderTarget(null);
+  if(st!==gl.FRAMEBUFFER_COMPLETE){POST.rt.dispose();POST.noMS=true;msaa=false;POST.rt=new THREE.WebGLRenderTarget(w,h,o)}}
+ POST.aa=msaa?'msaa':'fxaa';
  POST.mat.uniforms.tD.value=POST.rt.texture;POST.mat.uniforms.res.value.set(w,h);POST.mat.uniforms.fx.value=msaa?0:1;POST.w=w;POST.h=h;return POST.rt}
 // ---- soldat réaliste (mêmes articulations que le modèle cartoon) ----
 const RG={};function rgeo(k,f){if(!RG[k]){RG[k]=f();SHARED_G.add(RG[k])}return RG[k]}
@@ -2630,7 +2649,7 @@ function gloveHand(sleeveM,gloveM,padM,left){
 
 // ---- textures photo (Poly Haven, CC0) : couleur, relief, rugosité ; chargées en fond
 const PHT={};function phMat(k,rep,o={}){const ld=sfx=>{const ck=k+'_'+sfx+'|'+rep[0]+','+rep[1];if(PHT[ck])return PHT[ck];const t=PHT[ck]=new THREE.TextureLoader().load('models/tex/'+k+'_'+sfx+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(sfx==='c')t.encoding=THREE.sRGBEncoding;return t};
- return new THREE.MeshStandardMaterial(Object.assign({map:ld('c'),normalMap:ld('n'),roughnessMap:ld('m'),roughness:1,metalness:0,envMapIntensity:.6},o))}
+ const m=new THREE.MeshStandardMaterial(Object.assign({map:ld('c'),normalMap:ld('n'),roughnessMap:ld('m'),roughness:1,metalness:0,envMapIntensity:.6},GPX().ao?{aoMap:ld('m'),aoMapIntensity:1}:{},o));m.userData.aoT=ld('m');return m}
 // objets réalistes (Poly Haven) posés en instances ; s : échelle, y : décalage
 const PHM={car:{k:'ph_covered_car',n:2,s:.82},can:{k:'ph_metal_trash_can',n:3,s:1},tyre:{k:'ph_old_tyre',n:1,s:1},bag:{k:'ph_trashbag',n:1,s:1.1},ubox:{k:'ph_utility_box_01',n:1,s:1},barrel:{k:'ph_barrel_03',n:1,s:1},jerry:{k:'ph_metal_jerrycan_green',n:1,s:1},
  crate2:{k:'ph_wooden_crate_02',n:1,s:1},crate1:{k:'ph_wooden_crate_01',n:1,s:1},pcrate:{k:'ph_plastic_crate_02',n:1,s:1},cement:{k:'ph_cement_bag',n:1,s:1},shelf:{k:'ph_steel_frame_shelves_01',n:1,s:1},
@@ -2851,7 +2870,7 @@ K.car=(x,z,a,r)=>{K.ph.push({m:'car',x,z,a:a+Math.PI/2*0});const o=loc(x,z,a,'ca
  K.build=grp=>{for(const k0 in L){const k=k0.replace('car_',''),m=RP&&PHK[k]?phMat(PHK[k],[1,1]):k==='none'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}):k==='glass'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:.5}):k==='fence'?chainMat():
    k==='glow'?new THREE.MeshBasicMaterial({vertexColors:true,color:RP?new THREE.Color(3,3,3):0xffffff}):k==='vat'?new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.34,roughness:.05,metalness:.2,emissive:RP?lin(0x14502c):new THREE.Color(0x1a6a3a),emissiveIntensity:RP?.45:.4,depthWrite:false}):RP?rmat(k,{p:{vertexColors:true}}):toon(0xffffff,{vertexColors:true});
   if(!RP&&k!=='glow'&&k!=='glass'&&!m.isMeshBasicMaterial&&m.isMeshStandardMaterial&&k==='none')m.flatShading=false;
-  if(RP&&CITYK.has(k))m.vertexColors=true;if(RP&&IEM[k]){m.emissive=new THREE.Color(IEM[k],IEM[k],IEM[k]*.94);m.emissiveMap=m.map}const me=new THREE.Mesh(mergeGeos(L[k0]),m);me.castShadow=k!=='glow'&&k!=='vat';if(k==='vat')me.renderOrder=2;me.receiveShadow=true;if(k0!==k)me.userData.proc='car';grp.add(me)}
+  if(RP&&CITYK.has(k))m.vertexColors=true;if(RP&&IEM[k]){m.emissive=new THREE.Color(IEM[k],IEM[k],IEM[k]*.94);m.emissiveMap=m.map}const mg=mergeGeos(L[k0]);if(mg.attributes.uv&&!mg.attributes.uv2)mg.setAttribute('uv2',mg.attributes.uv);const me=new THREE.Mesh(mg,m);me.castShadow=k!=='glow'&&k!=='vat';if(k==='vat')me.renderOrder=2;me.receiveShadow=true;if(k0!==k)me.userData.proc='car';grp.add(me)}
   if(RP&&K.ph.length)phPlace(K.ph,K.mapId)
   CY.dispose();CY6.dispose();CN.dispose();SP.dispose()};
  return K}
@@ -4211,7 +4230,7 @@ function startMatch(){
  G.nades.forEach(n=>scene.remove(n.m));G.picks.forEach(k=>scene.remove(k.m));G.nades=[];G.picks=[];
  G.ents.forEach(e=>{if(e.model){scene.remove(e.model.g,e.model.shadow);disposeTree(e.model.g)}});G.ents=[];
  RP=P.set.gfx==='real';$('#grade').hidden=RP;G.night=!!(MAPS[G.map].night||MAPS[G.map].lamps);
- buildMap(G.map);applyShadows();setTimeout(texGC,120);setTimeout(warmShaders,1200);setTimeout(warmShaders,4000);
+ buildMap(G.map);aoSync(GPX());applyShadows();setTimeout(texGC,120);setTimeout(warmShaders,1200);setTimeout(warmShaders,4000);
  {const vh=vmScene.children.find(o=>o.isHemisphereLight);if(RP){vh.intensity=.22;vh.color.copy(hemi.color);vmSun.intensity=1.15;vmSun.color.copy(sun.color);vmRim.intensity=G.night?.9:.6;vmRim.color.copy(G.night?lin((MAPS[G.map].night||MAPS[G.map].lamps||{lamp:0xbcd4ff}).lamp):lin(0xbcd4ff));vmScene.environment=SCENE_ENV}else{vh.intensity=.95;vh.color.setHex(0xffffff);vmSun.intensity=G.night?.45:.8;vmSun.color.setHex(G.night?0xa8b8ff:0xffffff);vmRim.intensity=G.night?.7:.45;vmScene.environment=ENV}}holes.forEach(h=>h.visible=false);
  const names=NAMES.slice().sort(()=>Math.random()-.5),cls=Object.keys(BOTCL);
  PL=makeEnt({name:P.name,team:0,isBot:false,cls:P.cls,color:0x2f7bff});G.ents.push(PL);
