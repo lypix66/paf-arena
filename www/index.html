@@ -2236,7 +2236,7 @@ function xRig(id,gb,fl,tag){const k=id+'|'+tag;if(XRIG[k])return XRIG[k];const W
  if(!S)return XRIG[k]={s:o.s,p:new V3(o.px,o.py,o.pz),old:1};
  const src=q=>new V3((q[0]-o.px)/o.s,(q[1]-o.py)/o.s,(q[2]-o.pz)/o.s);
  // axe du canon : x moyen des sommets proches de la bouche
- let mx=S.mx,n=0;if(mx==null){mx=0;for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++)if(Pp.getZ(i)<S.mz[0]+.015&&Math.abs(Pp.getY(i)-S.mz[1])<.03){mx+=Pp.getX(i);n++}}mx=n?mx/n:0}
+ let mx=S.mx,n=0;if(mx==null){mx=0;for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++)if(Pp.getZ(i)<S.mz[0]+.015&&Math.abs(Pp.getY(i)-S.mz[1])<.03){mx+=Pp.getX(i);n++}}mx=n?mx/n:0;S.mx=mx}// axe mesuré mémorisé : toutes les sondes (rail, canon, bouche) partagent le même axe
  const m=new V3(mx,S.mz[1],S.mz[0]),s=S.L/(gb.max.z-gb.min.z),hr=src(H.r);
  // ancrage de la main : par défaut le point de l'ancienne prise ; pour les armes de poing, la commissure de la main se cale
  // sous le chien / la queue de détente (tang, relevé sur le modèle) avec le même écart que sur le P9 de référence
