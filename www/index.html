@@ -2150,7 +2150,8 @@ const ATT_SLOTS=['optic','muzzle','barrel','under','mag','stock'];
  La trajectoire n'est jamais modifiée : seul le modèle à l'écran est placé pour que son centre optique
  tombe sur l'axe de la caméra (point d'impact). */
 const ADS_CONE=.1,OPTP={iron:{eye:0,lift:0,clr:.17,max:.6,rc:null},rds:{eye:.34,lift:.012,clr:.22,max:.46,rc:.007,lmax:.035},holo:{eye:.36,lift:.008,clr:.22,max:.46,rc:.006,lmax:.035},x3:{eye:0,lift:.004,clr:.2,max:.5,rc:.004,lmax:.03}};
-const ADSP={};
+// réglages de visée par arme (distance œil-optique) quand les vraies dimensions chargent le centre de l'écran
+const ADSP={ar:{opt:{holo:{eye:.44}}},rak:{opt:{holo:{eye:.4}}},smgb:{opt:{iron:{eye:.45}}}};
 function adsProf(id,o){const k=o&&o!=='base'&&OPTP[o]?o:'iron',w=ADSP[id]||{},wo=(w.opt&&w.opt[k])||{},r=Object.assign({k},OPTP[k]);
  for(const q of ['eye','lift','clr','max','rc','lmax']){if(w[q]!=null)r[q]=w[q];if(wo[q]!=null)r[q]=wo[q]}if(WD[id]&&WD[id].kind==='pistol'){r.eye=0;r.lift=0;r.rc=null}return r}
 // pose de visée : place le centre optique sur l'axe à la distance du profil, puis recule l'arme si une pièce
@@ -2158,7 +2159,11 @@ function adsProf(id,o){const k=o&&o!=='base'&&OPTP[o]?o:'iron',w=ADSP[id]||{},wo
 function adsSolve(g,id,a){const U=g.userData,d=WD[id];if(!d||(!U.sR&&U.sightY==null))return;
  const o0=(a&&a.optic)||'base',o=o0==='base'&&id==='ar'?'rds':o0,pf=adsProf(id,o),s=g.scale.x,th=U.sR?U.sTh:(U.adsRx||0),c=Math.cos(th),sn=Math.sin(th);
  const S=U.sR||new V3(0,U.sightY,0),sx=s*S.x,sy=s*(S.y*c-S.z*sn),sz=s*(S.y*sn+S.z*c);
- const z0=U.adsZ0!=null?U.adsZ0:(U.adsZ0=U.adsZ||(d.kind==='pistol'?-.4:-.34));let E=pf.eye||-(z0+sz),need=E;
+ const z0=U.adsZ0!=null?U.adsZ0:(U.adsZ0=U.adsZ||(d.kind==='pistol'?-.4:-.34));
+ // distance de visée des mires et des pistolets : identique à l'avant-phase 10 (on la mesure dans l'ancien repère),
+ // seule la position du modèle change ; les optiques gardent leur distance de profil
+ let szE=sz;const RR=U.rigR;if(RR&&RR.toOld&&!pf.eye){if(d.kind==='pistol'&&o!=='base')szE=0;else{const So=RR.toOld(S);szE=s*(So.y*sn+So.z*c)}}
+ let E=pf.eye||-(z0+szE),need=E;
  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new V3(),rr=ADS_CONE*pf.clr;
  g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;for(let q=m;q&&q!==g;q=q.parent)if(q.name==='opt')return;
   M.multiplyMatrices(inv,m.matrixWorld);const Pp=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:Pp.count;
@@ -2188,11 +2193,11 @@ const WRIG={
  sn:{L:1.15,mz:[-.5,.023],butt:1,lock:['optic','muzzle','under'],ej:[.1,.04],base:{optic:'Lunette d\'origine',muzzle:'Silencieux intégré',under:'Bipied et lampe intégrés'}},
  pi:{L:.23,mz:[-.476,.15],top:{t:'slide',z:[.16,-.02]},bot:{t:'pdc',z:[-.27,-.44]},mag:'part',lock:['muzzle'],no:['mag:ext'],ej:[.05,.19],base:{muzzle:'Compensateur intégré',mag:'Chargeur long d\'origine'}},
  de:{L:.27,mz:[-.5,.02],top:{t:'pic',z:[-.1,-.42]},ej:[.1,.06]},
- det:{L:.17,mz:[-.5,.035]},
- webley:{L:.28,mz:[-.5,.023]},
- scorp:{L:.29,mz:[-.35,-.113],thr:0,ej:[-.08,-.03]},
+ det:{L:.17,mz:[-.5,.035],tang:[.47,-.27]},
+ webley:{L:.28,mz:[-.5,.023],tang:[.44,-.16]},
+ scorp:{L:.29,mz:[-.35,-.113],tang:[.52,-.25],thr:0,ej:[-.08,-.03]},
  sten:{L:.76,mz:[-.5,.052],mx:.126,thr:0,ej:[-.1,.07]},
- smgb:{L:.46,mz:[-.5,-.056],thr:0,mag:[.072,-.005,-.32],lock:['optic'],ej:[-.15,.0],base:{optic:'Lunette d\'origine'}},
+ smgb:{L:.46,mz:[-.5,-.056],grip:[-.11,-.21],lh:[-.3,-.11],thr:0,mag:[.072,-.005,-.32],lock:['optic'],ej:[-.15,.0],base:{optic:'Lunette d\'origine'}},
  dbs:{L:.66,mz:[-.5,.056]},
  m60:{L:1.1,mz:[-.5,.023],butt:1,ej:[.05,.03]},
  hunt:{L:.97,mz:[-.5,.07],top:{t:'base',z:[.14,.02]},butt:1,ej:[.07,.085]},
@@ -2231,8 +2236,13 @@ function xRig(id,gb,fl,tag){const k=id+'|'+tag;if(XRIG[k])return XRIG[k];const W
  const src=q=>new V3((q[0]-o.px)/o.s,(q[1]-o.py)/o.s,(q[2]-o.pz)/o.s);
  // axe du canon : x moyen des sommets proches de la bouche
  let mx=S.mx,n=0;if(mx==null){mx=0;for(const g of fl){const Pp=g.attributes.position;for(let i=0;i<Pp.count;i++)if(Pp.getZ(i)<S.mz[0]+.015&&Math.abs(Pp.getY(i)-S.mz[1])<.03){mx+=Pp.getX(i);n++}}mx=n?mx/n:0}
- const m=new V3(mx,S.mz[1],S.mz[0]),s=S.L/(gb.max.z-gb.min.z),hr=src(H.r),Q=new V3(0,H.r[1],H.r[2]).sub(hr.clone().sub(m).multiplyScalar(s));Q.x=0;
- const T=v=>v.clone().sub(m).multiplyScalar(s).add(Q),hl=T(src(H.l)),R={s,m,Q,T,src,S,
+ const m=new V3(mx,S.mz[1],S.mz[0]),s=S.L/(gb.max.z-gb.min.z),hr=src(H.r);
+ // ancrage de la main : par défaut le point de l'ancienne prise ; pour les armes de poing, la commissure de la main se cale
+ // sous le chien / la queue de détente (tang, relevé sur le modèle) avec le même écart que sur le P9 de référence
+ const Q=S.tang?new V3(0,H.r[1]+.052,H.r[2]+.0226).sub(new V3(mx,S.tang[1],S.tang[0]).sub(m).multiplyScalar(s)):S.grip?new V3(0,H.r[1],H.r[2]).sub(new V3(mx,S.grip[1],S.grip[0]).sub(m).multiplyScalar(s)):new V3(0,H.r[1],H.r[2]).sub(hr.clone().sub(m).multiplyScalar(s));Q.x=0;
+ const T=v=>v.clone().sub(m).multiplyScalar(s).add(Q),hl=S.lh?T(new V3(mx,S.lh[1],S.lh[0])).setX(H.l[0]):(S.tang||S.lhAbs)?new V3(...H.l):T(src(H.l)),R={s,m,Q,T,src,S,
+  // ancien repère (échelle calquée sur le modèle procédural) : sert uniquement à conserver la distance de visée d'origine
+  toOld:v=>v.clone().sub(Q).divideScalar(s).add(m).multiplyScalar(o.s).add(new V3(o.px,o.py,o.pz)),
   p:Q.clone().sub(m.clone().multiplyScalar(s)),hands:Object.assign({},H,{r:[H.r[0],H.r[1],H.r[2]],l:[hl.x,hl.y,hl.z]})};
  if(W.sightY!=null){const q=T(src([0,W.sightY,0]));R.sightY=q.y;R.sOpt=q}
  return XRIG[k]=R}
@@ -2320,11 +2330,11 @@ function attBuild(g,id,a){
   const O=sub(0,yb,zc),mH=yb-t.y;O.name='opt';
   if(o==='rds'){// micro point rouge (boîtier tube, protège-tourelles, clamp)
    aV(O,.03,.007,.044,.0015,T.m,0,.0035,0);aV(O,.008,.006,.03,.001,T.m,.017,.0035,.002);
-   aL(O,[[0,-.024],[.0135,-.024],[.0145,-.02],[.0145,.02],[.013,.024],[0,.024]],T.m,0,.026,0,28);
+   aL(O,[[.0112,-.024],[.0135,-.024],[.0145,-.02],[.0145,.02],[.013,.024],[.0112,.024],[.0112,-.024]],T.m,0,.026,0,28);// tube ouvert : on vise à travers
    aV(O,.009,.012,.011,.002,T.m,0,.043,.004);aV(O,.012,.009,.011,.002,T.m,.0165,.026,.004);
    aD(O,.0115,T.g,0,.026,-.0242);aD(O,.0011,T.red,0,.026,-.0236);O.userData.sp=[.026,-.024]}
   else if(o==='holo'){// viseur holographique : boîtier batterie + capot à fenêtre
-   aV(O,.044,.012,.088,.002,T.m,0,.006,0);aV(O,.03,.012,.03,.002,T.m2,0,.018,.026);
+   aV(O,.044,.012,.088,.002,T.m,0,.006,0);aV(O,.03,.008,.03,.002,T.m2,0,.016,.026);
    for(const sx of [-1,1])aV(O,.004,.034,.05,.001,T.m,sx*.019,.03,-.016);aV(O,.042,.005,.05,.0015,T.m,0,.0475,-.016);
    aV(O,.012,.006,.012,.001,T.p,.012,.018,.036);
    const gl=new THREE.Mesh(new THREE.PlaneGeometry(.032,.028),T.g);gl.position.set(0,.03,-.04);O.add(gl);

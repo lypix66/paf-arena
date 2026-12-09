@@ -93,7 +93,9 @@ async function measure(pg, id, o, W, H) {
       ok(Math.hypot(...r.hit) < 1.5, tag + ' : point d\'impact au centre (visée = trajectoire)', r.hit);
       if (!scoped) {
         ok(r.near >= .16, tag + ' : aucune pièce à moins de 16 cm de l\'œil dans le cône central', r.near);
-        ok(r.center <= 32, tag + ' : centre de l\'écran dégagé (≤ 32 %)', r.center);
+        // exception documentée (phase 10) : SMG à poignée très avancée, à sa vraie taille l'avant-bras droit entre dans le disque central
+        const CMAX = {smgb: 36}[id] || 32;
+        ok(r.center <= CMAX, tag + ' : centre de l\'écran dégagé (≤ ' + CMAX + ' %)', r.center);
       }
       const L = LEGACY[id + '|' + o]; if (L) ok(Math.abs(r.eye - L) < .006, tag + ' : distance de visée d\'origine conservée', [r.eye, L]);
       if (SHOTS) await (async () => { await pg.evaluate(() => { const A = window.__paf; A.IN.mouseAds = true; A.PL().ads = true; }); await pg.waitForFunction(() => window.__paf.PL().adsT >= 1); await pg.waitForTimeout(500); await pg.screenshot({path: path.join(OUT, `ads_${id}_${o}.png`)}); await pg.evaluate(() => { const A = window.__paf; A.IN.mouseAds = false; A.PL().ads = false; }); await pg.waitForTimeout(300); })();
