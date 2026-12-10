@@ -55,7 +55,7 @@ const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'ÉCHEC ') + m + (x !== und
     ok(s.tmo === s.X.tm && s.gk === s.X.grade, gp + ' : opérateur et étalonnage appliqués au post-traitement', [s.tmo, s.gk]);
     if (s.X.aa === 'fxaa') ok(s.aa === 'fxaa' && s.fx === 1 && !s.ms, gp + ' : FXAA actif, pas de MSAA');
     else ok(gl2 && !s.noMS ? (s.aa === 'msaa' && s.ms && s.fx === 0) : (s.aa === 'fxaa' && s.fx === 1), gp + ' : MSAA x4 (ou repli FXAA vérifié)', [s.aa, s.noMS]);
-    ok(s.aoTot > 0 && (s.X.ao ? s.ao === s.aoTot : s.ao === 0), gp + ' : occlusion PBR ' + (s.X.ao ? 'active sur tous' : 'retirée de tous') + ' les matériaux texturés', [s.ao, s.aoTot]);
+    ok(s.aoTot > 0 && (s.X.ao ? s.ao === s.aoTot : s.ao === 0), gp + ' : occlusion PBR ' + (s.X.ao ? 'active sur tous' : 'retirée de tous') + ' les matériaux à carte ARM', [s.ao, s.aoTot]);
     ok(s.noUv2 === 0, gp + ' : toutes les géométries avec occlusion ont uv2');
   }
   ok(st.perf.pr < st.bal.pr && st.bal.pr <= st.real.pr, 'résolution croissante perf < équilibré <= réaliste', [st.perf.pr, st.bal.pr, st.real.pr]);
