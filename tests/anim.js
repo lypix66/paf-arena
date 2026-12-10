@@ -33,7 +33,7 @@ const LIB = () => {
 };
 
 async function page(b, mode, hc) {
-  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/index.html');
   await pg.waitForFunction(() => window.__paf && window.__paf.SOL && window.__paf.SOL.ok, null, {timeout: 90000});

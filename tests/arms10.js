@@ -26,7 +26,7 @@ const MUST_ACCEPT = [['ar', 'optic', 'rds'], ['m4', 'under', 'vgrip'], ['ak', 'o
 (async () => {
   await new Promise(r => srv.listen(0, r));
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing']});
-  const pg = await b.newPage({viewport: {width: 844, height: 390}});
+  const pg = await b.newPage({viewport: {width: 844, height: 390}}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await pg.waitForFunction(() => window.__paf && window.__paf.SOL && window.__paf.SOL.ok, null, {timeout: 90000});

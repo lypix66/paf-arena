@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   await new Promise(ok => srv.listen(0, ok));
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required']});
-  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = [], fails = [];
   pg.on('pageerror', e => errs.push('JS: ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
     await pg.waitForTimeout(8000);
     const st = await pg.evaluate(() => ({state: window.__paf.G.state, hp: Math.round(window.__paf.PL().hp)}));
     console.log(mode, JSON.stringify(st));
-    await pg.screenshot({path: path.join(__dirname, 'smoke-' + mode + '.png')});
+    await pg.screenshot({path: path.join(__dirname, 'smoke-' + mode + '.png'), timeout: 120000});
   }
   await b.close(); srv.close();
   if (fails.length) console.log('Fichiers manquants :\n' + fails.join('\n'));

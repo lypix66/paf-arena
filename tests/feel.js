@@ -50,7 +50,7 @@ function sim(cfg) {
   await new Promise(ok => srv.listen(0, ok));
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required']});
-  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = [], fails = [];
   pg.on('pageerror', e => errs.push('JS: ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });

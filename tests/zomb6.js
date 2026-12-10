@@ -18,7 +18,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
 (async () => {
   await new Promise(ok => srv.listen(0, ok));
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
-  const pg = await b.newPage({viewport: {width: 960, height: 450}, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: 960, height: 450}, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = [];
   pg.on('pageerror', e => errs.push('JS: ' + e.message));
   pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 200)); });
@@ -91,6 +91,8 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + msg); 
   // ---- partie libre : vagues, IA, événements ----
   await pg.evaluate(() => { const A = window.__paf; A.G.ents.filter(e => e.isZ).forEach(e => { e.alive = false; }); A.ZM.spawnT = 0; A.ZM.pause = .3; const p = A.PL(); p.pos.set(window._p0[0], 0, window._p0[1]); p.vel.set(0, 0, 0); });
   await pg.waitForTimeout(20000);
+  // rendu logiciel lent (CI) : l'horloge du jeu avance par images plafonnées ; on attend la condition, pas une durée fixe
+  await pg.waitForFunction(() => { const A = window.__paf; return A.G.ents.some(e => e.isZ && e.alive); }, null, {timeout: 90000}).catch(() => {});
   const st = await pg.evaluate(() => { const A = window.__paf; return {wave: A.ZM.wave, alive: A.G.ents.filter(e => e.isZ && e.alive).length, state: A.G.state, pl: A.PL().alive, pause: A.ZM.pause, left: A.ZM.left, won: A.ZM.won}; });
   check(st.wave >= 1 && st.alive > 0, 'partie : vague ' + st.wave + ', ' + st.alive + ' zombies actifs ' + JSON.stringify(st));
   await pg.screenshot({path: path.join(__dirname, 'zomb6-partie.png')});

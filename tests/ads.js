@@ -26,7 +26,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? '  ok  ' : '  ÉCHEC ') + m + (x !== undefined ? '  ' + JSON.stringify(x) : '')); if (!c) fails++; };
 
 async function setup(b, W, H, mode, hc, fovH) {
-  const pg = await b.newPage({viewport: {width: W, height: H}, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: W, height: H}, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/index.html');
   await pg.waitForFunction(() => window.__paf && window.__paf.SOL && window.__paf.SOL.ok, null, {timeout: 90000});

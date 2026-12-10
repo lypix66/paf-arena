@@ -19,7 +19,7 @@ const SHOTS = process.env.HUD_SHOTS || '';
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing', '--autoplay-policy=no-user-gesture-required']});
   const ctx = await b.newContext({viewport: {width: 780, height: 360}, deviceScaleFactor: 3, hasTouch: true, isMobile: true});
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   // le plein écran du jeu empêcherait de changer la taille de la fenêtre de test
   await pg.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });
   const errs = [], fails = [];

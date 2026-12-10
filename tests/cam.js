@@ -77,7 +77,7 @@ function tools() {
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const ctx = await b.newContext({viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true});
   await ctx.addInitScript(() => { Element.prototype.requestFullscreen = function () { return Promise.resolve() } });
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = [], glErr = [];
   pg.on('pageerror', e => errs.push(e.message));
   pg.on('console', m => { if (/shader|WebGLProgram|GL_INVALID|ERROR: 0:/i.test(m.text())) glErr.push(m.text().slice(0, 300)) });

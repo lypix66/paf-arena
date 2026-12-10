@@ -17,7 +17,7 @@ const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'ÉCHEC ') + m + (x !== und
   await new Promise(r => srv.listen(0, r));
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required']});
-  const pg = await b.newPage({viewport: {width: 780, height: 360}, deviceScaleFactor: 3, hasTouch: true, isMobile: true});
+  const pg = await b.newPage({viewport: {width: 780, height: 360}, deviceScaleFactor: 3, hasTouch: true, isMobile: true}); pg.setDefaultTimeout(120000); // rendu logiciel lent en CI (MSAA mobile)
   const errs = [];
   pg.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ').replace(/https?:\/\/[^/]+\//g, '')));
   await pg.route('**/fonts.googleapis.com/**', r => r.fulfill({body: '', contentType: 'text/css'}));
