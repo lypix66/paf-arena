@@ -90,6 +90,9 @@ const ok = (c, m, d) => { console.log((c ? '  OK    ' : '  ÉCHEC ') + m + (d !=
   await pg.screenshot({path: path.join(__dirname, 'map9-reel.png')});
   // partie avec bots : 75 s, aucun bot bloqué
   console.log('Partie avec bots (75 s)');
+  // la navigation des bots ne dépend pas du rendu : profil Performance pour que la CI sans GPU simule assez de temps de jeu
+  // (le budget de rendu Réaliste est vérifié plus haut)
+  await pg.evaluate(() => { const A = window.__paf; A.P().set.gp = 'perf'; A.applyGP(false); });
   await start('real');
   const T0 = await pg.evaluate(() => { const A = window.__paf; A.PL().prot = 1e9; return A.G.ents.filter(e => e.isBot).length; });
   const track = {}; let maxStill = 0;
