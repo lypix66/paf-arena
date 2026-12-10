@@ -65,8 +65,19 @@ d'occlusion (`aoMap` + `uv2`), étalonnage dans un shader de post. Le prototype 
 | `aa` anticrénelage | FXAA | MSAA x4 (repli FXAA vérifié) | MSAA x4 (repli FXAA vérifié) |
 | `tm` tone mapping | ACES (actuel) | Khronos PBR Neutral | Khronos PBR Neutral |
 | `grade` étalonnage | 0,5 | 1 | 1 |
-| `ao` occlusion PBR | non | oui | oui |
+| `ao` occlusion PBR (cartes ARM seulement) | non | oui | oui |
 | résolution (inchangée) | 0,75 | 1,25 | 2 |
+
+Réglages validés à l'image :
+- Neutral avec une exposition de 1,3 : à 1,55 la chaussée était délavée, et AgX ternit l'image.
+- Occlusion limitée aux 6 cartes ARM (`ARMK` : bark, boards, brick, concrete, floor, ground). Les 17 autres cartes `_m` sont des rugosités en niveaux de gris : lues comme de l'occlusion, elles assombrissaient à tort le parquet et le carrelage.
+
+Mesures à scène identique (SwiftShader, 45 images par vue, résolution figée), avant → après :
+- Performance : temps d'image inchangé (écarts de -5 à +9 %, dans le bruit).
+- Équilibré : de +10 à +35 % ; coût du post-traitement de -35 % (FXAA retiré) ; tas JS de 93 à 78 Mo.
+- Réaliste : de -1 à +28 % ; post-traitement de -40 à -50 %.
+
+Le surcoût vient du MSAA ×4, calculé par le processeur en rendu logiciel. Sur un GPU mobile, la résolution des échantillons se fait sur la puce et coûte beaucoup moins : à mesurer sur le S24 avec le banc intégré (scénarios gpP, gpB, gpR).
 
 Tout se bascule à chaud (`applyGP`) et le test `tests/gfx11.js` vérifie que chaque paramètre change l'état du rendu ou les pixels.
 
